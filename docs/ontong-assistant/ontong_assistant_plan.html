@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>온통대전 똑똑하게 쓰기 비서 에이전트 기획서</title>
+<style>
+  @page { size: A4; margin: 14mm 13mm 16mm 13mm; }
+  :root {
+    --blue: #1f4fd1; --blue-d: #16328a; --blue-l: #e9efff;
+    --orange: #ff7a1a; --orange-l: #fff1e6;
+    --green: #12a36b; --green-l: #e5f7ef;
+    --red: #e0443e; --red-l: #fdecec;
+    --gray: #5b6475; --line: #dfe3ea; --bg: #f6f8fb; --ink: #1b2130;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; color: var(--ink); font-size: 10.5pt; line-height: 1.6; margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  h1, h2, h3 { margin: 0; line-height: 1.3; }
+  .pb { break-before: page; }
+  .avoid { break-inside: avoid; }
+
+  /* cover */
+  .cover { height: 265mm; display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(155deg, #16328a 0%, #1f4fd1 55%, #3d7bff 100%); color: #fff; border-radius: 14px; padding: 22mm 18mm; position: relative; overflow: hidden; }
+  .cover .tag { display: inline-block; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.35); padding: 4px 12px; border-radius: 99px; font-size: 10pt; }
+  .cover h1 { font-size: 30pt; font-weight: 800; margin-top: 14mm; letter-spacing: -0.5px; }
+  .cover .sub { font-size: 14pt; opacity: .92; margin-top: 4mm; }
+  .cover .def { margin-top: 12mm; background: rgba(255,255,255,.12); border-left: 4px solid var(--orange); padding: 12px 16px; border-radius: 8px; font-size: 11.5pt; }
+  .cover .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .cover .kpi { background: rgba(255,255,255,.13); border-radius: 10px; padding: 12px; }
+  .cover .kpi b { display: block; font-size: 17pt; }
+  .cover .kpi span { font-size: 8.5pt; opacity: .85; }
+  .cover .circle { position: absolute; right: -40mm; top: -30mm; width: 120mm; height: 120mm; border-radius: 50%; background: rgba(255,255,255,.07); }
+  .cover .circle2 { position: absolute; right: 10mm; top: 60mm; width: 50mm; height: 50mm; border-radius: 50%; background: rgba(255,122,26,.22); }
+  .cover .foot { font-size: 9pt; opacity: .8; }
+
+  /* section */
+  .sec { margin-top: 8mm; }
+  .sec-h { display: flex; align-items: center; gap: 10px; margin-bottom: 4mm; padding-bottom: 2mm; border-bottom: 2px solid var(--blue); }
+  .sec-h .num { background: var(--blue); color: #fff; font-weight: 800; width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 12pt; }
+  .sec-h h2 { font-size: 16pt; color: var(--blue-d); }
+  h3 { font-size: 12pt; color: var(--blue-d); margin: 5mm 0 2mm; }
+  p { margin: 1.5mm 0; }
+  .muted { color: var(--gray); font-size: 9pt; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin: 2mm 0; }
+  th { background: var(--blue-d); color: #fff; text-align: left; padding: 7px 8px; font-weight: 700; }
+  td { padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:nth-child(even) td { background: var(--bg); }
+  .strike { color: #9aa1ad; text-decoration: line-through; }
+
+  .cards { display: grid; gap: 8px; }
+  .c2 { grid-template-columns: 1fr 1fr; } .c3 { grid-template-columns: repeat(3, 1fr); } .c4 { grid-template-columns: repeat(4, 1fr); }
+  .card { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .card h4 { margin: 0 0 4px; font-size: 10.5pt; color: var(--blue-d); }
+  .card p { font-size: 9.5pt; margin: 0; }
+  .stat b { font-size: 14.5pt; white-space: nowrap; color: var(--blue); display: block; line-height: 1.2; }
+  .stat span { font-size: 8.5pt; color: var(--gray); }
+
+  .callout { border-radius: 10px; padding: 10px 14px; margin: 3mm 0; font-size: 10pt; }
+  .callout.blue { background: var(--blue-l); border-left: 4px solid var(--blue); }
+  .callout.orange { background: var(--orange-l); border-left: 4px solid var(--orange); }
+  .callout.green { background: var(--green-l); border-left: 4px solid var(--green); }
+
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 8.5pt; font-weight: 700; }
+  .p-blue { background: var(--blue-l); color: var(--blue-d); }
+  .p-orange { background: var(--orange-l); color: #b44f00; }
+  .p-green { background: var(--green-l); color: #0b7a4f; }
+  .p-red { background: var(--red-l); color: #a8231e; }
+
+  /* flow */
+  .flow { display: grid; grid-template-columns: 1fr 26px 1fr 26px 1fr; align-items: stretch; gap: 0; margin: 3mm 0; }
+  .flow .box { background: #fff; border: 1.5px solid var(--line); border-radius: 10px; padding: 10px; text-align: center; font-size: 9.5pt; }
+  .flow .box b { display: block; font-size: 10.5pt; color: var(--blue-d); margin-bottom: 3px; }
+  .flow .arr { display: flex; align-items: center; justify-content: center; color: var(--blue); font-size: 16pt; font-weight: 800; }
+
+  .feat { border: 1.5px solid var(--line); border-radius: 12px; padding: 0; margin: 4mm 0; overflow: hidden; }
+  .feat-h { background: var(--blue-d); color: #fff; padding: 8px 14px; display: flex; align-items: center; gap: 10px; }
+  .feat-h .n { background: var(--orange); color: #fff; font-weight: 800; border-radius: 6px; padding: 1px 8px; font-size: 10pt; }
+  .feat-h h3 { color: #fff; margin: 0; font-size: 12pt; }
+  .feat-b { padding: 10px 14px; }
+  .io { display: grid; grid-template-columns: 1fr 20px 1fr 20px 1fr; gap: 0; align-items: stretch; }
+  .io .col { background: var(--bg); border-radius: 8px; padding: 8px 10px; font-size: 9pt; }
+  .io .col .lb { font-weight: 800; font-size: 8.5pt; color: var(--blue); letter-spacing: .5px; margin-bottom: 3px; }
+  .io .col ul { margin: 0; padding-left: 14px; }
+  .io .ar { display: flex; align-items: center; justify-content: center; color: var(--gray); font-weight: 800; }
+
+  /* phone mock */
+  .scn { display: grid; grid-template-columns: 62mm 1fr; gap: 8mm; align-items: start; }
+  .phone { border: 8px solid #1b2130; border-radius: 26px; background: #fff; padding: 12px 10px; font-size: 8.5pt; box-shadow: 0 6px 18px rgba(0,0,0,.12); }
+  .phone .top { text-align: center; font-weight: 800; color: var(--blue-d); font-size: 9.5pt; margin-bottom: 6px; }
+  .bubble { background: var(--blue-l); border-radius: 10px 10px 10px 2px; padding: 7px 9px; margin: 6px 0; }
+  .bubble.o { background: var(--orange-l); }
+  .bubble.g { background: var(--green-l); }
+  .bar { height: 10px; background: #e6e9ef; border-radius: 99px; overflow: hidden; margin: 4px 0 2px; }
+  .bar i { display: block; height: 100%; width: 54.3%; background: linear-gradient(90deg, var(--blue), #4f86ff); }
+  .btn { display: inline-block; background: var(--orange); color: #fff; padding: 2px 9px; border-radius: 6px; font-weight: 700; margin-top: 4px; }
+  .steps { counter-reset: s; list-style: none; padding: 0; margin: 0; }
+  .steps li { position: relative; padding: 0 0 4mm 34px; font-size: 10pt; }
+  .steps li::before { counter-increment: s; content: counter(s); position: absolute; left: 0; top: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--blue); color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 10pt; }
+
+  .yes { color: var(--green); font-weight: 800; } .no { color: #b7bdc8; } .part { color: var(--orange); font-weight: 800; }
+  .mx td, .mx th { text-align: center; } .mx td:first-child, .mx th:first-child { text-align: left; }
+  .mx tr.us td { background: var(--blue-l) !important; font-weight: 700; }
+
+  .road { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; position: relative; margin-top: 3mm; }
+  .road .st { border-radius: 12px; padding: 12px; color: #fff; }
+  .road .st h4 { margin: 0 0 4px; font-size: 11.5pt; }
+  .road .st ul { margin: 4px 0 0; padding-left: 16px; font-size: 9.2pt; }
+  .s1 { background: #4f86ff; } .s2 { background: #1f4fd1; } .s3 { background: #16328a; }
+
+  .arch { display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 8px; align-items: stretch; margin: 3mm 0; }
+  .arch .col { border-radius: 10px; padding: 10px; font-size: 9pt; }
+  .arch .col h4 { margin: 0 0 6px; font-size: 10pt; }
+  .arch .src { background: var(--bg); border: 1px solid var(--line); }
+  .arch .mid { background: #fff; border: 2px solid var(--blue); }
+  .arch .out { background: var(--green-l); border: 1px solid #bfe8d6; }
+  .chip { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 4px 7px; margin: 4px 0; }
+  .eng { border-radius: 8px; padding: 7px 9px; margin: 5px 0; }
+  .eng.ai { background: var(--orange-l); } .eng.rule { background: var(--blue-l); }
+  .eng b { display: block; font-size: 9.5pt; }
+
+  .src-list { font-size: 8.3pt; color: var(--gray); padding-left: 16px; }
+  .src-list li { margin-bottom: 2px; word-break: break-all; }
+  .footer-note { font-size: 8.5pt; color: var(--gray); margin-top: 2mm; }
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<div class="cover">
+  <div class="circle"></div><div class="circle2"></div>
+  <div style="position:relative">
+    <span class="tag">대전 지역화폐 온통대전 2.0 · AI 서비스 기획서</span>
+    <h1>온통대전<br>똑똑하게 쓰기 비서 에이전트</h1>
+    <div class="sub">"내 한 달 소비에 맞춘 계획"</div>
+    <div class="def">내 소비 패턴과 그달의 캐시백 규칙을 함께 보고 <b>"이번 달 온통대전을 어디서, 얼마나 쓰면 가장 많이 돌려받는지"</b>를 계획해주는 AI 비서. 받을 수 있는 정책지원금과 신청해야 받는 추가 혜택까지 챙겨준다.</div>
+  </div>
+  <div style="position:relative">
+    <div class="kpis">
+      <div class="kpi"><b>118만</b><span>누적 가입자 (2026.11.24)</span></div>
+      <div class="kpi"><b>10.2만</b><span>앱 일평균 접속자 (9월)</span></div>
+      <div class="kpi"><b>1,267억</b><span>11월 충전액</span></div>
+      <div class="kpi"><b>21개</b><span>온통대전으로 지급되는 정책지원금 사업</span></div>
+    </div>
+    <div class="foot" style="margin-top:8mm">작성일 2026년 12월 7일 · 출처는 마지막 페이지에 정리</div>
+  </div>
+</div>
+
+<!-- 1. 수정 -->
+<div class="pb"></div>
+<div class="sec" style="margin-top:0">
+  <div class="sec-h"><div class="num">1</div><h2>원안에서 고친 부분</h2></div>
+  <p class="muted">공개 자료를 조사한 결과를 반영해 원안의 숫자와 범위를 바로잡았습니다.</p>
+  <table>
+    <tr><th style="width:24%">원안</th><th style="width:38%">수정</th><th>이유</th></tr>
+    <tr><td class="strike">가입자 116만 명</td><td><b>가입자 약 118만 명</b> (2026.11.24 기준)</td><td>116만 명은 9월 수치이며 이후 계속 증가</td></tr>
+    <tr><td class="strike">이번 달 한도 30만 원</td><td><b>"이번 달 한도"를 규칙에서 자동으로 불러옴</b></td><td>기본은 월 30만 원이지만 11~12월은 월 70만 원으로 확대</td></tr>
+    <tr><td class="strike">13·15% 받는 골목 가게</td><td><b>시기 × 사용자 유형 × 가맹점 유형</b>에 따라 캐시백률이 달라지는 구조로 정의</td><td>같은 13·15%라도 적용 대상과 기간이 계속 바뀜</td></tr>
+    <tr><td class="strike">21개 정책지원금 공고 중 받을 수 있는 것 찾기</td><td><b>온통대전으로 지급되는 21개 사업(내년 +5개) 매칭</b> + 정부24 혜택알리미 연계</td><td>21개는 "공고"가 아닌 온통대전 지급 사업. 정부 혜택 매칭은 혜택알리미가 이미 제공</td></tr>
+    <tr><td>캐시백 규칙이 바뀌면 다시 계산</td><td><b>유지, 핵심 기능으로 격상</b></td><td>2026년에만 요율이 여러 번 바뀌어 사람이 따라가기 어려움</td></tr>
+    <tr><td class="muted">(없음)</td><td><b>"신청해야 받는 혜택" 알림 추가</b></td><td>복지대상자 추가 캐시백처럼 따로 신청해야 받는 혜택이 있음</td></tr>
+  </table>
+</div>
+
+<!-- 2. 배경 -->
+<div class="sec">
+  <div class="sec-h"><div class="num">2</div><h2>배경</h2></div>
+  <h3>온통대전은 빠르게 커지고 있다</h3>
+  <div class="cards c4">
+    <div class="card stat"><b>118만 1,769명</b><span>누적 가입자 (11.24 기준)</span></div>
+    <div class="card stat"><b>10만 2,238명</b><span>앱 일평균 접속자 (9월, 3월 대비 +53.7%)</span></div>
+    <div class="card stat"><b>1,267억 원</b><span>11월 충전액 (10월 920억 원)</span></div>
+    <div class="card stat"><b>1,181억 원</b><span>11월 사용액 (10월 855억 원)</span></div>
+  </div>
+
+  <h3>캐시백 규칙이 복잡하고 자주 바뀐다</h3>
+  <p class="muted">2026년 하반기 일반 이용자 기준 캐시백률 변화 (출처: 대전시 발표 및 언론 보도)</p>
+  <div class="avoid">
+  <svg viewBox="0 0 700 330" width="80%" style="display:block;margin:0 auto;font-family:'Malgun Gothic',sans-serif">
+    <!-- grid -->
+    <g stroke="#e6e9ef" stroke-width="1">
+      <line x1="60" y1="40" x2="660" y2="40"/><line x1="60" y1="85" x2="660" y2="85"/>
+      <line x1="60" y1="130" x2="660" y2="130"/><line x1="60" y1="175" x2="660" y2="175"/>
+    </g>
+    <line x1="60" y1="220" x2="660" y2="220" stroke="#9aa1ad" stroke-width="1.2"/>
+    <g font-size="11" fill="#5b6475" text-anchor="end">
+      <text x="52" y="44">20%</text><text x="52" y="89">15%</text><text x="52" y="134">10%</text><text x="52" y="179">5%</text><text x="52" y="224">0%</text>
+    </g>
+    <!-- 7-8 stopped -->
+    <defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#e0443e" stroke-width="2" opacity=".35"/></pattern></defs>
+    <rect x="60" y="150" width="202" height="70" fill="url(#hatch)" rx="4"/>
+    <text x="161" y="190" font-size="12" text-anchor="middle" fill="#a8231e" font-weight="700">캐시백 중단</text>
+    <text x="161" y="206" font-size="10" text-anchor="middle" fill="#a8231e">(재정 문제)</text>
+    <!-- bars -->
+    <rect x="263" y="85" width="96" height="135" fill="#1f4fd1" rx="3"/>
+    <rect x="361" y="130" width="89" height="90" fill="#7ea2f0" rx="3"/>
+    <rect x="452" y="85" width="57" height="135" fill="#ff7a1a" rx="3"/>
+    <rect x="511" y="103" width="149" height="117" fill="#1f4fd1" rx="3"/>
+    <!-- 우대 13% dashed for Oct -->
+    <line x1="361" y1="103" x2="450" y2="103" stroke="#12a36b" stroke-width="2.5" stroke-dasharray="5 3"/>
+    <text x="405" y="98" font-size="9.5" text-anchor="middle" fill="#0b7a4f" font-weight="700">우대 13%</text>
+    <!-- labels -->
+    <g font-size="13" font-weight="800" fill="#fff" text-anchor="middle">
+      <text x="311" y="110">15%</text><text x="405" y="155">10%</text><text x="480" y="110">15%</text><text x="585" y="128">13%</text>
+    </g>
+    <g font-size="9.5" fill="#fff" text-anchor="middle">
+      <text x="311" y="126">추석 특별</text><text x="405" y="171">기본</text><text x="480" y="126">축제 기간</text><text x="585" y="144">일반 13%</text><text x="585" y="158">복지대상자 16%</text>
+    </g>
+    <!-- 착한가격업소 line -->
+    <line x1="263" y1="76" x2="660" y2="76" stroke="#12a36b" stroke-width="2" stroke-dasharray="2 3"/>
+    <text x="660" y="70" font-size="10" text-anchor="end" fill="#0b7a4f" font-weight="700">착한가격업소 상시 15% (12월까지)</text>
+    <!-- x axis -->
+    <g font-size="11" fill="#1b2130" text-anchor="middle">
+      <text x="110" y="238">7월</text><text x="211" y="238">8월</text><text x="311" y="238">9월</text><text x="410" y="238">10월</text><text x="510" y="238">11월</text><text x="609" y="238">12월</text>
+    </g>
+    <g stroke="#9aa1ad"><line x1="161" y1="220" x2="161" y2="225"/><line x1="262" y1="220" x2="262" y2="225"/><line x1="360" y1="220" x2="360" y2="225"/><line x1="461" y1="220" x2="461" y2="225"/><line x1="559" y1="220" x2="559" y2="225"/></g>
+    <g font-size="9" fill="#5b6475" text-anchor="middle"><text x="451" y="32">10.29~11.15</text><text x="510" y="56">11.16~</text></g>
+    <!-- limit band -->
+    <text x="52" y="270" font-size="10.5" text-anchor="end" fill="#5b6475" font-weight="700">월 한도</text>
+    <rect x="263" y="255" width="197" height="24" fill="#e9efff" rx="5"/>
+    <text x="361" y="271" font-size="11" text-anchor="middle" fill="#16328a" font-weight="700">30만 원</text>
+    <rect x="462" y="255" width="198" height="24" fill="#ff7a1a" rx="5"/>
+    <text x="561" y="271" font-size="11" text-anchor="middle" fill="#fff" font-weight="800">70만 원 (11~12월)</text>
+    <text x="60" y="310" font-size="9.5" fill="#5b6475">※ 10~11월 우대 13%: 취약계층, 전통시장·골목형상점가·청년창업 가맹점 이용자. 연초 1월 기본 요율은 10%.</text>
+    <text x="60" y="324" font-size="9.5" fill="#5b6475">※ 복지대상자 추가 캐시백(16%)은 12월 31일까지 별도 신청해야 받을 수 있음.</text>
+  </svg>
+  </div>
+  <div class="callout orange"><b>문제:</b> 6개월 사이에 요율이 5번, 한도가 1번 바뀌었습니다. 시민 입장에서는 "지금 어디서 써야 몇 %를 받는지", "따로 신청해야 하는 게 있는지" 파악하기 어렵습니다.</div>
+</div>
+
+<div class="sec" style="margin-top:4mm">
+  <div class="cards c2">
+    <div class="card"><h4>정책지원금은 흩어져 있다</h4><p>대전시는 올해 21개 사업의 정책지원금을 온통대전으로 지급하고, 내년부터 결혼장려금·농민수당 등 5개 사업 300억 원을 추가할 예정입니다. 하지만 지금 앱은 <b>수령 내역 확인</b> 수준이고 "내가 대상인지"는 알려주지 않습니다.</p></div>
+    <div class="card"><h4>시의 방향과 맞는다</h4><p>대전시는 2028년까지 온통대전 앱을 <b>AI 기반 시민생활경제플랫폼</b>으로 전환하겠다고 밝혔습니다. 이 기획은 그 첫 단계 서비스로 자리 잡을 수 있습니다.</p></div>
+  </div>
+</div>
+
+<!-- 3. 목표 -->
+<div class="sec">
+  <div class="sec-h"><div class="num">3</div><h2>목표와 핵심 논리</h2></div>
+  <div class="cards c3">
+    <div class="card"><span class="pill p-blue">시민</span><h4 style="margin-top:5px">빠짐없이 돌려받기</h4><p>같은 돈을 쓰고도 캐시백과 지원금을 놓치지 않게 한다.</p></div>
+    <div class="card"><span class="pill p-orange">골목 가게</span><h4 style="margin-top:5px">우대 가맹점 매출 증가</h4><p>전통시장, 골목형상점가, 청년창업, 착한가격업소로 소비가 자연스럽게 옮겨가게 한다.</p></div>
+    <div class="card"><span class="pill p-green">대전시</span><h4 style="margin-top:5px">정책 효과 측정</h4><p>정책 의도대로 돈이 흘러가는지 데이터로 확인할 수 있게 한다.</p></div>
+  </div>
+  <h3>왜 시민 이익과 골목 매출이 같은 방향인가</h3>
+  <div class="flow avoid">
+    <div class="box"><b>① 대전시의 설계</b>골목 가게, 착한가격업소에<br>더 높은 캐시백률 부여</div>
+    <div class="arr">→</div>
+    <div class="box" style="border-color:var(--blue)"><b>② AI 비서의 추천</b>"캐시백을 가장 많이 받는 소비"<br>= 우대 가맹점에서 쓰기</div>
+    <div class="arr">→</div>
+    <div class="box"><b>③ 결과</b>시민은 더 돌려받고<br>골목 가게 매출은 증가</div>
+  </div>
+  <div class="callout blue">시민 이익과 정책 목표가 같은 방향이라 <b>억지로 유도할 필요가 없습니다.</b> 비서는 규칙을 정확히 계산해서 보여주기만 하면 됩니다.</div>
+</div>
+
+<!-- 4. 대상 -->
+<div class="sec">
+  <div class="sec-h"><div class="num">4</div><h2>대상 사용자</h2></div>
+  <table>
+    <tr><th style="width:22%">유형</th><th style="width:33%">주요 니즈</th><th>비서가 해줄 일</th></tr>
+    <tr><td><b>일반 시민</b></td><td>한도 안에서 최대한 돌려받기</td><td>월간 소비 계획, 우대 가맹점 추천</td></tr>
+    <tr><td><b>복지대상자</b></td><td>추가 요율 적용, 신청 누락 방지</td><td>추가 캐시백 신청 알림, 지원금 매칭</td></tr>
+    <tr><td><b>청년, 신혼, 다자녀 가구</b></td><td>받을 수 있는 지원금 찾기</td><td>21개(+5개) 사업 자격 매칭</td></tr>
+    <tr><td><b>디지털 취약 고령층</b></td><td>복잡한 규칙을 몰라 손해 봄</td><td>쉬운 말로 된 한 줄 요약과 알림</td></tr>
+  </table>
+</div>
+
+<!-- 5. 기능 -->
+<div class="pb"></div>
+<div class="sec" style="margin-top:0">
+  <div class="sec-h"><div class="num">5</div><h2>핵심 기능</h2></div>
+
+  <div class="feat avoid">
+    <div class="feat-h"><span class="n">기능 1</span><h3>이번 달 소비 계획</h3></div>
+    <div class="feat-b">
+      <div class="io">
+        <div class="col"><div class="lb">입력</div><ul><li>온통대전 결제 내역 (연동)</li><li>영수증 사진</li><li>직접 입력: "식비 40만, 미용실 5만"</li></ul></div>
+        <div class="ar">→</div>
+        <div class="col"><div class="lb">처리</div><ul><li>지출을 업종별로 분류</li><li>그달 규칙(한도, 내 요율, 가맹점별 요율) 적용</li><li>같은 업종 우대 가맹점으로 옮기면 얼마 더 받는지 비교</li></ul></div>
+        <div class="ar">→</div>
+        <div class="col"><div class="lb">출력</div><ul><li>"한도 70만 원 중 42만 원 사용, 남은 28만 원은 이렇게"</li><li>내 동선 근처 우대 가맹점 지도</li><li>한도 초과 경고</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="feat avoid">
+    <div class="feat-h"><span class="n">기능 2</span><h3>내가 받을 수 있는 지원금 찾기</h3></div>
+    <div class="feat-b">
+      <div class="io">
+        <div class="col"><div class="lb">대상</div><ul><li>온통대전 지급 21개 사업 (내년 +5개)</li><li>온통대전 전용 추가 혜택 (복지대상자 추가 캐시백 등)</li></ul></div>
+        <div class="ar">→</div>
+        <div class="col"><div class="lb">판정</div><ul><li>나이, 가구 형태, 소득 구간, 직업 등 몇 가지 질문</li><li>공고문 조건과 대조해 1차 판정</li></ul></div>
+        <div class="ar">→</div>
+        <div class="col"><div class="lb">결과</div>
+          <div style="margin-top:2px"><span class="pill p-green">대상</span> <span class="pill p-orange">확인 필요</span> <span class="pill p-red">대상 아님</span></div>
+          <ul style="margin-top:4px"><li>신청 링크와 마감일 알림</li></ul></div>
+      </div>
+      <p style="font-size:9.3pt;margin-top:6px"><b>전국 단위 정부 혜택:</b> 행정안전부가 <b>혜택알리미</b>를 민간 앱에 개방하고 있습니다. 우리WON뱅킹과 i-ONE Bank가 이미 탑재했습니다. 온통대전 컨소시엄 은행 앱도 같은 방식의 연계를 검토합니다.</p>
+    </div>
+  </div>
+
+  <div class="feat avoid">
+    <div class="feat-h"><span class="n">기능 3</span><h3>규칙이 바뀌면 자동 재계산</h3></div>
+    <div class="feat-b">
+      <div class="io">
+        <div class="col"><div class="lb">규칙 데이터</div><ul><li>기간, 한도, 대상, 가맹점 유형, 요율을 표 형태로 관리</li><li>바뀌면 운영자가 한 줄만 수정</li></ul></div>
+        <div class="ar">→</div>
+        <div class="col"><div class="lb">영향 분석</div><ul><li>바뀐 규칙에 영향받는 사용자만 골라냄</li><li>남은 한도와 계획을 새 규칙으로 다시 계산</li></ul></div>
+        <div class="ar">→</div>
+        <div class="col"><div class="lb">알림</div><ul><li>"11월 16일부터 일반 15% → 13%로 바뀌어요. 이번 주 안에 계획한 결제를 하면 약 ○○원 더 받아요."</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout green"><b>부가 기능 (2단계):</b> 9개 카드사 포인트를 온통대전 충전금으로 바꾸는 기능과 보람마일리지 적립 현황을 함께 보여줘 "더 돌려받을 수 있는 돈"을 한 화면에 모읍니다.</div>
+</div>
+
+<!-- 6. 시나리오 -->
+<div class="pb"></div>
+<div class="sec" style="margin-top:0">
+  <div class="sec-h"><div class="num">6</div><h2>사용 시나리오 (12월, 일반 시민 기준)</h2></div>
+  <div class="scn avoid">
+    <div class="phone">
+      <div class="top">온통대전 · 똑똑하게 쓰기 비서</div>
+      <div style="font-size:8pt;color:var(--gray)">12월 한도 사용 현황</div>
+      <div class="bar"><i></i></div>
+      <div style="display:flex;justify-content:space-between;font-size:8pt"><span><b>38만</b> 사용</span><span>한도 70만</span></div>
+      <div class="bubble">12월 한도 70만 원, 요율 13%예요. 지금까지 <b>4만 9,400원</b>이 쌓였어요. 남은 32만 원을 다 쓰면 <b>4만 1,600원</b>을 더 받아요.</div>
+      <div class="bubble g">자주 가는 한식당 근처에 <b>착한가격업소 3곳</b>이 있어요. (12월까지 15%)</div>
+      <div class="bubble o">복지대상자 추가 캐시백(16%)은 <b>12월 31일까지</b> 따로 신청해야 받아요.<br><span class="btn">지금 신청하기</span></div>
+      <div class="bubble">온통대전으로 받는 지원금 중 <b>2개</b>가 대상일 가능성이 높아요.</div>
+    </div>
+    <div>
+      <ol class="steps">
+        <li><b>결제 내역 연동</b><br>사용자가 이번 달 온통대전 결제 내역을 연동합니다. (1단계에서는 영수증 사진이나 직접 입력)</li>
+        <li><b>현황과 남은 혜택 계산</b><br>"12월 한도 70만 원, 요율 13%. 38만 원을 써서 4만 9,400원이 쌓였고, 남은 32만 원을 다 쓰면 4만 1,600원을 더 받아요."</li>
+        <li><b>우대 가맹점 추천</b><br>자주 가는 가게와 같은 동네의 착한가격업소, 골목형상점가를 지도로 보여줍니다.</li>
+        <li><b>신청형 혜택 알림 (복지대상자)</b><br>"추가 캐시백(16%)은 12월 31일까지 따로 신청해야 받아요. 지금 신청하기."</li>
+        <li><b>지원금 매칭 (청년 1인 가구)</b><br>"온통대전으로 받는 지원금 중 2개가 대상일 가능성이 높아요."</li>
+      </ol>
+      <div class="cards c2" style="margin-top:2mm">
+        <div class="card stat"><b>9만 1,000원</b><span>12월 한도 70만 원을 13%로 다 쓸 때</span></div>
+        <div class="card stat"><b>11만 2,000원</b><span>복지대상자가 16%로 다 쓸 때 (신청 시)</span></div>
+      </div>
+    </div>
+  </div>
+  <p class="footer-note">※ 계산 예시는 규칙 설명용입니다. 착한가격업소 15%와 다른 우대가 겹쳐 적용되는지는 대전시 확인이 필요합니다.</p>
+
+  <!-- 7. 비교 -->
+  <div class="sec">
+    <div class="sec-h"><div class="num">7</div><h2>기존 서비스와의 차이</h2></div>
+    <table class="mx avoid">
+      <tr><th style="width:26%">서비스</th><th>소비 분석·추천</th><th>지역화폐 캐시백 계산</th><th>정책지원금 매칭</th><th>규칙 변경 재계산</th></tr>
+      <tr><td>카카오페이 페이아이</td><td class="yes">●</td><td class="no">○</td><td class="no">○</td><td class="part">◐</td></tr>
+      <tr><td>뱅크샐러드</td><td class="yes">●</td><td class="no">○</td><td class="no">○</td><td class="no">○</td></tr>
+      <tr><td>정부24 혜택알리미</td><td class="no">○</td><td class="no">○</td><td class="yes">●</td><td class="no">○</td></tr>
+      <tr><td>부산 동백전 '자립 꿀단지'</td><td class="no">○</td><td class="no">○</td><td class="part">◐</td><td class="no">○</td></tr>
+      <tr><td>온통대전 앱 (현재)</td><td class="no">○</td><td class="no">○</td><td class="no">○</td><td class="no">○</td></tr>
+      <tr class="us"><td>똑똑하게 쓰기 비서 (제안)</td><td class="yes">●</td><td class="yes">●</td><td class="yes">●</td><td class="yes">●</td></tr>
+    </table>
+    <p class="muted">● 제공 &nbsp; ◐ 일부 제공 &nbsp; ○ 없음 &nbsp;|&nbsp; 페이아이는 카드 혜택 기준, 자립 꿀단지는 소상공인 정책 24종 안내</p>
+  </div>
+</div>
+
+<div class="pb"></div>
+<div class="sec" style="margin-top:0">
+  <table class="avoid">
+    <tr><th style="width:26%">서비스</th><th style="width:37%">하는 일</th><th>빠진 부분</th></tr>
+    <tr><td><b>카카오페이 페이아이</b></td><td>결제 수단별 혜택 비교, 소비 리포트</td><td>지역화폐 캐시백과 골목 가게 우대를 모름</td></tr>
+    <tr><td><b>뱅크샐러드</b></td><td>1년 소비로 카드 혜택 시뮬레이션</td><td>카드 추천용이라 지역화폐는 대상이 아님</td></tr>
+    <tr><td><b>정부24 혜택알리미</b></td><td>정부 혜택 맞춤 안내, 자동 신청 시범</td><td>온통대전 사업과 캐시백 계산이 연결되지 않음</td></tr>
+    <tr><td><b>부산 동백전 '자립 꿀단지'</b></td><td>소상공인 정책 24종 안내 챗봇</td><td>시민 소비 계획 기능이 없음</td></tr>
+    <tr><td><b>온통대전 앱 (현재)</b></td><td>충전, 내역, 가맹점 검색</td><td>추천, 매칭, 재계산이 모두 없음</td></tr>
+  </table>
+  <div class="callout blue"><b>차별점:</b> 지역화폐 캐시백 계산, 지원금 매칭, 규칙 변경 대응을 한곳에 묶은 서비스는 아직 없습니다. 각 기능의 원형(페이아이, 뱅크샐러드, 혜택알리미)은 이미 검증되어 있어 <b>기술적 실현 가능성도 높습니다.</b></div>
+
+  <!-- 8. 데이터 -->
+  <div class="sec">
+    <div class="sec-h"><div class="num">8</div><h2>데이터와 구현 방식</h2></div>
+    <div class="arch avoid">
+      <div class="col src"><h4>데이터 출처</h4>
+        <div class="chip"><b>가맹점 목록·위치</b><br>공공데이터포털</div>
+        <div class="chip"><b>캐시백 규칙</b><br>대전시 발표, 온통대전 공지</div>
+        <div class="chip"><b>결제 내역</b><br>온통대전 앱 연동 (1단계는 영수증·직접 입력)</div>
+        <div class="chip"><b>지원금 자격 조건</b><br>21개 사업 공고문</div>
+        <div class="chip"><b>정부 혜택</b><br>혜택알리미 개방 서비스</div>
+      </div>
+      <div class="col mid"><h4 style="color:var(--blue-d)">비서 엔진</h4>
+        <div class="eng rule"><b>규칙 엔진 (계산 담당)</b>한도, 요율, 캐시백 금액을 정확히 계산. AI가 숫자를 지어내지 않게 분리</div>
+        <div class="eng ai"><b>AI (이해·설명 담당)</b>영수증 읽기, 업종 분류, 공고문 해석, 쉬운 말 설명</div>
+        <div class="eng rule"><b>매칭·알림</b>자격 1차 판정, 규칙 변경 영향 분석, 마감 알림</div>
+      </div>
+      <div class="col out"><h4 style="color:#0b7a4f">사용자에게</h4>
+        <div class="chip">월간 소비 계획</div>
+        <div class="chip">우대 가맹점 지도</div>
+        <div class="chip">한도·요율 변경 알림</div>
+        <div class="chip">지원금 대상 여부</div>
+        <div class="chip">신청 마감 알림</div>
+      </div>
+    </div>
+    <table>
+      <tr><th style="width:22%">데이터</th><th style="width:33%">출처</th><th>비고</th></tr>
+      <tr><td>가맹점 목록, 위치</td><td>공공데이터포털 온통대전 가맹점 정보</td><td>가맹점 유형(골목형상점가, 착한가격업소 등) 태그 필요</td></tr>
+      <tr><td>캐시백 규칙</td><td>대전시 발표, 온통대전 공지</td><td>운영자가 관리하는 규칙 데이터</td></tr>
+      <tr><td>결제 내역</td><td>온통대전 앱 (하나은행 컨소시엄) 연동</td><td>1단계는 영수증 사진이나 직접 입력으로 대체</td></tr>
+      <tr><td>지원금 자격 조건</td><td>21개 사업 공고문</td><td>AI가 조건을 구조화하고 담당자가 검수</td></tr>
+      <tr><td>정부 혜택</td><td>혜택알리미 개방 서비스</td><td>연계 가능 여부 협의 필요</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- 9. 지표 -->
+<div class="pb"></div>
+<div class="sec" style="margin-top:0">
+  <div class="sec-h"><div class="num">9</div><h2>성과 지표</h2></div>
+  <div class="cards c3">
+    <div class="card"><span class="pill p-blue">시민</span>
+      <ul style="margin:6px 0 0;padding-left:16px;font-size:9.5pt"><li>사용자 월평균 캐시백 수령액</li><li>한도 소진율</li><li>지원금 신청 전환율</li><li>복지대상자 추가 캐시백 신청률</li></ul></div>
+    <div class="card"><span class="pill p-orange">골목 가게</span>
+      <ul style="margin:6px 0 0;padding-left:16px;font-size:9.5pt"><li>전체 결제 중 우대 요율 가맹점 결제 비중</li><li>추천받은 가맹점의 신규 방문 수</li></ul></div>
+    <div class="card"><span class="pill p-green">운영</span>
+      <ul style="margin:6px 0 0;padding-left:16px;font-size:9.5pt"><li>규칙 변경 후 알림 도달률</li><li>재계산 반영 시간</li></ul></div>
+  </div>
+  <p class="muted">기준값은 도입 전 1개월 데이터로 설정합니다.</p>
+
+  <!-- 10. 로드맵 -->
+  <div class="sec">
+    <div class="sec-h"><div class="num">10</div><h2>추진 단계</h2></div>
+    <div class="road avoid">
+      <div class="st s1"><h4>1단계 · MVP</h4><div style="font-size:9pt;opacity:.9">웹 또는 챗봇</div>
+        <ul><li>영수증·직접 입력</li><li>규칙 엔진</li><li>월간 소비 계획</li><li>규칙 변경 알림</li><li>21개 사업 자가 진단</li></ul></div>
+      <div class="st s2"><h4>2단계 · 연동</h4><div style="font-size:9pt;opacity:.9">데이터 연결</div>
+        <ul><li>온통대전 결제 내역 연동</li><li>가맹점 지도 추천</li><li>카드 포인트·마일리지 통합 표시</li><li>혜택알리미 연계</li></ul></div>
+      <div class="st s3"><h4>3단계 · 플랫폼</h4><div style="font-size:9pt;opacity:.9">온통대전 앱 탑재</div>
+        <ul><li>온통대전 앱 안에 탑재</li><li>소상공인 상권 분석과 연결</li><li>가맹점에 "어떤 손님이 오는지" 정보 제공</li></ul></div>
+    </div>
+    <svg viewBox="0 0 700 34" width="100%" style="margin-top:2mm">
+      <line x1="20" y1="17" x2="660" y2="17" stroke="#1f4fd1" stroke-width="3"/>
+      <polygon points="660,9 676,17 660,25" fill="#1f4fd1"/>
+      <text x="690" y="21" font-size="11" fill="#16328a" font-weight="800" text-anchor="end" font-family="Malgun Gothic"></text>
+    </svg>
+    <div class="callout blue" style="margin-top:0">3단계는 대전시가 밝힌 <b>2028년 AI 시민생활경제플랫폼</b> 계획의 일부로 제안합니다.</div>
+  </div>
+
+  <!-- 11. 리스크 -->
+  <div class="sec">
+    <div class="sec-h"><div class="num">11</div><h2>리스크와 대응</h2></div>
+    <table>
+      <tr><th style="width:38%">리스크</th><th>대응</th></tr>
+      <tr><td><b>캐시백 재원 변동</b>으로 혜택이 줄어듦 ('고무줄 캐시백' 비판)</td><td>이 불안정성 때문에 재계산 기능이 필요하다는 점을 강조. 요율이 내려가도 "놓친 혜택 방지"로 가치 유지</td></tr>
+      <tr><td><b>개인정보</b> (결제 내역, 영수증)</td><td>최소 수집, 기기 내 처리 우선, 명시적 동의</td></tr>
+      <tr><td><b>계산 오류</b></td><td>규칙 엔진과 AI 역할 분리, "예상 금액" 표기, 공식 공지 링크 병기</td></tr>
+      <tr><td><b>지원금 오판정</b></td><td>"대상 확정"이 아니라 "가능성" 단계로 안내, 최종 확인은 공식 창구</td></tr>
+      <tr><td><b>공정성</b> (특정 가게만 추천)</td><td>거리, 업종, 요율 기준만 사용하고 광고성 노출 배제</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- 12. 확인 -->
+<div class="pb"></div>
+<div class="sec" style="margin-top:0">
+  <div class="sec-h"><div class="num">12</div><h2>대전시에 확인할 사항</h2></div>
+  <div class="cards c2">
+    <div class="card"><h4>① 21개 정책지원금 사업 목록과 자격 조건</h4><p>현재 공개 자료에서는 '버팀 이음 프로젝트' 정도만 확인됩니다.</p></div>
+    <div class="card"><h4>② 2027년 1월 이후 캐시백 기본 규칙</h4><p>12월 이후 한도와 요율이 공개되지 않았습니다.</p></div>
+    <div class="card"><h4>③ 우대 요율이 겹쳐 적용되는지</h4><p>예: 복지대상자가 착한가격업소에서 결제하는 경우</p></div>
+    <div class="card"><h4>④ 가맹점 데이터의 유형 태그</h4><p>시 발표 가맹점 수는 6만 6,778곳, 공공데이터 기반 지도는 89,850곳으로 출처마다 수치가 다릅니다.</p></div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><div class="num" style="background:var(--gray)">※</div><h2 style="color:var(--gray)">출처</h2></div>
+    <ol class="src-list">
+      <li>전자신문, "대전시, '온통대전' 2.0시대 개막…캐시백 넘어 AI 시민생활경제플랫폼으로" (2026.8.27) https://www.etnews.com/20260827000145</li>
+      <li>매일경제, "가입자 120만명 쑥쑥…골목상권 깨운 지역화폐 '온통대전 2.0'" (2026.12.2) https://www.mk.co.kr/news/special-edition/12224076</li>
+      <li>서울Pn, "생활플랫폼 진화하는 '지역화폐'… '소모성 예산' 논란 되풀이" (2026.9.4) https://go.seoul.co.kr/news/newsView.php?id=20260904022001</li>
+      <li>행간읽기 충청, "온통대전 캐시백 12월에도 13%, 충전 한도 월 70만 원 총정리" (2026.11.10, 12.1 갱신) https://haenggan.kr/daejeon-ontong-cashback-2026/</li>
+      <li>네이버 블로그, "온통대전 사용처 9만 곳 지도, 캐시백 13% 가맹점 찾기" (2026.11.21) https://m.blog.naver.com/tasty_angmoo/224483929798</li>
+      <li>대전지역화폐 온통대전 공식 누리집 https://ontongdaejeoncard.kr/</li>
+      <li>카카오페이 보도자료, "AI로 나만의 혜택 찾기 베타 서비스 출시" (2025.10.28) https://www.kakaopay.com/news/pr_detail?id=651&amp;page=1</li>
+      <li>연합뉴스, "카카오페이, AI 서비스 '페이아이'에 개인 맞춤형 리포트 제공" (2026.4.7) https://www.yna.co.kr/view/AKR20260407066100017</li>
+      <li>전자신문, "뱅크샐러드, 소비패턴 분석해 '인생카드' 찾아준다" (2026.5.28) https://www.etnews.com/20260528000057</li>
+      <li>디지털서비스개방, 혜택알리미 https://openservice.go.kr/walletBenefitNoti , 적용사례 https://www.openservice.go.kr/benefitNoti</li>
+      <li>행정안전부 보도자료, "정부 혜택, 이제 신청까지 알아서 해준다" (2026.11.30)</li>
+      <li>국제신문, "동백전 용돈 왔네요…'송금하기' 기능 추가" (2024.5.2) https://www.kookje.co.kr/news2011/asp/newsbody.asp?code=0200&amp;key=20240503.22010000767</li>
+    </ol>
+    <p class="footer-note">시나리오 금액은 12월 규칙(한도 70만 원, 일반 13%, 복지대상자 16%)으로 직접 계산한 예시입니다.</p>
+  </div>
+</div>
+
+</body>
+</html>
