@@ -1,98 +1,36 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Link } from 'expo-router';
+import { StyleSheet, Text, View } from 'react-native';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { PlaceholderScreen } from '@/components/placeholder-screen';
+import { Brand } from '@/constants/brand';
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+const SAMPLE = { name: '삼삼진국밥&포차', address: '대전 서구 갈마로147번길45-18, 1층 102호 (갈마동)' };
+
+export default function Home() {
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
-
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
-
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+    <PlaceholderScreen
+      title="홈 · 요약 대시보드"
+      description="이번 달 결제액, 온통대전 사용액, 받은·놓친 캐시백, 한도 잔여를 보여 주는 첫 화면입니다."
+      backend={['월별 요약 집계(SQL 함수)', '사용자 유형별 캐시백률 · 월 한도 계산']}>
+      <View style={styles.links}>
+        <Text style={styles.linksTitle}>다른 화면</Text>
+        <Link href="/compare" style={styles.link}>혜택 비교</Link>
+        <Link href="/benefits" style={styles.link}>혜택 · 한도 관리</Link>
+        <Link href="/notifications" style={styles.link}>맞춤 알림</Link>
+        <Link href="/report" style={styles.link}>월간 소비 리포트</Link>
+        <Link
+          href={{ pathname: '/merchant', params: SAMPLE }}
+          style={[styles.link, styles.demo]}>
+          가게 상세 샘플 (지도 보기 버튼 테스트)
+        </Link>
+      </View>
+    </PlaceholderScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
-  title: {
-    textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
-  },
+  links: { gap: 4, marginTop: 8 },
+  linksTitle: { fontSize: 14, fontWeight: '700', color: Brand.text2, marginBottom: 4 },
+  link: { fontSize: 16, color: Brand.text, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: Brand.line },
+  demo: { color: Brand.primaryDark, fontWeight: '600' },
 });
