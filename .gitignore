@@ -48,4 +48,4 @@ example
 # 카카오 좌표 변환 결과(약관 확인 전까지 저장소에 올리지 않음). 각자 scripts/geocode_merchants.py 로 만든다.
 supabase/seed/geocode_cache.csv
 supabase/seed/keyword_matches.csv
-supabase/seed/merchants_seed.local.csv
+supabase/seed/merchants_seed.local*.csv

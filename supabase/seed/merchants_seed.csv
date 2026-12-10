@@ -122,7 +122,7 @@ public_data,fa330d1f8dac61e5,씨유유성타운점,편의점,mart,"대전 유성
 public_data,67bca0e8bbe34f5a,(주)디오토몰모터스,자동차정비,car,"대전 유성구 복용동로35, 지하층 B151, B152, B153, B154 B155 (복용동)",유성구,복용동,자동차정비,false,false,,false
 public_data,6ef888392b2bc148,한국전자통신연구원신용협동조합,일반음식점,restaurant,대전 유성구 가정로218 (가정동),유성구,가정동,,false,false,,false
 public_data,b46d07bd942e5407,대전대덕산업용재유통단지사업 협,기타 건축자재,home,"대전 대덕구 대화로160, 16동 309호 (대화동,산업용재유통상가)",대덕구,대화동,,false,false,,false
-public_data,36f59d3591f27968,하상수치과의원,치과,hospital,대전 동구 판암2동678-27,동구,판암2동,치과,false,false,,false
+public_data,36f59d3591f27968,하상수치과의원,치과,hospital,대전 동구 판암2동678-27,동구,판암동,치과,false,false,,false
 public_data,cfb0bcffa7182ffa,더바른마취통증의학과의원,정형외과,hospital,"대전 대덕구 계족산로81번길54, 3층 301호 일부 (송촌동)",대덕구,송촌동,정형외과,false,false,,false
 public_data,9da8b3c95a833cc4,(주)한빛에프앤비,기타 음식점,restaurant,"대전 유성구 테크노4로17, 지상, ,7층 A712호 (관평동)",유성구,관평동,,false,false,,false
 public_data,1db8d24538d02d4b,커버박스대전시청점,기타 잡화,fashion,"대전 서구 둔산로130, 102호 (둔산동,대덕프라자)",서구,둔산동,,false,false,,false
@@ -606,7 +606,7 @@ public_data,d199e54c6d41027e,모로미찬 유성상대직영점,기타 식음료
 public_data,81339d96093358a6,지에스25 타임월드점,편의점,mart,"대전 서구 둔산로32-17, 1층 (둔산동)",서구,둔산동,편의점,true,false,,false
 public_data,6da2c56f5b267f74,(주)한빛푸드유통,슈퍼마켓.마트,mart,대전 동구 산내로1274 (낭월동),동구,낭월동,슈퍼마켓.마트,false,false,,false
 public_data,462df46a9c28e098,유현종정형외과의원,정형외과,hospital,"대전 동구 동구청로205, 2층3층 (판암동)",동구,판암동,정형외과,false,false,,false
-public_data,fbe8086d2e32d206,선사방사선과의원,기타 의료업,hospital,대전 서구 갈마1동273 선사빌딩 3층,서구,갈마1동,,false,false,,false
+public_data,fbe8086d2e32d206,선사방사선과의원,기타 의료업,hospital,대전 서구 갈마1동273 선사빌딩 3층,서구,갈마동,,false,false,,false
 public_data,7392d7c7e1b084d8,한가족내과,내과,hospital,"대전 동구 계족로75, 5층 (신흥동,한가족클리닉)",동구,신흥동,내과,false,false,,false
 public_data,55a6df6b0bbeabe6,후생사1매장,슈퍼마켓.마트,mart,대전 서구 도솔로72 (도마동),서구,도마동,슈퍼마켓.마트,false,false,,false
 public_data,07219d1b4bdc2559,씨유(CU) 대전성남점,편의점,mart,대전 동구 우암로155 (성남동),동구,성남동,편의점,true,false,,false
@@ -2075,7 +2075,7 @@ public_data,16a10c5c79447e3c,도군식당,일반음식점,restaurant,"대전 서
 public_data,23deca0540ae2e27,달빛에구운고등어 중촌점,일반음식점,restaurant,"대전 중구 목중로50, 지하1층 (중촌동)",중구,중촌동,,false,false,,false
 public_data,06a0ab41257bb9fe,(주)팔로 대전둔산점,기타 교육.교습.학원,academy,"대전 서구 둔지로14, 4층 (둔산동)",서구,둔산동,,false,false,,false
 public_data,137dae53c35faed4,신선미트푸드,"축산물,정육점",mart,"대전 유성구 테크노1로12-13, 1동 101호 (관평동,STOM1차)",유성구,관평동,"축산물,정육점",false,false,,false
-public_data,9d1f92f5dae1d922,태평드림내과,내과,hospital,대전 중구 태평2동382-16 태평크리닉 4층,중구,태평2동,내과,false,false,,false
+public_data,9d1f92f5dae1d922,태평드림내과,내과,hospital,대전 중구 태평2동382-16 태평크리닉 4층,중구,태평동,내과,false,false,,false
 public_data,a74147334fc07a12,문토리 대전봉명점,일반음식점,restaurant,"대전 유성구 온천북로33번길21-26, 1층 103호 (봉명동)",유성구,봉명동,,false,false,,false
 public_data,c4d068e2de2b9759,플러스마트,슈퍼마켓.마트,mart,"대전 대덕구 계족로663번길34, 106호 (법동,주공아파트)",대덕구,법동,슈퍼마켓.마트,false,false,,false
 public_data,4b26f1a00f08bdee,(주)프렙센터도안,외국어학원,academy,"대전 서구 도안동로234-54, 707, 708, 709호 (도안동,대전도안레이크타워)",서구,도안동,외국어학원,false,false,,false
@@ -2360,7 +2360,7 @@ public_data,f3cc6bfbdee6ec7d,(주)다산푸드,"농산물,청과물",mart,대전
 public_data,3d20d4200eef020e,다이소 대전월평점,연쇄점,mart,대전 서구 월평로58 (월평동),서구,월평동,연쇄점,true,false,,false
 public_data,356f3b9e1075ecff,써브웨이 우송대점,패스트푸드점,restaurant,"대전 동구 동대전로168, 1층 (자양동)",동구,자양동,패스트푸드,false,false,,false
 public_data,5fc9838199111848-2,청주해장국,일반음식점,restaurant,"대전 동구 대전천동로496, 1층 (인동)",동구,인동,국밥·탕,false,false,,false
-public_data,02cd70237c4f56d2,유화자동차  공업사,자동차정비,car,대전 서구 관저1동610-11,서구,관저1동,자동차정비,false,false,,false
+public_data,02cd70237c4f56d2,유화자동차  공업사,자동차정비,car,대전 서구 관저1동610-11,서구,관저동,자동차정비,false,false,,false
 public_data,25aa7d80408e6111,365핵심플러스치과의원,치과,hospital,"대전 서구 둔산중로20, 2층 201호 (탄방동,나비가아르누보팰리스)",서구,탄방동,치과,false,false,,false
 public_data,de0cceb7d610162f,장원갑칼국수 대전유성점,일반음식점,restaurant,"대전 유성구 현충원로288, 1층 (덕명동)",유성구,덕명동,면요리,false,false,,false
 public_data,e9eee1b944040eed,제일서림,서적,culture,대전 서구 둔산서로29 (둔산동),서구,둔산동,서적,false,false,,false
@@ -3230,7 +3230,7 @@ public_data,ea93edfe4d42c015,(주)마당에모닥불하늘엔둥근달,일반음
 public_data,7f6e80f62f8838d9,대신택배,택배 서비스,etc,대전 대덕구 석봉로24 (석봉동),대덕구,석봉동,택배 서비스,false,false,,false
 public_data,a1b6d989d508590c,보명당약국,약국,hospital,대전 중구 부사동129-1,중구,부사동,약국,false,false,,false
 public_data,7a8894696c92dd26,메디코청호,기타 서비스,etc,"대전 대덕구 회덕로34번길90, 2층 (신대동)",대덕구,신대동,,false,false,,false
-public_data,44a432821f5b300b,싱싱수산유통,"수산물,건어물",mart,대전 서구 도마1동134 126,서구,도마1동,"수산물,건어물",false,false,,false
+public_data,44a432821f5b300b,싱싱수산유통,"수산물,건어물",mart,대전 서구 도마1동134 126,서구,도마동,"수산물,건어물",false,false,,false
 public_data,1a178e36047e2fb5,(주)예스유통,기타 가정.주방용품,home,대전 중구 대종로224번안길38 (석교동),중구,석교동,,false,false,,false
 public_data,2881f2276ee85275,미쉐린타이어대전판매주식회사,차량부품.용품,car,대전 유성구 월드컵대로281 (구암동),유성구,구암동,차량부품.용품,false,false,,false
 public_data,886297d847bbbad5,굿모닝재활의학과의원,기타 의료업,hospital,"대전 서구 탄방동90-2 굿모닝크리닉3층,지하1층",서구,탄방동,,false,false,,false
@@ -3270,7 +3270,7 @@ public_data,851ff2bf08d971f0,정글북,서적,culture,"대전 대덕구 송촌�
 public_data,3fdc40077042eaf1,슬로우브레드,제과.제빵,cafe,"대전 유성구 유성대로1734-1, 1층 (전민동)",유성구,전민동,베이커리,false,false,,false
 public_data,66b5a53e853e4e15,이앤장치과교정과,치과,hospital,"대전 동구 은어송로62,402호(가오동,지오빌딩)",동구,가오동,치과,false,false,,false
 public_data,cc969d520246a9e9,(주)으뜸교육,외국어학원,academy,"대전 서구 둔산로136, 8층 (둔산동,둔산타워)",서구,둔산동,외국어학원,false,false,,false
-public_data,01e1be3d2265f30b,(주)엄지교육,외국어학원,academy,"대전 서구 둔산1동1451 제3층 제302,303,504호",서구,둔산1동,외국어학원,false,false,,false
+public_data,01e1be3d2265f30b,(주)엄지교육,외국어학원,academy,"대전 서구 둔산1동1451 제3층 제302,303,504호",서구,둔산동,외국어학원,false,false,,false
 public_data,10c6af0e57196b90,베이커리별,커피전문점,cafe,"대전 유성구 엑스포로539번길24-11, 1,2층 (전민동)",유성구,전민동,커피,false,false,,false
 public_data,9e3c43292eed5758,설천순대국밥,일반음식점,snack,"대전 서구 둔산로51번길66, 1층 (둔산동)",서구,둔산동,분식,false,false,,false
 public_data,cdcb0a3f38155f93,금산고려인삼,인삼 전문점,mart,"대전 중구 대종로549번길30, 2층 (선화동,선화빌딩)",중구,선화동,인삼 전문점,false,false,,false
@@ -3599,7 +3599,7 @@ public_data,da38d4651a18a9c4,㈜ 이지앤피,외국어학원,academy,"대전 �
 public_data,7ab89be79e815346,한국비닐,기타 상품 판매점,etc,대전 동구 대흥로208 (인동),동구,인동,,false,false,,false
 public_data,3fdfec435b154091,신아웰니스의원,산부인과,hospital,"대전 서구 대덕대로226, 5층 (둔산동)",서구,둔산동,산부인과,false,false,,false
 public_data,67882451f3f3f3e6,(주)수자타,"입시학원,보습학원",academy,"대전 유성구 관평2로20, 2층 전체 (관평동)",유성구,관평동,"입시학원,보습학원",false,false,,false
-public_data,ba832f31ccfbae49,용두축산,"축산물,정육점",mart,"대전 중구 동서대로1340번길15, 2동 101호 (용두상가) (용두동)",중구,용두상가,"축산물,정육점",false,false,,false
+public_data,ba832f31ccfbae49,용두축산,"축산물,정육점",mart,"대전 중구 동서대로1340번길15, 2동 101호 (용두상가) (용두동)",중구,용두동,"축산물,정육점",false,false,,false
 public_data,b6684c8d8d6f8cf8,백세성모 정형외과,정형외과,hospital,"대전 서구 도산로286, (지하1층,지상1,3,4층) (가장동)",서구,가장동,정형외과,false,false,,false
 public_data,3a730a61420d7ef6,에메필대전점,기타 잡화,fashion,"대전 중구 중앙로145,(A나33호)(은행동)",중구,은행동,,false,false,,false
 public_data,7ca69a1c4d1e9a36,대전원예농협55호,"농산물,청과물",mart,대전 유성구 노은동로33 (노은동),유성구,노은동,"농산물,청과물",false,false,,false
@@ -6820,7 +6820,7 @@ public_data,18a9759cf4b913cb,아삭달콤아이스크림,기타 식음료품,caf
 public_data,a5d0344961008431,메가커피 대전태평점,커피전문점,cafe,"대전 중구 태평로71, 106호 105호 일부 (태평동)",중구,태평동,커피,true,false,,false
 public_data,7bd5c84ac8ccd3fc,치킨플러스 도마점,치킨전문점,restaurant,"대전 서구 도학1길88, 지하1층 B6호 (도마동)",서구,도마동,치킨,false,false,,false
 public_data,74ed14c94e7c4b70,고흐입시미술학원,예체능 계열 학원,academy,"대전 중구 동서대로1387-6, 2층 (목동)",중구,목동,예체능 계열 학원,false,false,,false
-public_data,0872103f9c35bd2b,로고내과의원,내과,hospital,대전 중구 유천2동342-14,중구,유천2동,내과,false,false,,false
+public_data,0872103f9c35bd2b,로고내과의원,내과,hospital,대전 중구 유천2동342-14,중구,유천동,내과,false,false,,false
 public_data,14dcfcfc67389c07,풍국면 탄방점,일반음식점,restaurant,"대전 서구 둔산중로14번길35, 1층 (탄방동)",서구,탄방동,,false,false,,false
 public_data,8286b0e0716c712c,(주)대전대영엔지니어링,"보일러,펌프,샷시",home,대전 동구 대흥로204 (인동),동구,인동,"보일러,펌프,샷시",false,false,,false
 public_data,4ecf1a6a14cf6066,씨유(CU)대전선화점,편의점,mart,대전 중구 대종로505번길44 (선화동),중구,선화동,편의점,true,false,,false
@@ -7555,7 +7555,7 @@ public_data,f1ec9125f8822816,투썸플레이스 북대전IC점,커피전문점,c
 public_data,76e1e1be780d700e,세븐일레븐 대전용전해피점,편의점,mart,"대전 동구 계족로443번길21, 1층 (용전동)",동구,용전동,편의점,true,false,,false
 public_data,5a15490ed4d46fea,언제나달콤한커피나무,커피전문점,cafe,"대전 대덕구 한남로12번길35, 2층, 3층 (오정동)",대덕구,오정동,커피,false,false,,false
 public_data,0be6ddc84c749771,몽상,일식전문점,restaurant,"대전 서구 둔산로31번길10-35, 1층 102호 (둔산동)",서구,둔산동,일식,false,false,,false
-public_data,0712806aeae7113f,서광상사,자동차정비,car,대전 중구 유천2동365-75,중구,유천2동,자동차정비,false,false,,false
+public_data,0712806aeae7113f,서광상사,자동차정비,car,대전 중구 유천2동365-75,중구,유천동,자동차정비,false,false,,false
 public_data,61d0bf80d1e78999,마성소국밥 전민엑스포점,일반음식점,restaurant,"대전 유성구 전민로22번길40, 1층 (전민동)",유성구,전민동,국밥·탕,false,false,,false
 public_data,c9abe1dc0bb1ab66,엘에스제이(L-SJ)뷰티헤어 유성본점,미용실(두발전문),beauty,"대전 유성구 대학로151번길26, 201호 (궁동)",유성구,궁동,미용실(두발전문),false,false,,false
 public_data,46cbf460500f71d2,역전할매맥주 복수점,일반음식점,restaurant,"대전 서구 복수동로61, 1층 101호 (복수동,로라빌딩)",서구,복수동,,false,false,,false
@@ -8329,7 +8329,7 @@ public_data,4659fbb7182b076e-2,지에스25 비래학사점,편의점,mart,"대�
 public_data,6eef8fc7087b6ff6,국민마늘치킨 노은점,치킨전문점,restaurant,"대전 유성구 노은로170, 1층 110호 (지족동,스타시티)",유성구,지족동,치킨,false,false,,false
 public_data,85e57423aa9ed80f,자담치킨 대전오정점,치킨전문점,restaurant,"대전 대덕구 대전로1177번길75, 1층 (오정동)",대덕구,오정동,치킨,true,false,,false
 public_data,0ef96020fd8e4bbf,대림에이피,차량부품.용품,car,"대전 서구 신갈마로226, 107호 (갈마동)",서구,갈마동,차량부품.용품,false,false,,false
-public_data,5566fce83be05e9c,처갓집통닭,치킨전문점,restaurant,대전 서구 관저1동990 대자연마을@ 제상가동 2층 207호,서구,관저1동,치킨,true,false,,false
+public_data,5566fce83be05e9c,처갓집통닭,치킨전문점,restaurant,대전 서구 관저1동990 대자연마을@ 제상가동 2층 207호,서구,관저동,치킨,true,false,,false
 public_data,a81ee1eda5ba1bde,영동과일,"농산물,청과물",mart,"대전 중구 유천로132번길21-42, 1층 (태평동)",중구,태평동,"농산물,청과물",false,false,,false
 public_data,7f148e53b6861805,메가엠지씨커피 대전한남대점,커피전문점,cafe,"대전 동구 한남로12, 1층 (홍도동)",동구,홍도동,커피,true,false,,false
 public_data,9a72d6aab42756b5,심도,일반음식점,restaurant,"대전 유성구 온천북로33번길36-14, 101호 (봉명동,더한)",유성구,봉명동,,false,false,,false
@@ -8683,7 +8683,7 @@ public_data,3a56724fa5e5cee7,옹칼지네,일반음식점,restaurant,"대전 중
 public_data,89fc5abd945fa2b0,콤마,일반주점,restaurant,"대전 서구 대덕대로185번길22, 2층 (둔산동)",서구,둔산동,주점,false,false,,false
 public_data,17e62796271e60dc,짐타운GYMTOWN,헬스클럽,sports,"대전 유성구 북유성대로316번길11, 701호 (반석동)",유성구,반석동,헬스클럽,false,false,,false
 public_data,8f68ba1c9555cf53,판다상회,중식전문점,restaurant,"대전 유성구 학하남로19번길9, 1층 1호 (계산동)",유성구,계산동,중식,false,false,,false
-public_data,3f58c65b975b3a54,우리이비인후과,기타 의료업,hospital,"대전 중구 태평2동381-16,39 태평크리닉",중구,태평2동,,false,false,,false
+public_data,3f58c65b975b3a54,우리이비인후과,기타 의료업,hospital,"대전 중구 태평2동381-16,39 태평크리닉",중구,태평동,,false,false,,false
 public_data,bc59b9ae7edc919d,원푸드 한식뷔페,뷔페.출장연회,restaurant,"대전 서구 계룡로553번안길23, 2층 (탄방동)",서구,탄방동,뷔페.출장연회,false,false,,false
 public_data,5e740e6c3da0d733,해이커피 오룡역점,커피전문점,cafe,"대전 중구 계룡로786, 1층 (오류동)",중구,오류동,커피,false,false,,false
 public_data,791c4b5b18f03bfd,매쓰플랜수학학원,"입시학원,보습학원",academy,"대전 유성구 유성대로1741, 상가동 201호 204호 (전민동)",유성구,전민동,"입시학원,보습학원",false,false,,false
@@ -9417,7 +9417,7 @@ public_data,0ae57a0be3c260ba,왓더버거 대전둔산,일반음식점,restauran
 public_data,238bb596a4efd4b0,씨유(CU) 대전열매11단지점,편의점,mart,"대전 유성구 왕가봉로22, 1층 (노은동)",유성구,노은동,편의점,true,false,,false
 public_data,a4a02055fd2d6fb7,계근상대전오류점,일반음식점,restaurant,"대전 중구 계룡로874번길102, 1층 103호 (오류동)",중구,오류동,,false,false,,false
 public_data,0956c5f240e80546,세븐일레븐 대전갈마빌리지점,편의점,mart,"대전 서구 갈마역로25번길73, 1층 일부 (갈마동)",서구,갈마동,편의점,true,false,,false
-public_data,3a976dc4578a0987,멕시카나 둔산 샘머리점,패스트푸드점,restaurant,"대전 서구 청사로281, 상가 102호 (분산상가) (둔산동,샘머리아파트2단지)",서구,분산상가,패스트푸드,true,false,,false
+public_data,3a976dc4578a0987,멕시카나 둔산 샘머리점,패스트푸드점,restaurant,"대전 서구 청사로281, 상가 102호 (분산상가) (둔산동,샘머리아파트2단지)",서구,둔산동,패스트푸드,true,false,,false
 public_data,bdf5884f2a6a66a9,이마트24 유성스마트시티점,편의점,mart,"대전 유성구 엑스포로123번길65-38, 204동 121호 122호 (도룡동,스마트시티)",유성구,도룡동,편의점,true,false,,false
 public_data,02c89410c59c944b,유니크,일반음식점,restaurant,"대전 유성구 신성로102번길15, 지하1층 (신성동)",유성구,신성동,,false,false,,false
 public_data,bab15d4211835e3e,만배식탁 대전둔산직영점,일반음식점,restaurant,"대전 서구 둔산중로66, 1층 105호 (둔산동,메트로팰리스)",서구,둔산동,,false,false,,false
@@ -9865,7 +9865,7 @@ public_data,bc362ebae32e7c92,비비큐(노은점),치킨전문점,restaurant,"�
 public_data,fa2dedc4bcf048d0,꿀꿀이마을식당,기타 연료판매,gas,대전 서구 평촌동107-2,서구,평촌동,,false,false,,false
 public_data,af03e059fe29c8b1,늘정보시스템,컴퓨터 및 소프트웨어,appliance,대전 대덕구 송촌북로5번길24-10 (중리동),대덕구,중리동,컴퓨터 및 소프트웨어,false,false,,false
 public_data,60f5c59d67cea997,천안 원조 닭똥집,일반음식점,restaurant,대전 동구 동서대로1692번길27 (가양동),동구,가양동,,false,false,,false
-public_data,8568fcfa6299fb96,가평 식당,일반음식점,restaurant,대전 중구 태평1동329-2,중구,태평1동,한식(백반·찌개),false,false,,false
+public_data,8568fcfa6299fb96,가평 식당,일반음식점,restaurant,대전 중구 태평1동329-2,중구,태평동,한식(백반·찌개),false,false,,false
 public_data,56bb320be8aee80c,태형상사,자동차정비,car,대전 대덕구 한밭대로1129번길133 (중리동),대덕구,중리동,자동차정비,false,false,,false
 public_data,f25d0dcab2af21e9,마이애체안경콘택트,안경.광학제품,fashion,"대전 서구 갈마로262, 502동 102호 (내동,벽산블루밍상가)",서구,내동,안경.광학제품,false,false,,false
 public_data,6e03ae2e5504257a,토종골옻닭마을,일반음식점,restaurant,대전 서구 갈마역로3 (갈마동),서구,갈마동,,false,false,,false
@@ -10181,7 +10181,7 @@ public_data,576736ceea2a2c11,다사랑치킨피자,치킨전문점,restaurant,"�
 public_data,6c2b2e56a0434827,삼오떡방앗간,기타 식음료품,cafe,"대전 유성구 엑스포로488, 지하1층 (전민동,엑스포코아)",유성구,전민동,떡·방앗간,false,false,,false
 public_data,c26d839f2b6faaca,드림디포서점(송촌점),"문구,사무용품",academy,대전 대덕구 동춘당로94번길11-7 (송촌동),대덕구,송촌동,"문구,사무용품",false,false,,false
 public_data,aa4d1bf0ba4da5fc,황바우보신탕,일반음식점,restaurant,대전 동구 계족로392번길182 (가양동),동구,가양동,,false,false,,false
-public_data,ae337be5093d018d,윤신의이비인후과,이비인후과,hospital,대전 서구 월평2동284 황실타운상가 - 302,서구,월평2동,이비인후과,false,false,,false
+public_data,ae337be5093d018d,윤신의이비인후과,이비인후과,hospital,대전 서구 월평2동284 황실타운상가 - 302,서구,월평동,이비인후과,false,false,,false
 public_data,8b7a7ed8db68cc2d,고은소아청소년과의원,소아과,hospital,"대전 대덕구 동춘당로94번길11-15, 305호 (송촌동,송촌프라자)",대덕구,송촌동,소아과,false,false,,false
 public_data,0e5041da6ee00444,장인가구,가구판매점,home,대전 대덕구 한밭대로1157 (중리동),대덕구,중리동,가구판매점,false,false,,false
 public_data,9bd894df9cccab7a,대영로프,기타 건축자재,home,대전 동구 대흥로204 (인동),동구,인동,,false,false,,false
@@ -10284,7 +10284,7 @@ public_data,0a631b0f3767486b,아우벤코리아,차량부품.용품,car,"대전 
 public_data,d4e2923e36f6f5e9,대원유통,기타 식음료품,mart,대전 대덕구 중리로31번길22 (중리동),대덕구,중리동,,false,false,,false
 public_data,a9626bdebe716c33,종갓집,일반음식점,restaurant,"대전 유성구 구즉로57번길8-26, 1층 (송강동)",유성구,송강동,,false,false,,false
 public_data,56298f2874524c35,거북슈퍼,슈퍼마켓.마트,mart,대전 대덕구 오정로76번길85 (오정동),대덕구,오정동,슈퍼마켓.마트,false,false,,false
-public_data,209ac94e815cb3bd,갤러리치과의원,치과,hospital,대전 중구 유천2동342-14 1층 상가,중구,유천2동,치과,false,false,,false
+public_data,209ac94e815cb3bd,갤러리치과의원,치과,hospital,대전 중구 유천2동342-14 1층 상가,중구,유천동,치과,false,false,,false
 public_data,df605da1d722ce11,본죽&비빔밥 태평점,일반음식점,restaurant,대전 중구 태평로18 (유천동),중구,유천동,한식(백반·찌개),true,false,,false
 public_data,8a5e38a0ec93301a,엄마손감자탕,일반음식점,restaurant,대전 중구 중앙로164번길45 (은행동),중구,은행동,국밥·탕,false,false,,false
 public_data,ee699942f6749235,올리비아하슬러(중리점),"기타 레저,스포츠용품",sports,"대전 대덕구 중리북로1,(중리동)",대덕구,중리동,,false,false,,false
@@ -10400,7 +10400,7 @@ public_data,231ab74057534b4e,송촌명가,일반음식점,restaurant,"대전 대
 public_data,d6c3f43b5e19cade,도마상회,"수산물,건어물",mart,대전 서구 도마시장2길18 (도마동),서구,도마동,"수산물,건어물",false,false,,false
 public_data,94bf888cfc342993,관평사랑약국,약국,hospital,"대전 유성구 관평2로7-7, 101호 (관평동)",유성구,관평동,약국,false,false,,false
 public_data,a6d88f3e93f31aff,파리바게뜨 만년점,제과.제빵,cafe,"대전 서구 만년로25, 상가 106호 (만년동,강변아파트)",서구,만년동,베이커리,true,false,,false
-public_data,736144d1fe9a9a8d,둔산공주칼국수,일반음식점,restaurant,대전 서구 둔산2동963 132호,서구,둔산2동,면요리,false,false,,false
+public_data,736144d1fe9a9a8d,둔산공주칼국수,일반음식점,restaurant,대전 서구 둔산2동963 132호,서구,둔산동,면요리,false,false,,false
 public_data,e575a5748c0c6b1e,유성순대,일반음식점,snack,"대전 중구 대전천서로211, 1층 (석교동)",중구,석교동,분식,false,false,,false
 public_data,6a9caf536190d4c3,남해식당 죽동점,일반음식점,restaurant,대전 유성구 은구비서로23번길29 (지족동),유성구,지족동,한식(백반·찌개),false,false,,false
 public_data,ee17a7e585a6a8f7,성진수산,"수산물,건어물",mart,대전 대덕구 한밭대로1003번길110 (오정동),대덕구,오정동,"수산물,건어물",false,false,,false
@@ -10476,7 +10476,7 @@ public_data,f964ab125f9cc318,삼통카센타,자동차정비,car,대전 대덕�
 public_data,fef0194ec5fa32b6,평화상회,기타 식음료품,mart,대전 동구 중동82,동구,중동,,false,false,,false
 public_data,930aed6405d9368b,엑스포25,슈퍼마켓.마트,mart,"대전 유성구 전민로58번길45, 1층 (전민동)",유성구,전민동,슈퍼마켓.마트,false,false,,false
 public_data,ab43eef39d63dee6,바이크(BIKE) 4U,자전거,car,대전 중구 동서대로1246 (태평동),중구,태평동,자전거,false,false,,false
-public_data,0e9bc1398d81a8ba,킴스의원,내과,hospital,"대전 서구 도마1동137-7 지하1층,지상2,5층",서구,도마1동,내과,false,false,,false
+public_data,0e9bc1398d81a8ba,킴스의원,내과,hospital,"대전 서구 도마1동137-7 지하1층,지상2,5층",서구,도마동,내과,false,false,,false
 public_data,ae09c4aff1194175,국소아청소년과의원,소아과,hospital,"대전 서구 복수동로61, 2층 (복수동)",서구,복수동,소아과,false,false,,false
 public_data,93e0a81f3a17ad05,마더스약국,약국,hospital,"대전 서구 둔산북로41, 1층 (둔산동,이마트)",서구,둔산동,약국,false,false,,false
 public_data,b7ac9738bd5e75e0,서울내과의원,내과,hospital,대전 동구 대전로787 (중동),동구,중동,내과,false,false,,false
@@ -11644,7 +11644,7 @@ public_data,7a6905fc03ed22f4,그라찌에대전과학기술대점,커피전문�
 public_data,836f8c7653b4e1b6,디모빌리티,자전거,car,"대전 유성구 대학로177, 101호 (궁동)",유성구,궁동,자전거,false,false,,false
 public_data,fcda335a63994a8e,다락만화,기타 장비임대,leisure,"대전 서구 문정로78, 401호 (탄방동,정우빌딩)",서구,탄방동,,false,false,,false
 public_data,3e8432c08c2c8a8a,돼지식당,일반음식점,restaurant,대전 동구 홍도로9번길20-5 (홍도동),동구,홍도동,한식(백반·찌개),false,false,,false
-public_data,0c9a466169bb319c,옥타브피시방,성인오락실,leisure,"대전 유성구 지족로368, (옥타브상가 201~203호) (지족동)",유성구,옥타브상가,성인오락실,false,false,,false
+public_data,0c9a466169bb319c,옥타브피시방,성인오락실,leisure,"대전 유성구 지족로368, (옥타브상가 201~203호) (지족동)",유성구,지족동,성인오락실,false,false,,false
 public_data,1ca26ab3ec8e1f0a,유성닭발,일반음식점,restaurant,대전 유성구 관들3길77-2 (관평동),유성구,관평동,,false,false,,false
 public_data,ed89a91119dfe649,남원집,일반음식점,restaurant,"대전 중구 보문산로227번길57, 1층 (문화동)",중구,문화동,,false,false,,false
 public_data,649c5a6b013ccaee,신전떡볶이둔산점,일반음식점,snack,"대전 서구 둔지로46, 1층 105호 (둔산동,갤러리빌)",서구,둔산동,분식,true,false,,false
@@ -13619,7 +13619,7 @@ public_data,61e13ab9bed779e3,프리미엄직원식당 3호점,기타 음식점,r
 public_data,efcc771408fdf498,(주)가온에프앤에스국군의무학교점,기타 음식점,restaurant,"대전 유성구 자운로90, 지상1층 (자운동)",유성구,자운동,,false,false,,false
 public_data,8c1d1925be984b15,(주)가온에프앤에스,기타 음식점,restaurant,"대전 유성구 유성대로1180, 2층, 3층 (신성동)",유성구,신성동,,false,false,,false
 public_data,36e2124ef34f69d7,알파앤에너지(주)대화LPG충전소,주유소 (LPG),gas,"대전 대덕구 대전로1238 (대화동,,대화충전소)",대덕구,대화동,주유소 (LPG),false,false,,false
-public_data,e37399b62bab1b3e,비룡실업주식회사,자동차정비,car,대전 동구 가양1동429-10,동구,가양1동,자동차정비,false,false,,false
+public_data,e37399b62bab1b3e,비룡실업주식회사,자동차정비,car,대전 동구 가양1동429-10,동구,가양동,자동차정비,false,false,,false
 public_data,47b5a7a3b7b86eba,세븐일레븐 유성구암대로점,편의점,mart,대전 유성구 월드컵대로299 (구암동),유성구,구암동,편의점,true,false,,false
 public_data,8de4a72c440713b0,햇쌈불냉면둔산동본점,일반음식점,restaurant,"대전 서구 문예로73, 1층 101-3호 (둔산동)",서구,둔산동,면요리,false,false,,false
 public_data,8e679fc6907abd7b,(주)태영종합상사,기타 건축자재,home,대전 동구 현암로48번길38 (삼성동),동구,삼성동,,false,false,,false
@@ -13923,7 +13923,7 @@ public_data,6399d0a0fdb355b2,중도가스(주) 대전충전소,주유소 (LPG),g
 public_data,862d04ffd25ee603,(주)푸드파인,기타 음식점,restaurant,"대전 유성구 계룡로119, NC 대전유성점 지상10층 (봉명동)",유성구,봉명동,,false,false,,false
 public_data,ab27813ffb037c30,선화동매운실비김치(주),식음료(기타),mart,대전 중구 유등천동로234 (산성동),중구,산성동,,false,false,,false
 public_data,2f8038c89a11146f,엠브이피당구장,당구장,leisure,"대전 서구 도솔로380, 5층 (괴정동)",서구,괴정동,당구장,false,false,,false
-public_data,84d445138baa8845,이화당약국,약국,hospital,대전 중구 문화1동1-130,중구,문화1동,약국,false,false,,false
+public_data,84d445138baa8845,이화당약국,약국,hospital,대전 중구 문화1동1-130,중구,문화동,약국,false,false,,false
 public_data,7debfc37598140b6,서대전농협도마동지점,농수축협직판장,mart,"대전 서구 도산로59, 2층 서대전농협 도마동지점 (도마동,이든 듀플렉스빌)",서구,도마동,농수축협직판장,false,false,,false
 public_data,6887ee6a36428c15,정가네 정육점,"축산물,정육점",mart,"대전 유성구 지족로299, 101호 (지족동)",유성구,지족동,"축산물,정육점",false,false,,false
 public_data,6d6b5d9eab4321ff,이마트24 대전월드컵4호점,편의점,mart,"대전 유성구 월드컵대로32 (노은동,대전월드컵경기장)",유성구,노은동,편의점,true,false,,false
@@ -13947,7 +13947,7 @@ public_data,c0b18fc92d6741bd,세븐일레븐 대전제이파크점,편의점,mar
 public_data,ee1f22fd431257e1,세븐일레븐 대전갈마드림점,편의점,mart,대전 서구 신갈마로181번길20 (갈마동),서구,갈마동,편의점,true,false,,false
 public_data,c22a3743d607ca7a,동건셀프주유소,주유소,gas,대전 중구 문화로97 (유천동),중구,유천동,주유소,false,false,,false
 public_data,12cbd293de025b3e,TNF 대전은행점,종합 스포츠용품점,sports,대전 중구 중앙로170 (은행동),중구,은행동,종합 스포츠용품점,false,false,,false
-public_data,97b53997564eec6c,성심장례식장,기타가례서비스,culture,대전 서구 갈마1동187-5,서구,갈마1동,,false,false,,false
+public_data,97b53997564eec6c,성심장례식장,기타가례서비스,culture,대전 서구 갈마1동187-5,서구,갈마동,,false,false,,false
 public_data,1229c8b620fc74f6,(주)세대지업,"문구,사무용품",academy,대전 동구 태전로24 (중동),동구,중동,"문구,사무용품",false,false,,false
 public_data,1880f9545e00c429,쉼표필라테스 엔씨 대전유성점,기타 취미.레저.스포츠,leisure,"대전 유성구 계룡로119, 10층 (봉명동,NC대전유성점)",유성구,봉명동,,false,false,,false
 public_data,c732e3d1c812ffbd,에스비그룹(주)지점장수누룽지삼계탕,일반음식점,restaurant,"대전 중구 계룡로813, 1층 용두동 112-7번지 외2필지 (용두동)",중구,용두동,국밥·탕,false,false,,false
@@ -14415,7 +14415,7 @@ public_data,1050f7ba08799ece,쎄븐일레븐대전노은점,편의점,mart,대�
 public_data,44eb01cea07a2964,세븐일레븐유성점,편의점,mart,대전 유성구 온천서로20 (봉명동),유성구,봉명동,편의점,true,false,,false
 public_data,da890cf293e62176,쎄븐일레븐대전둔산3호점,편의점,mart,대전 서구 둔지로15 (둔산동),서구,둔산동,편의점,false,false,,false
 public_data,53e9c9d8bdb6d775,세븐일레븐대전은행점,편의점,mart,대전 중구 중앙로156번길50 (은행동),중구,은행동,편의점,true,false,,false
-public_data,3edd4a38e8f26edc,세븐일레븐대전월평점,편의점,mart,대전 서구 월평2동268대아 비/디1층,서구,월평2동,편의점,true,false,,false
+public_data,3edd4a38e8f26edc,세븐일레븐대전월평점,편의점,mart,대전 서구 월평2동268대아 비/디1층,서구,월평동,편의점,true,false,,false
 public_data,62acb958430fa4c8,한사랑365의원,내과,hospital,"대전 서구 대덕대로222, 5,6,9층 (둔산동,강남프라자)",서구,둔산동,내과,false,false,,false
 public_data,848ae0cecbf9afb8,세븐일레븐대전송강점,편의점,mart,"대전 유성구 봉산로27, 126호 (송강동,송강프라자)",유성구,송강동,편의점,true,false,,false
 public_data,a93f8d95e098bd0d,쎄븐일레븐대전중리2호점,편의점,mart,대전 대덕구 한밭대로1149번길35 (중리동),대덕구,중리동,편의점,false,false,,false
@@ -14624,7 +14624,7 @@ public_data,ca485c8bdf704f91,한화호텔앤드리조트카이스트학사,기�
 public_data,26c3944d31de9fd7,(주)LF둔산명문종합,종합 스포츠용품점,sports,대전 서구 둔산남로107 (둔산동),서구,둔산동,종합 스포츠용품점,false,false,,false
 public_data,9c91d6990a6dd9e6,한화호텔앤드리조트카이스트교수,기타 음식점,restaurant,"대전 유성구 대학로291, 교수식당 (구성동,한국과학기술대학교)",유성구,구성동,,false,false,,false
 public_data,f92462c428864297,산내제일주유소,주유소,gas,대전 동구 대전로269 (대성동),동구,대성동,주유소,false,false,,false
-public_data,6defd1fa5fd0f5d4,(주)지아이티아카데미 대전,기타 교육.교습.학원,academy,대전 서구 둔산2동1160 (5층) 501,서구,둔산2동,,false,false,,false
+public_data,6defd1fa5fd0f5d4,(주)지아이티아카데미 대전,기타 교육.교습.학원,academy,대전 서구 둔산2동1160 (5층) 501,서구,둔산동,,false,false,,false
 public_data,e06222ca4a9ccb29,충남대학교병원소비조합,기타 약품.의료기기,hospital,대전 중구 문화로282 (대사동),중구,대사동,,false,false,,false
 public_data,59a4c8f98b5620f0,(주)소망글로벌축산,"축산물,정육점",mart,대전 대덕구 한밭대로1006번길105,대덕구,,"축산물,정육점",false,false,,false
 public_data,5abdd29fd51a7ca3,농업의사법인 진농미래 ㈜,"농산물,청과물",mart,대전 대덕구 옛신탄진로190 (오정동),대덕구,오정동,"농산물,청과물",false,false,,false
@@ -14640,7 +14640,7 @@ public_data,ae6b81b31ce05f08,라파엘신경과의원,신경정신과,hospital,"
 public_data,96e1d72fc432a777,삼주외식산업(주)이화원,기타 음식점,restaurant,"대전 유성구 월드컵대로32, 외 10필지 2,3층 (노은동)",유성구,노은동,,false,false,,false
 public_data,5e4180a696dd22b8,삼주외식산업코레일대전지,기타 음식점,restaurant,대전 동구 정동1,동구,정동,,false,false,,false
 public_data,1c2f1f6f40c3608b,삼주외식산업(주)대한통운점,기타 음식점,restaurant,대전 대덕구 읍내동100 사무동(지하1층),대덕구,읍내동,,false,false,,false
-public_data,80086b17dbf9a465,삼주외식산업(주)검찰청점,기타 음식점,restaurant,대전 서구 둔산1동1390 (1층),서구,둔산1동,,false,false,,false
+public_data,80086b17dbf9a465,삼주외식산업(주)검찰청점,기타 음식점,restaurant,대전 서구 둔산1동1390 (1층),서구,둔산동,,false,false,,false
 public_data,0dcaf89a408b1aaa,삼주외식산업대전지방국세,기타 음식점,restaurant,대전 대덕구 계족로677 (법동),대덕구,법동,,false,false,,false
 public_data,90114723dfc10a6f,유성농협하나로마트장대점,농협식품전문점,mart,대전 유성구 유성대로730번길56 (장대동),유성구,장대동,농협식품전문점,true,false,,false
 public_data,e082c72bf97d4055,삼주외식산업(주)코레일대,기타 음식점,restaurant,대전 대덕구 아리랑로166 (읍내동),대덕구,읍내동,,false,false,,false
@@ -14650,7 +14650,7 @@ public_data,01da76fdc1bd552b,(주)후니드 SK기술원,기타 음식점,restaur
 public_data,bd3fcc490a52ddbb,(주)케이티씨에스,통신기기,appliance,대전 서구 갈마로160 (괴정동),서구,괴정동,통신기기,false,false,,false
 public_data,b38ab2b973660cd9,삼성상사 주식회사,차량부품.용품,car,대전 대덕구 옛신탄진로197 (오정동),대덕구,오정동,차량부품.용품,false,false,,false
 public_data,ddf6dcda135e8cd3,곰표유통,기타 식음료품,mart,대전 중구 보문로344 (선화동),중구,선화동,,false,false,,false
-public_data,107cd00d1d1383b1,(주) 비와이씨대전사무소,내의류,fashion,대전 서구 둔산2동1255-7,서구,둔산2동,내의류,false,false,,false
+public_data,107cd00d1d1383b1,(주) 비와이씨대전사무소,내의류,fashion,대전 서구 둔산2동1255-7,서구,둔산동,내의류,false,false,,false
 public_data,cdfa076ab8d53430,씨유충남대병원1호점,편의점,mart,대전 중구 문화로282 (대사동),중구,대사동,편의점,true,false,,false
 public_data,925dbdf968d92e42,삼주외식산업토지공사토지,기타 음식점,restaurant,대전 유성구 엑스포로539번길99 (전민동),유성구,전민동,,false,false,,false
 public_data,afa8a2eeca393856,(주)삼주외식산업원자력안전기,기타 음식점,restaurant,대전 유성구 과학로62 (구성동),유성구,구성동,,false,false,,false
@@ -14684,7 +14684,7 @@ public_data,d10198be5fe0b7bd,별리달리,일반음식점,restaurant,"대전 유
 public_data,e7dd065045c6ddd1,한화호텔앤드리조트카이스트아이,기타 음식점,restaurant,대전 유성구 문지로193 (문지동),유성구,문지동,,false,false,,false
 public_data,17ecd73150f611cf,(주)대전지오영,의약품판매,hospital,대전 서구 변정7길5 (변동),서구,변동,의약품판매,false,false,,false
 public_data,8294c6d5795a625b-2,대전광역시청,요양.보육.복지시설,baby,대전 서구 둔산로100 (둔산동),서구,둔산동,요양.보육.복지시설,false,false,,false
-public_data,4ea7fd9a9f4398ba,한화호텔앤드리조트(주)대전,기타 음식점,restaurant,"대전 동구 가양2동77-3 지하2층,지하3층",동구,가양2동,,false,false,,false
+public_data,4ea7fd9a9f4398ba,한화호텔앤드리조트(주)대전,기타 음식점,restaurant,"대전 동구 가양2동77-3 지하2층,지하3층",동구,가양동,,false,false,,false
 public_data,ce40b4f931a184fd,참좋은주유소,주유소,gas,대전 동구 계족로501 (용전동),동구,용전동,주유소,false,false,,false
 public_data,ba479d7ff116ab5a,(주)대진모터스,오토바이,car,대전 유성구 현충원로207 (갑동),유성구,갑동,오토바이,false,false,,false
 public_data,17ecd73150f611cf-2,(주)대전지오영,의약품판매,hospital,대전 서구 변정7길5 (변동),서구,변동,의약품판매,false,false,,false
@@ -15165,7 +15165,7 @@ public_data,9fde71f8f6c7ada1,오월드비엔나로도니버거점,일반음식�
 public_data,268fb88410cc76dd,(주)한울에프앤에스오월드바,일반음식점,restaurant,"대전 중구 사정공원로70,1층(사정동,식음료매장)",중구,사정동,,false,false,,false
 public_data,8a492a9e41c23dfe,(주)한울에프앤에스오월드직,기타 음식점,restaurant,"대전 중구 사정공원로70,지하1층(사정동,대전동물원)",중구,사정동,,false,false,,false
 public_data,04f3a6906fb25b40,(주)케이엘팜,의약품판매,hospital,"대전 대덕구 동서대로1761번길12,(송촌동)",대덕구,송촌동,의약품판매,false,false,,false
-public_data,188eb41f850e3df5,(주)한울에프앤에스오월드계절,일반음식점,restaurant,"대전 중구 사정공원로70,1층(종합관리사동22-1)(사정동)",중구,종합관리사동,,false,false,,false
+public_data,188eb41f850e3df5,(주)한울에프앤에스오월드계절,일반음식점,restaurant,"대전 중구 사정공원로70,1층(종합관리사동22-1)(사정동)",중구,사정동,,false,false,,false
 public_data,13199782e754d77b,(주)상익유성주유소,주유소,gas,대전 유성구 현충원로342 (구암동),유성구,구암동,주유소,false,false,,false
 public_data,eb9f4018f6079e6d,농업회사법인 주식회사 재원유통,"농산물,청과물",mart,"대전 동구 산내로1315번길30-15, 1층 (낭월동)",동구,낭월동,"농산물,청과물",false,false,,false
 public_data,04bd8ef763702d56,신세계마트,슈퍼마켓.마트,mart,"대전 동구 비래서로42번길41,외1필지(가양동)",동구,가양동,슈퍼마켓.마트,false,false,,false
@@ -16033,7 +16033,7 @@ public_data,e57a1631cc486068,웰리스,일반의류,fashion,"대전 중구 태�
 public_data,e6cc26fd7d15fa8f,유성관광개발(주),호텔 (특급),stay,대전 유성구 온천로9 (봉명동),유성구,봉명동,호텔 (특급),false,false,,false
 public_data,4ba6393dd1c4fc5e,미란뷰티,화장품,beauty,"대전 서구 계룡로562번길12, 1층 (괴정동)",서구,괴정동,화장품,false,false,,false
 public_data,cc84cf9c82f1fd93,중앙윤업사,자전거,car,대전 중구 동서대로1207 (태평동),중구,태평동,자전거,false,false,,false
-public_data,dbde41633e0d5728,태평사사,자동차정비,car,대전 중구 유천2동349-17,중구,유천2동,자동차정비,false,false,,false
+public_data,dbde41633e0d5728,태평사사,자동차정비,car,대전 중구 유천2동349-17,중구,유천동,자동차정비,false,false,,false
 public_data,79dba6cad835310f,동근이숯불두마리치킨 갈마점,일반음식점,restaurant,"대전 서구 계룡로354번길142, 1층 103호 (갈마동)",서구,갈마동,치킨,false,false,,false
 public_data,4547643306f9f7df,비엔나,기타 잡화,fashion,"대전 유성구 궁동로18번길89, 1층 (궁동)",유성구,궁동,,false,false,,false
 public_data,808c914d1719ff5f,황토방,일반음식점,restaurant,"대전 중구 대전천서로251-1, 1층 (문창동)",중구,문창동,,false,false,,false
@@ -16502,7 +16502,7 @@ public_data,d832ccbf72569eba,비비큐,치킨전문점,restaurant,"대전 대덕
 public_data,cb77abe8d06ab5f9,여러분식사해요,일반음식점,snack,"대전 동구 동서대로1692번길153, 1층 (성남동)",동구,성남동,분식,false,false,,false
 public_data,f0e054b5fed36602,촌길낙지 동구점,일반음식점,restaurant,"대전 동구 홍도로43번길39, 1층 101호 (홍도동)",동구,홍도동,횟집·해산물,false,false,,false
 public_data,9f17cd8325194848,라라샵,화장품,beauty,"대전 유성구 월드컵대로289번길19, 101호 (구암동)",유성구,구암동,화장품,false,false,,false
-public_data,a316258e932e2f72,오브헤어살롱,미용실(두발전문),beauty,"대전 유성구 가정로63, (제상가동 1층 101호), (신성동)",유성구,제상가동,미용실(두발전문),false,false,,false
+public_data,a316258e932e2f72,오브헤어살롱,미용실(두발전문),beauty,"대전 유성구 가정로63, (제상가동 1층 101호), (신성동)",유성구,신성동,미용실(두발전문),false,false,,false
 public_data,81f0003ca195e939,플러스,기타 서비스,etc,"대전 서구 대덕대로246, B동 3층 312호 (둔산동,넥서스밸리)",서구,둔산동,,false,false,,false
 public_data,0ad20a7b438cc11e,육회장 낙지대장,일반음식점,restaurant,"대전 대덕구 중리서로24, 1층 101호 (중리동)",대덕구,중리동,횟집·해산물,false,false,,false
 public_data,0634b22e919e92a4,반하다,가발,beauty,"대전 서구 계룡로636번길14-23, 104호 (용문동,대산빌딩)",서구,용문동,가발,false,false,,false
@@ -17099,7 +17099,7 @@ public_data,2b570754f3d76706,삼부프라자안경부,안경.광학제품,fashio
 public_data,b2234c58aad0feaa,다담,일반음식점,restaurant,"대전 유성구 죽동로242번길8-30, 1층 (죽동)",유성구,죽동,,false,false,,false
 public_data,395be51004e301bc,서문인삼사,인삼 전문점,mart,대전 중구 대종로291 (부사동),중구,부사동,인삼 전문점,false,false,,false
 public_data,5864b6a016ad5181,일공공일안경. 콘택트,안경.광학제품,fashion,"대전 서구 둔산로216, 1층 (둔산동)",서구,둔산동,안경.광학제품,false,false,,false
-public_data,b63b29e712a04555,서울종합카센타,자동차정비,car,대전 중구 유천2동336-35,중구,유천2동,자동차정비,false,false,,false
+public_data,b63b29e712a04555,서울종합카센타,자동차정비,car,대전 중구 유천2동336-35,중구,유천동,자동차정비,false,false,,false
 public_data,03693e822bc6ae7c,컴마을 컴퓨터와 사진관,컴퓨터 및 소프트웨어,appliance,대전 동구 용운로139 (용운동),동구,용운동,컴퓨터 및 소프트웨어,false,false,,false
 public_data,82ca214b3efd97e8,동양당선비고가구,가구판매점,home,대전 동구 한밭대로1200 (용전동),동구,용전동,가구판매점,false,false,,false
 public_data,5db3d0a12c8dcfaa,계림농원,화원.화초,fashion,대전 유성구 장대로115 (장대동),유성구,장대동,화원.화초,false,false,,false
@@ -18297,7 +18297,7 @@ public_data,7ebbbc2f5a03afe0,스마일찰진꽈배기,일반음식점,restaurant
 public_data,88085636d6002a78,허준헤어뷰티,화장품,beauty,"대전 중구 서문로128, A동 1층 100호 (문화동,글꽃빌딩)",중구,문화동,화장품,false,false,,false
 public_data,3d87cb32eced29ae,아미 (Ami),일반의류,fashion,"대전 서구 관저중로98, 1층 55호 (관저동,리틀파워존)",서구,관저동,일반의류,false,false,,false
 public_data,346e1f671b27b3bf,청소의맛대전서구점,기타 서비스,beauty,"대전 서구 갈마로117번길23, 1104호 (갈마동,푸른아파트)",서구,갈마동,,false,false,,false
-public_data,414d9bb9f2efd009,샬롬숙녀복화장품,화장품,beauty,대전 중구 문화1동361-3,중구,문화1동,화장품,false,false,,false
+public_data,414d9bb9f2efd009,샬롬숙녀복화장품,화장품,beauty,대전 중구 문화1동361-3,중구,문화동,화장품,false,false,,false
 public_data,56455e1a144327f5,현대종합카센타,자동차정비,car,대전 서구 계룡로583번길56 (탄방동),서구,탄방동,자동차정비,false,false,,false
 public_data,fe831797a935b2bd,정본,일반음식점,restaurant,"대전 유성구 노은로150, 1동 112호 (지족동,드래곤랜드)",유성구,지족동,,false,false,,false
 public_data,44388060586f2687,안경마을,안경.광학제품,fashion,"대전 동구 동대전로272, 1층 103호 (가양동,타임빌딩)",동구,가양동,안경.광학제품,false,false,,false
@@ -22128,7 +22128,7 @@ public_data,8273cb6752093598,오쁘네일,피부.체형미 관리,beauty,"대전
 public_data,57de7628a501cd39,오시오맥주집,일반주점,restaurant,"대전 중구 수침로55번길27, 2층 (태평동)",중구,태평동,주점,false,false,,false
 public_data,2069fff2b0f113c3,유니끄네일,피부.체형미 관리,beauty,"대전 서구 구봉로129, 303호 (관저동,나인프라자)",서구,관저동,피부.체형미 관리,false,false,,false
 public_data,896866e912f05939,노라조PC방,기타 오락.휴식시설,leisure,"대전 대덕구 계족로667-21, 2층 (법동)",대덕구,법동,,false,false,,false
-public_data,8a86b16ce92db810,메디팜국화당약국,약국,hospital,대전 서구 둔산3동13-1 우성상가 106,서구,둔산3동,약국,false,false,,false
+public_data,8a86b16ce92db810,메디팜국화당약국,약국,hospital,대전 서구 둔산3동13-1 우성상가 106,서구,둔산동,약국,false,false,,false
 public_data,b57b22b8c4c5b786,다복파크,기타 숙박업소,stay,대전 유성구 계룡로74번길13-8 (봉명동),유성구,봉명동,,false,false,,false
 public_data,8169921a128e5549,카페 파도,커피전문점,cafe,"대전 동구 계족로429, 1층 (용전동)",동구,용전동,커피,false,false,,false
 public_data,4561fd6f05e31dd0,와이에이블,일반의류,fashion,"대전 서구 원도안로34, 103호 (가수원동,용소빌)",서구,가수원동,일반의류,false,false,,false
@@ -22215,7 +22215,7 @@ public_data,d674b01f1fd93282,생그린한방화장품서부지사,화장품,beau
 public_data,93259229b53839b5,(주)알지세븐,차량부품.용품,car,대전 서구 계룡로378 (갈마동),서구,갈마동,차량부품.용품,false,false,,false
 public_data,3f751648d3a4c3c6,일공공일 안경콘택트,안경.광학제품,fashion,"대전 유성구 문지로311-17, 1층 103호 (문지동)",유성구,문지동,안경.광학제품,false,false,,false
 public_data,d4c5fc62afc81023,라하잉글리시대전열매마을점 영어,기타 교육.교습.학원,academy,"대전 유성구 노은로174, 6층 605호 (지족동,도원프라자)",유성구,지족동,,false,false,,false
-public_data,386b76b6efeb9aaf,김덕기헤어샵,미용실(두발전문),beauty,"대전 유성구 송강로42번길61, 청솔상가 (제분산상가동) 201 (송강동)",유성구,제분산상가동,미용실(두발전문),false,false,,false
+public_data,386b76b6efeb9aaf,김덕기헤어샵,미용실(두발전문),beauty,"대전 유성구 송강로42번길61, 청솔상가 (제분산상가동) 201 (송강동)",유성구,송강동,미용실(두발전문),false,false,,false
 public_data,22b93a8ad2899df6,신일종합상사,기타 건축자재,home,대전 대덕구 대전로1089 (오정동),대덕구,오정동,,false,false,,false
 public_data,335dabd6faebfee8,픽앤믹스,일반음식점,restaurant,"대전 유성구 대덕대로594, 1층 110호 (도룡동,타워코리아나주상복합)",유성구,도룡동,,false,false,,false
 public_data,472a52a22c98d290,킴스만두,일반음식점,restaurant,"대전 중구 서문로119, 상가동 3호 (문화동,삼익아파트)",중구,문화동,,false,false,,false
@@ -23116,7 +23116,7 @@ public_data,7631fcbbbdfa7319,이식당선산김치곱창,일반음식점,restaur
 public_data,76fbe4c164535e90,피터펫,"애완동물,용품",mart,"대전 서구 유등로659, 1층 (탄방동)",서구,탄방동,"애완동물,용품",false,false,,false
 public_data,16b1365bbdef7ca0,달콤별네일,피부.체형미 관리,beauty,"대전 동구 은어송로51번길57, 1층 2호 (가오동)",동구,가오동,피부.체형미 관리,false,false,,false
 public_data,7878b7907c5ec22a,우주전기,가전제품,home,대전 대덕구 오정로71 (오정동),대덕구,오정동,가전제품,false,false,,false
-public_data,f97b23099ad733fd,청아 치과의원,치과,hospital,대전 서구 둔산3동13-2 청솔상가 201-1,서구,둔산3동,치과,false,false,,false
+public_data,f97b23099ad733fd,청아 치과의원,치과,hospital,대전 서구 둔산3동13-2 청솔상가 201-1,서구,둔산동,치과,false,false,,false
 public_data,93a9264c411390d3,명태랑 류명호,일반음식점,restaurant,"대전 서구 도안동로31번길51-5, 101호 (가수원동)",서구,가수원동,,false,false,,false
 public_data,8d9098dde251772d,초롱피아노,기타 교육.교습.학원,academy,"대전 유성구 죽동로39, 210동 104호 (죽동,죽동칸타빌아파트)",유성구,죽동,,false,false,,false
 public_data,6e6b900cc7836fff,라끄로라,미용실(두발전문),beauty,"대전 서구 문정로170번길22, 1층 101호 (둔산동)",서구,둔산동,미용실(두발전문),false,false,,false
@@ -24743,7 +24743,7 @@ public_data,3098302d084a5269,영농조합법인 참,"농산물,청과물",mart,�
 public_data,e290c95d642f744f,공사이커피 자운대점,커피전문점,cafe,"대전 유성구 신성로100, 1층 (신성동)",유성구,신성동,커피,false,false,,false
 public_data,b8723588409c6daf,주현헤어살롱,미용실(두발전문),beauty,"대전 중구 보문로288번길7, 101호 (선화동)",중구,선화동,미용실(두발전문),false,false,,false
 public_data,e88ca4a840c40db1,오토반장카클리닉,자동차정비,car,대전 중구 대둔산로215 (안영동),중구,안영동,자동차정비,false,false,,false
-public_data,d8ccb50dfbaa7dcf,아진 종합 설비,"보일러,펌프,샷시",home,대전 중구 태평2동523-0071,중구,태평2동,"보일러,펌프,샷시",false,false,,false
+public_data,d8ccb50dfbaa7dcf,아진 종합 설비,"보일러,펌프,샷시",home,대전 중구 태평2동523-0071,중구,태평동,"보일러,펌프,샷시",false,false,,false
 public_data,ae9fc2ddec4b5b7a,돈치킨 도마점,치킨전문점,restaurant,"대전 서구 도솔로44, 1층 101호 (도마동)",서구,도마동,치킨,false,false,,false
 public_data,65d79bb6f1de2d31,티파티,가구판매점,home,대전 유성구 어은동99한빛프라자B-33,유성구,어은동,가구판매점,false,false,,false
 public_data,1ef74bd394cf041f,유성치과의원,치과,hospital,대전 유성구 유성대로720번길75 (장대동),유성구,장대동,치과,false,false,,false
@@ -26958,7 +26958,7 @@ public_data,af6b0d8f91e1e774,가명현국어고지훈수학지적공감입시학
 public_data,af6b0d8f91e1e774-2,가명현국어고지훈수학지적공감입시학원,기타 교육.교습.학원,academy,"대전 서구 둔산로130, 403호,404호 (둔산동,대덕프라자)",서구,둔산동,,false,false,,false
 public_data,8c897b1083b76b7d,씨유펫(괴정점),"애완동물,용품",mart,"대전 서구 도솔로343, 102호 (괴정동)",서구,괴정동,"애완동물,용품",true,false,,false
 public_data,18185e416174d8da,진성민속촌 관저점,일반음식점,restaurant,"대전 서구 관저남로25번길23-43, 101호 (관저동,메종티)",서구,관저동,,false,false,,false
-public_data,baabbcb13911b8a4,충남석유,기타 연료판매,gas,대전 중구 유천2동365-75,중구,유천2동,,false,false,,false
+public_data,baabbcb13911b8a4,충남석유,기타 연료판매,gas,대전 중구 유천2동365-75,중구,유천동,,false,false,,false
 public_data,71cf9158db1c0fda,호텔7,기타 숙박업소,stay,대전 중구 문창로90번길8 (문창동),중구,문창동,,false,false,,false
 public_data,1e48dcbb63794ed0,하얀느낌,내의류,fashion,"대전 유성구 어은로57, 161호 (어은동,한빛프라자)",유성구,어은동,내의류,false,false,,false
 public_data,ca69bf783c923b35,광장석유,기타 연료판매,gas,대전 유성구 현충원로485번길6 (장대동),유성구,장대동,,false,false,,false
@@ -27067,7 +27067,7 @@ public_data,d530a3dd0ddb9aa9,카페보스,일반음식점,restaurant,"대전 유
 public_data,cb67aeb37b2d1e6e,천사랑,일반음식점,restaurant,"대전 유성구 은구비남로33번길13-38, 3층 (지족동,웰컴빌딩)",유성구,지족동,,false,false,,false
 public_data,2c3511d6409f0e0d,오늘커피,커피전문점,cafe,"대전 대덕구 대화로47, 1층 (대화동)",대덕구,대화동,커피,false,false,,false
 public_data,85ace0f213ff0c79,오도독아이스크림,기타 식음료품,cafe,"대전 서구 월평북로27, 1층 102호 (월평동)",서구,월평동,,false,false,,false
-public_data,a7288888b39964fe,시온이불,침구 및 수예품,home,대전 서구 갈마1동390-22 그랜드프라자215호,서구,갈마1동,침구 및 수예품,false,false,,false
+public_data,a7288888b39964fe,시온이불,침구 및 수예품,home,대전 서구 갈마1동390-22 그랜드프라자215호,서구,갈마동,침구 및 수예품,false,false,,false
 public_data,2758a9d8dbd66486,수학의봄 수학교습소,기타 교육.교습.학원,academy,"대전 유성구 진잠로42번길88, 상가동 2층 201호 (원내동,진잠타운아파트)",유성구,원내동,,false,false,,false
 public_data,c550a2f8eaccf8c5,모노바인 한남대점,미용실(두발전문),beauty,"대전 대덕구 한남로12번길19, 2층 (오정동)",대덕구,오정동,미용실(두발전문),false,false,,false
 public_data,dacaa7e7f79a3bed,하모니 피아노,기타 교육.교습.학원,academy,"대전 중구 수도산로13, 1층 (대흥동)",중구,대흥동,,false,false,,false
@@ -29111,7 +29111,7 @@ public_data,7ff7793b915668f7,신화미용상사,미용재료,beauty,대전 서�
 public_data,32a0651ce2f8ed53,그림스튜디오,기타 교육.교습.학원,academy,"대전 동구 동산초교로22번길55, 202호 (홍도동)",동구,홍도동,,false,false,,false
 public_data,59027f1537ddef6b,무대포,일반음식점,restaurant,"대전 대덕구 덕암로214, 1층 (덕암동)",대덕구,덕암동,,false,false,,false
 public_data,0980123c4ebad2d1,무한승한의원,한의원,hospital,"대전 유성구 반석로63, 2층 (반석동)",유성구,반석동,한의원,false,false,,false
-public_data,bbd3c5b14cbed92f,한밭카정비공업사,자동차정비,car,대전 서구 갈마1동363-3,서구,갈마1동,자동차정비,false,false,,false
+public_data,bbd3c5b14cbed92f,한밭카정비공업사,자동차정비,car,대전 서구 갈마1동363-3,서구,갈마동,자동차정비,false,false,,false
 public_data,b1a398fb401e4f97,치킨마루 유성온천점,치킨전문점,restaurant,"대전 유성구 유성대로720번길58, 1층 (장대동)",유성구,장대동,치킨,false,false,,false
 public_data,b39e7eb19ab6dba5,에제르뷰티랩,화장품,beauty,"대전 유성구 지족로368, A동 210호 (지족동,옥타브상가)",유성구,지족동,화장품,false,false,,false
 public_data,dad88713de87978a,쪽갈비야 사랑한닭 성남가양점,일반음식점,restaurant,"대전 동구 우암로179, 1층 (성남동)",동구,성남동,고기·구이,false,false,,false
@@ -29402,7 +29402,7 @@ public_data,38394804a3a6a7c4,현암중고타이어,타이어 판매점,car,"대�
 public_data,c1d043e1812866ec,건행바이오,인터넷상거래,etc,"대전 서구 봉우로48번길8-6, 1층 (관저동)",서구,관저동,,false,false,,false
 public_data,d05867de166dceac,다인한의원,한의원,hospital,대전 대덕구 신탄진로213 (신대동),대덕구,신대동,한의원,false,false,,false
 public_data,93ac1e13b550161d,서산농장,일반음식점,restaurant,대전 중구 대전천서로681 (중촌동),중구,중촌동,,false,false,,false
-public_data,dcfba36ef4144d78,유천신발상회,구두.신발,fashion,대전 중구 유천1동303-3,중구,유천1동,구두.신발,false,false,,false
+public_data,dcfba36ef4144d78,유천신발상회,구두.신발,fashion,대전 중구 유천1동303-3,중구,유천동,구두.신발,false,false,,false
 public_data,aecd27c67ace06cf,에일린의창 커튼,커튼.카펫.수건,home,"대전 유성구 계룡로74번길54, 1층 105호 (봉명동)",유성구,봉명동,커튼.카펫.수건,false,false,,false
 public_data,1023ff08c7db2dd0,치독,일식전문점,restaurant,"대전 서구 갈마역로25번길9-20, 1층 101호 (갈마동)",서구,갈마동,일식,false,false,,false
 public_data,411f3de68dbafe3c,로제타스톤영어교실성남영어교습소,기타 교육.교습.학원,academy,"대전 동구 계족로368번길11, 201호 (성남동,나상가동)",동구,성남동,,false,false,,false
@@ -29852,7 +29852,7 @@ public_data,159ab222f8e93a18,수인,일반주점,restaurant,"대전 서구 신�
 public_data,b2fe743a7731c029,순대볶음꼬순대,일반음식점,snack,"대전 서구 대덕대로195번길58, 1층 111호 (둔산동,더프라임시티)",서구,둔산동,분식,false,false,,false
 public_data,e7c7bca5b5368585,노블레스 골프존 스크린,골프연습장,sports,"대전 유성구 한밭대로138, 2층 205, 213호 (노은동,노은노블레스)",유성구,노은동,골프연습장,false,false,,false
 public_data,6faac1d7f2d4cefd,이든네이처 서구 관저지사,건강보조식품,mart,"대전 서구 관저로172, 401호 (관저동,관저타워)",서구,관저동,건강보조식품,false,false,,false
-public_data,6ae0769e1d6f76a8,한국뷰티서비스,화장품,beauty,대전 서구 갈마로갈마동379-4번지 펜타A동 401호,서구,갈마로갈마동,화장품,false,false,,false
+public_data,6ae0769e1d6f76a8,한국뷰티서비스,화장품,beauty,대전 서구 갈마로갈마동379-4번지 펜타A동 401호,서구,,화장품,false,false,,false
 public_data,73b134d216d2bd6e,예담화케이크,제과.제빵,cafe,"대전 서구 계룡로339번길26, 1층 101호 (월평동)",서구,월평동,베이커리,false,false,,false
 public_data,0adc569bec446b6e,바른식혜,커피전문점,cafe,"대전 유성구 은구비로6, 101호 (지족동)",유성구,지족동,커피,false,false,,false
 public_data,252e55d542a77b98,베니즈(Bennys),서양식전문점,restaurant,"대전 서구 청사로123번길34, 2층 일부호 (월평동)",서구,월평동,양식,false,false,,false
@@ -30006,7 +30006,7 @@ public_data,cc454eec8755b8dc,물결,미용실(두발전문),beauty,"대전 서�
 public_data,025f5d6253715b1b,에스에스블라인드,커튼.카펫.수건,home,"대전 중구 유천로57-11, 802호 (유천동,동양맑은미소빌딩)",중구,유천동,커튼.카펫.수건,false,false,,false
 public_data,3492f7e5b8d8e742,대성문구,"문구,사무용품",academy,"대전 대덕구 신탄진로762번길85, 1층 (신탄진동)",대덕구,신탄진동,"문구,사무용품",false,false,,false
 public_data,4333bcbcafa66bdb,엘렌,일반의류,fashion,"대전 유성구 반석동로40번길92-11, 1층 (반석동)",유성구,반석동,일반의류,false,false,,false
-public_data,ee405fd023dbbfa6,취중고백,일반주점,restaurant,"대전 서구 도산로369번길35, 1동 1층 104호 (연정상가) (용문동)",서구,연정상가,주점,false,false,,false
+public_data,ee405fd023dbbfa6,취중고백,일반주점,restaurant,"대전 서구 도산로369번길35, 1동 1층 104호 (연정상가) (용문동)",서구,용문동,주점,false,false,,false
 public_data,ddeb427cee71cfde,삼성주간보호센터,기타 서비스,academy,"대전 동구 태전로114번길57, 1층 (삼성동)",동구,삼성동,,false,false,,false
 public_data,28e146cf85162293,은어송마을 한우직판장,"축산물,정육점",mart,"대전 동구 동구청로89-2, 1층 (가오동,제이타워)",동구,가오동,"축산물,정육점",false,false,,false
 public_data,13dbcd263dd4aab9,스푼(spoon),커피전문점,cafe,"대전 유성구 죽동로224, 101호 (죽동,삼천빌딩)",유성구,죽동,커피,false,false,,false
@@ -30429,7 +30429,7 @@ public_data,2318203b73a14c51,부여상회,일반의류,fashion,"대전 동구 �
 public_data,79bf074782a8610a,1등스터디카페,기타 교육.교습.학원,academy,"대전 서구 신갈마로110-7, 3층 (갈마동,갈마빌딩)",서구,갈마동,,false,false,,false
 public_data,2bb32f8dad0e2d43,스마트뷰온통부동산공인중개사사무소,부동산 중개,realty,"대전 동구 성남로15, 상가동 1층 106호 우측 (성남동,스마트뷰)",동구,성남동,부동산 중개,false,false,,false
 public_data,2d7315d556577e85,초록마을 가수원점,슈퍼마켓.마트,mart,"대전 서구 원도안로183, 1층 102호 (도안동)",서구,도안동,슈퍼마켓.마트,false,false,,false
-public_data,4f1ea20aaea27bfd,오복식당,일반음식점,restaurant,대전 동구 가양1동554-2,동구,가양1동,한식(백반·찌개),false,false,,false
+public_data,4f1ea20aaea27bfd,오복식당,일반음식점,restaurant,대전 동구 가양1동554-2,동구,가양동,한식(백반·찌개),false,false,,false
 public_data,cde7d27854f7db53,미니민,피부.체형미 관리,beauty,"대전 유성구 죽동로280번길68, 1층 102호 (죽동)",유성구,죽동,피부.체형미 관리,false,false,,false
 public_data,c428915ddb77f8c2,피티 타임,기타 취미.레저.스포츠,leisure,"대전 서구 관저중로95번길86, 3층 (관저동)",서구,관저동,,false,false,,false
 public_data,9bf0bc2d46f0887c,오엘플라워,화원.화초,fashion,"대전 유성구 상대남로26, 910동 604호 (상대동,도안신도시9블록트리풀시티아파트)",유성구,상대동,화원.화초,false,false,,false
@@ -31014,7 +31014,7 @@ public_data,ccd20bbf3f24b4f1,(주)그린빈홀딩스,일반음식점,restaurant,
 public_data,37b4a87f2a682c1d,대박매점,기타 종합소매점,mart,"대전 중구 사정공원로160, 인라인스케이트장1층 (사정동,사정공원)",중구,사정동,,false,false,,false
 public_data,6a8e08249bf7b6c6,퍼넬 프리미엄,기타 수리.수선전문,etc,"대전 서구 배재로172번길42, 204호 (도마동,헤라)",서구,도마동,,false,false,,false
 public_data,0243c83e292ed9b0,쓰담헤어,미용실(두발전문),beauty,"대전 서구 관저로25, 2층 202호 (관저동,초이스프라자)",서구,관저동,미용실(두발전문),false,false,,false
-public_data,aea360bf485b8e89,한우 암소 일등점,"축산물,정육점",mart,대전 중구 태평1동317-22번지 태평상가지하,중구,태평1동,"축산물,정육점",false,false,,false
+public_data,aea360bf485b8e89,한우 암소 일등점,"축산물,정육점",mart,대전 중구 태평1동317-22번지 태평상가지하,중구,태평동,"축산물,정육점",false,false,,false
 public_data,2449061d2f43aae9,세븐일레븐 대전노은스타점,편의점,mart,대전 유성구 왕가봉로24번길28-2 (노은동),유성구,노은동,편의점,true,false,,false
 public_data,b84a6e7ad409c025,김프로샵,차량부품.용품,car,대전 유성구 진잠로139번길15 (교촌동),유성구,교촌동,차량부품.용품,false,false,,false
 public_data,86651124621c57a2,제이제이(JJ)수학학원,기타 교육.교습.학원,academy,"대전 서구 둔산로134, 801호 (둔산동,아베스빌딩)",서구,둔산동,,false,false,,false
@@ -31207,7 +31207,7 @@ public_data,3d1ed8bd86863fc0,대산슈퍼마켓,슈퍼마켓.마트,mart,대전 
 public_data,6c00e09ac286ecc1,큐이디골프아카데미(월평점),골프연습장,sports,"대전 서구 청사서로11, 상가동 지하층 101호 (월평동,무지개아파트)",서구,월평동,골프연습장,false,false,,false
 public_data,9ddf3d7a56f60074,옥천정육점,"축산물,정육점",mart,대전 서구 중반5길82 (변동),서구,변동,"축산물,정육점",false,false,,false
 public_data,cc6250c4c3598a2d,아람북스,서적,culture,"대전 중구 목중로26번길29, 110동 606호 (중촌동,현대아파트)",중구,중촌동,서적,false,false,,false
-public_data,209a210e1cffb22b,태평카서비스,자동차정비,car,대전 중구 태평2동412-24,중구,태평2동,자동차정비,false,false,,false
+public_data,209a210e1cffb22b,태평카서비스,자동차정비,car,대전 중구 태평2동412-24,중구,태평동,자동차정비,false,false,,false
 public_data,060c8946d0ca4ff7,대전누수,기타 건축자재,home,대전 서구 유등로625 (용문동),서구,용문동,,false,false,,false
 public_data,94e4e7f4952010fd,굿돈,일반음식점,restaurant,"대전 유성구 가정로65 상가동 1층 1-127호(신성동, 대림두레아파트)",유성구,신성동,,false,false,,false
 public_data,4f7df402a3874592,태백산포차,일반음식점,restaurant,"대전 유성구 계룡로74번길43, 1층 (봉명동)",유성구,봉명동,,false,false,,false
@@ -31415,7 +31415,7 @@ public_data,3a49096e9a33a0bd,1989역전꼬마김밥 자양점,일반음식점,sn
 public_data,8f03a5e50d99a8e8,종근당건강 헬스벨스토리 대전내동점,건강보조식품,mart,"대전 서구 동서대로993번길5-21, 1층 103호 (내동)",서구,내동,건강보조식품,false,false,,false
 public_data,238956d4ebb5b534,디자인날,기타 서비스,etc,"대전 동구 계족로358번길24, 3층 1호 (성남동)",동구,성남동,,false,false,,false
 public_data,94038c491a233c9b,옷엔장,일반의류,fashion,"대전 유성구 상대동로20, 101호 (상대동)",유성구,상대동,일반의류,false,false,,false
-public_data,46fd4bdd09045caf,크로바서적,서적,culture,대전 서구 둔산3동17 크로바상가 113,서구,둔산3동,서적,false,false,,false
+public_data,46fd4bdd09045caf,크로바서적,서적,culture,대전 서구 둔산3동17 크로바상가 113,서구,둔산동,서적,false,false,,false
 public_data,f8c41fbf1965d42b,끌올에스테틱,피부.체형미 관리,beauty,"대전 대덕구 대청로43, 상가 B동 207호 (신탄진동,대전 동일스위트리버스카이1단지)",대덕구,신탄진동,피부.체형미 관리,false,false,,false
 public_data,82aeec9917b108c6,응급실국물떡볶이 지족점,일반음식점,snack,"대전 유성구 지족로292, 1층 105호 (지족동)",유성구,지족동,분식,true,false,,false
 public_data,044423fb42c6a1d9,우진종합카센타,자동차정비,car,대전 중구 당디로86 (유천동),중구,유천동,자동차정비,false,false,,false
@@ -32483,7 +32483,7 @@ public_data,0dccebe5541f7e30,하이치치,"애완동물,용품",mart,"대전 중
 public_data,29ce1e6cdab83750,명재사,기타 잡화,fashion,대전 동구 중동76,동구,중동,,false,false,,false
 public_data,02c2b6b7c358e916,우리동네 당구장,당구장,leisure,"대전 서구 도솔로73, 2층 (도마동)",서구,도마동,당구장,false,false,,false
 public_data,bf2c17b8bd622ecd,임팩트비전 골프아카데미 대전문지점,골프연습장,sports,"대전 유성구 문지로299번길12, 2층 201,202,203호 (문지동)",유성구,문지동,골프연습장,false,false,,false
-public_data,4860201191f632f2,크리비아,내의류,fashion,대전 중구 태평2동422-7 버드내아파트상가136,중구,태평2동,내의류,false,false,,false
+public_data,4860201191f632f2,크리비아,내의류,fashion,대전 중구 태평2동422-7 버드내아파트상가136,중구,태평동,내의류,false,false,,false
 public_data,7285d36498bf1c98,이마트24 R배재대21세기관점,편의점,mart,"대전 서구 배재로155-40, 배재대학교내 21세기관 1층 106호 (도마동)",서구,도마동,편의점,true,false,,false
 public_data,483f42820561acae,월평순대국밥,일반음식점,snack,"대전 서구 월평동로7, 1층 (월평동)",서구,월평동,분식,false,false,,false
 public_data,1a05a7c5080fd54c,화천렉카,차량견인서비스,car,"대전 유성구 학하중앙로128번길23-32, 1층 (학하동)",유성구,학하동,차량견인서비스,false,false,,false
@@ -34391,7 +34391,7 @@ public_data,e6c104ff1b261d2c,수하필라테스,기타 교육.교습.학원,acad
 public_data,a6caa0d5e22b60d0,리미트리스 커피,기타 상품 판매점,etc,대전 서구 실미길127 (우명동),서구,우명동,,false,false,,false
 public_data,fe4053d87fa62f78,마주,피부.체형미 관리,beauty,"대전 유성구 계룡로132번길10, 1층 113호 (봉명동,도안센트럴프라자)",유성구,봉명동,피부.체형미 관리,false,false,,false
 public_data,711968dc2ce006ed,아이스앤몬스터 문구 둔곡점,기타 식음료품,mart,"대전 유성구 과학성장로33, 401동 107호 근린생활시설 107호 (둔곡동,서한이다음2단지)",유성구,둔곡동,,false,false,,false
-public_data,886962b86fae734e,은정신발,구두.신발,fashion,대전 서구 월평2동284황실코아133,서구,월평2동,구두.신발,false,false,,false
+public_data,886962b86fae734e,은정신발,구두.신발,fashion,대전 서구 월평2동284황실코아133,서구,월평동,구두.신발,false,false,,false
 public_data,0d4de3ab25e905a9,코델리아(Cordelia),피부.체형미 관리,beauty,"대전 동구 계족로437번길26, 1층 103호 (용전동)",동구,용전동,피부.체형미 관리,false,false,,false
 public_data,14507d939935b563,리파인 관저점,일반음식점,restaurant,"대전 서구 관저중로64번길34, 203, 204호 (관저동)",서구,관저동,,false,false,,false
 public_data,6285d2068abb6710,한양,서양식전문점,restaurant,"대전 동구 동대전로178, 1층 (자양동)",동구,자양동,양식,false,false,,false
@@ -35182,7 +35182,7 @@ public_data,2321e3136946a6df,911 에어시스템,기타 수리.수선전문,etc,
 public_data,ae3dec4ba86eb2e1,공간스터디카페대전관저점,기타 교육.교습.학원,academy,"대전 서구 관저로160, 4층 (관저동)",서구,관저동,,false,false,,false
 public_data,bf0e2a4bb63c4683,아트랩 뮤지컬 스튜디오 음악교습소,기타 교육.교습.학원,academy,"대전 서구 계룡로616, 4층 404호 (괴정동,대전오렌지타운)",서구,괴정동,,false,false,,false
 public_data,479e680b6c5e5139,학마을사회적협동조합,기타 교육.교습.학원,academy,"대전 유성구 학하로33, 상가동 104호 (계산동,학하리슈빌 학의뜰아파트)",유성구,계산동,,false,false,,false
-public_data,1b6375b2bd2d2b49,우성슈퍼,슈퍼마켓.마트,mart,대전 서구 둔산3동991우성상가12,서구,둔산3동,슈퍼마켓.마트,false,false,,false
+public_data,1b6375b2bd2d2b49,우성슈퍼,슈퍼마켓.마트,mart,대전 서구 둔산3동991우성상가12,서구,둔산동,슈퍼마켓.마트,false,false,,false
 public_data,d3e02bb8aee0fc34,개밥파는고양이(용전점),"애완동물,용품",mart,"대전 동구 계족로438, 1층 (용전동)",동구,용전동,"애완동물,용품",false,false,,false
 public_data,9d0ad2d287a1eb2b,태일종합상사,기타 가정.주방용품,home,"대전 대덕구 대전로1133,(오정동)",대덕구,오정동,,false,false,,false
 public_data,46bdffa0169e81db,현대슈퍼,슈퍼마켓.마트,mart,대전 서구 남선로60번길20 (탄방동),서구,탄방동,슈퍼마켓.마트,false,false,,false
@@ -35491,7 +35491,7 @@ public_data,ae8d33af51fd4812,장미식당,일반음식점,restaurant,대전 대�
 public_data,c073ae77eb0cf5e9,봄날뷰티,피부.체형미 관리,beauty,"대전 서구 문정로10번길34, 401호 (탄방동)",서구,탄방동,피부.체형미 관리,false,false,,false
 public_data,d53de00607725420,이프너 ifner,미용실(두발전문),beauty,"대전 서구 원도안로207번길25-18, 101호 (도안동)",서구,도안동,미용실(두발전문),false,false,,false
 public_data,75784fa073210428,에코폰 대전유성점,중고품 판매점,etc,"대전 유성구 대학로34, 2층 217호 (봉명동,노블레스타워)",유성구,봉명동,,false,false,,false
-public_data,a7a0e0abe9973f35,세광건재상사,기타 가정.주방용품,home,대전 중구 유천2동365-79 3/2,중구,유천2동,,false,false,,false
+public_data,a7a0e0abe9973f35,세광건재상사,기타 가정.주방용품,home,대전 중구 유천2동365-79 3/2,중구,유천동,,false,false,,false
 public_data,27ead5ac3f611b8e,왁싱하슈,피부.체형미 관리,beauty,"대전 유성구 계룡로84, 3층 309호 (봉명동,레자미3차 도시형생활주택)",유성구,봉명동,피부.체형미 관리,false,false,,false
 public_data,2d6d93050b871140,최지은헤어아트,미용실(두발전문),beauty,대전 중구 대종로301-1 (부사동),중구,부사동,미용실(두발전문),false,false,,false
 public_data,3b41bedef5c9845e,게장이기가막혀,일반음식점,restaurant,"대전 서구 한밭대로707번길15, 2층 (월평동)",서구,월평동,,false,false,,false
@@ -35636,7 +35636,7 @@ public_data,bdc3d9003eadd5e9,상수리 화덕피자,일반음식점,restaurant,"
 public_data,6de101d585bfd6ef,시공간사진관,사진관. 현상소,culture,대전 서구 갈마로219번길12-17 (괴정동),서구,괴정동,사진관. 현상소,false,false,,false
 public_data,9c10af280770bc7c,바틀샵대전송촌점,주류 전문점,restaurant,"대전 대덕구 동춘당로54번길40-22, 1층 102호 (송촌동)",대덕구,송촌동,주점,false,false,,false
 public_data,fb027be924c6e597-2,낭월순대,일반음식점,snack,"대전 동구 산내로1318, 1층 (낭월동)",동구,낭월동,분식,false,false,,false
-public_data,b6fdfc5fd1e75702,구봉철물건재,"보일러,펌프,샷시",home,대전 서구 관저1동76-12,서구,관저1동,"보일러,펌프,샷시",false,false,,false
+public_data,b6fdfc5fd1e75702,구봉철물건재,"보일러,펌프,샷시",home,대전 서구 관저1동76-12,서구,관저동,"보일러,펌프,샷시",false,false,,false
 public_data,030badcd787b478a,웅둥이네,"애완동물,용품",mart,대전 유성구 어은로57,유성구,,"애완동물,용품",false,false,,false
 public_data,6f686ddbe2da3a0f,이화발레무용학원,예체능 계열 학원,academy,"대전 유성구 지족로298, 403호 (지족동,세영빌딩)",유성구,지족동,예체능 계열 학원,false,false,,false
 public_data,2e8c6d5a95fbf72d,뉴썸노래연습장,노래방,leisure,"대전 서구 신갈마로138-1, 지하1층 (갈마동)",서구,갈마동,노래방,false,false,,false
@@ -36846,7 +36846,7 @@ public_data,5b3fa4cbb1839413,호유즈,실내장식 (인테리어),home,"대전 
 public_data,66d19501e963cfd4,꿈꾸는피아노교습소,기타 교육.교습.학원,academy,"대전 서구 청사서로65, 상가 123동 213호 (월평동,한아름아파트)",서구,월평동,,false,false,,false
 public_data,f28e0473c10e8478,차오름학원,"입시학원,보습학원",academy,"대전 유성구 배울1로122, 502호 (용산동,호반써밋프라자I)",유성구,용산동,"입시학원,보습학원",false,false,,false
 public_data,1928eb39c5e9c82c,톡테니스,기타 취미.레저.스포츠,leisure,"대전 대덕구 계족산로81번길54, 7층 701호 (송촌동)",대덕구,송촌동,,false,false,,false
-public_data,c327c3b69e77937d,시온사,자동차정비,car,대전 중구 유천2동350-5,중구,유천2동,자동차정비,false,false,,false
+public_data,c327c3b69e77937d,시온사,자동차정비,car,대전 중구 유천2동350-5,중구,유천동,자동차정비,false,false,,false
 public_data,5ef408649b18613c,대전분식,일반음식점,snack,대전 동구 중교로131 (원동),동구,원동,분식,false,false,,false
 public_data,10270a53ce9ec4c3,오마르,커피전문점,cafe,"대전 유성구 죽동로297번길32, 1층 106호 (죽동)",유성구,죽동,커피,false,false,,false
 public_data,b3cddb0ef1adfb34,리드인 어울림하트점,기타 교육.교습.학원,academy,"대전 유성구 원신흥남로12번길41-21, 201호 (원신흥동)",유성구,원신흥동,,false,false,,false
@@ -40082,7 +40082,7 @@ public_data,306a0756b237ca1e,초원마라탕양꼬치,중식전문점,restaurant
 public_data,62d18689beff11bf,삼화문구 충고점,"문구,사무용품",academy,대전 서구 문정로172-1 (둔산동),서구,둔산동,"문구,사무용품",false,false,,false
 public_data,4baa074787318f6d,캐롬라운지,당구장,leisure,"대전 서구 청사로120, 지하1층 (월평동)",서구,월평동,당구장,false,false,,false
 public_data,42d741e8325885fc,톡톡팡팡,일반음식점,restaurant,"대전 중구 태평로55, 403동 74호 (태평동,삼부아파트)",중구,태평동,,false,false,,false
-public_data,67b5da2cb76badb4,대도기물,가구판매점,home,대전 서구 도마1동135-108,서구,도마1동,가구판매점,false,false,,false
+public_data,67b5da2cb76badb4,대도기물,가구판매점,home,대전 서구 도마1동135-108,서구,도마동,가구판매점,false,false,,false
 public_data,0c71ddc45e1af2ea,홍인세차장,세차장,car,대전 유성구 장대동43-8,유성구,장대동,세차장,false,false,,false
 public_data,2a9b4f863cc19713,고레상회,일반음식점,restaurant,"대전 서구 구봉로147번길68-35, 1층 (관저동)",서구,관저동,,false,false,,false
 public_data,ef3ee411da7d4ab6,밍네일,피부.체형미 관리,beauty,"대전 서구 갈마로211번길43, 101호 (괴정동)",서구,괴정동,피부.체형미 관리,false,false,,false
@@ -40625,7 +40625,7 @@ public_data,d34f232c4d473df3,태필라테스,기타 취미.레저.스포츠,leis
 public_data,6567dca033df02c6,카페 아리냥이,커피전문점,cafe,"대전 동구 백룡로6번길87, 1동 1호 (대동)",동구,대동,커피,false,false,,false
 public_data,115df29ad4ecf213,중앙한의원,한의원,hospital,대전 동구 대전로791번길38 (중동),동구,중동,한의원,false,false,,false
 public_data,5fd161735b1d3294,대도상회,일반의류,fashion,대전 동구 원동64-1,동구,원동,일반의류,false,false,,false
-public_data,0e155a830d9c4a71,해원미용실,미용실(두발전문),beauty,대전 동구 판암1동2-234,동구,판암1동,미용실(두발전문),false,false,,false
+public_data,0e155a830d9c4a71,해원미용실,미용실(두발전문),beauty,대전 동구 판암1동2-234,동구,판암동,미용실(두발전문),false,false,,false
 public_data,a71c85c0c593400d,들녘,일반음식점,restaurant,"대전 서구 벌곡로161, 1층 (우명동)",서구,우명동,,false,false,,false
 public_data,c50f0981793f644c,다흰헤어,미용실(두발전문),beauty,"대전 서구 도솔로363, 1층 101호 (괴정동)",서구,괴정동,미용실(두발전문),false,false,,false
 public_data,6e0019d7ba69028e,지혜샘 심리상담센터,기타 서비스,academy,"대전 중구 계백로1712, 3층 307호 (문화동,기독교연합봉사회관)",중구,문화동,,false,false,,false
@@ -41001,7 +41001,7 @@ public_data,d559545c6cc6915f,엑슬루골프아카데미,골프연습장,sports,
 public_data,a2bfbcc7f88ca981,이불하우스YL,침구 및 수예품,home,"대전 서구 관저로3-4, 103호, 104호 (관저동)",서구,관저동,침구 및 수예품,false,false,,false
 public_data,3134e5ec593a3450,칠렉스 대전둔산점,기타 상품 판매점,etc,"대전 서구 둔지로11, B동 109호 (둔산동,트라이얼스타)",서구,둔산동,,false,false,,false
 public_data,1a6fd2b48c1f5ed3-2,최가네 묵은지,일반음식점,restaurant,대전 동구 신기로101번길30-16 (가오동),동구,가오동,,false,false,,false
-public_data,c2043bfb264dfa59,도마홈패션,커튼.카펫.수건,home,대전 서구 도마1동135-15번지,서구,도마1동,커튼.카펫.수건,false,false,,false
+public_data,c2043bfb264dfa59,도마홈패션,커튼.카펫.수건,home,대전 서구 도마1동135-15번지,서구,도마동,커튼.카펫.수건,false,false,,false
 public_data,39d1e1d18c0e0e35,카인더헤어,미용실(두발전문),beauty,"대전 서구 한밭대로701, 1층 106호 일부 (월평동,갤러리빌 럭스)",서구,월평동,미용실(두발전문),false,false,,false
 public_data,fd557f133b23c67a,샤이닝 펫,"애완동물,용품",mart,"대전 동구 대전로478, 1층 102호 (가오동)",동구,가오동,"애완동물,용품",false,false,,false
 public_data,94e1c22e96f9286c,한솔이의 토이랜드,완구,culture,대전 중구 학고개로34번길57 (옥계동),중구,옥계동,완구,false,false,,false
@@ -41780,7 +41780,7 @@ public_data,24d6d85011ef235b,보이스원실용음악학원,예체능 계열 학
 public_data,9e03b608d3975416,커피포터,커피전문점,cafe,"대전 유성구 전민로34번길63, 6층 (전민동)",유성구,전민동,커피,false,false,,false
 public_data,fdfa2b1b7b5b16f9,골든부티끄 관저점,피부.체형미 관리,beauty,"대전 서구 봉우로8번길23, 1층 113A호 (관저동)",서구,관저동,피부.체형미 관리,false,false,,false
 public_data,b8c94a2eea16df96,미스티코티타 대전점(워너비),기타 교육.교습.학원,academy,"대전 서구 원도안로179번길30-18, 1층 (도안동)",서구,도안동,,false,false,,false
-public_data,6dc3d5f84d3c574c,대전철도차량정비단 구내매점,기타 종합소매점,mart,"대전 대덕구 상서동평촌동 317-3, 종합관리동 1층 구내매점",대덕구,상서동평촌동,,false,false,,false
+public_data,6dc3d5f84d3c574c,대전철도차량정비단 구내매점,기타 종합소매점,mart,"대전 대덕구 상서동평촌동 317-3, 종합관리동 1층 구내매점",대덕구,,,false,false,,false
 public_data,485bdaf52bd8615c,길샘수학,기타 교육.교습.학원,academy,"대전 서구 배재로185, 104동 503호 (도마동,대아아파트)",서구,도마동,,false,false,,false
 public_data,041718edcc099aa5,메이크업 바림,피부.체형미 관리,beauty,"대전 서구 괴정로24, A동 2층 (괴정동)",서구,괴정동,피부.체형미 관리,false,false,,false
 public_data,a7e98171d27df232,우돌,일반음식점,restaurant,"대전 서구 남선로11, 1층 일부호 (탄방동)",서구,탄방동,,false,false,,false
@@ -41930,7 +41930,7 @@ public_data,c2360fce70e91b48,부엔까미노카페,일반음식점,restaurant,�
 public_data,088843db549c1ace,아이뽀3,인터넷상거래,etc,"대전 서구 관저북로14, 403동 1101호 (관저동,원앙마을4단지)",서구,관저동,,false,false,,false
 public_data,68a74cb4ea0d41b3,케이터링 먹연,일반음식점,restaurant,"대전 서구 갈마중로8번길10, 1층 (갈마동)",서구,갈마동,,false,false,,false
 public_data,7b2c3372086c05a4,1989컴퍼니,인터넷상거래,etc,"대전 서구 계백로1161, 404-R33호 (도안동)",서구,도안동,,false,false,,false
-public_data,d2570558d7399705,한국정형외과의원,정형외과,hospital,대전 중구 유천2동258-8,중구,유천2동,정형외과,false,false,,false
+public_data,d2570558d7399705,한국정형외과의원,정형외과,hospital,대전 중구 유천2동258-8,중구,유천동,정형외과,false,false,,false
 public_data,e878d890a9cc7c4b,피자프라텔로 신탄진점,일반음식점,restaurant,"대전 대덕구 석봉로38번길11, 1층 (석봉동)",대덕구,석봉동,양식,false,false,,false
 public_data,f20a6bcd1e78ef4b,헤어스케치,미용실(두발전문),beauty,"대전 대덕구 동춘당로83, 121호125호 (송촌동)",대덕구,송촌동,미용실(두발전문),false,false,,false
 public_data,c5a466c0d34f6aac,머리나라미용실,미용실(두발전문),beauty,"대전 서구 갈마로215, 102호 (괴정동,바다타운)",서구,괴정동,미용실(두발전문),false,false,,false
@@ -43043,7 +43043,7 @@ public_data,e39f209732f5c3df,동대문야채곱창,일반음식점,restaurant,"�
 public_data,3ef81847a2672a4b,HALF MOON,커피전문점,cafe,"대전 서구 한밭대로592번길24, 1층 (월평동)",서구,월평동,커피,false,false,,false
 public_data,10405e4af569503f,엑솔마장,기타 오락.휴식시설,leisure,"대전 유성구 온천로59, 6층 612호 (봉명동,동아벤처타워)",유성구,봉명동,,false,false,,false
 public_data,33646e7210663f73,이레공방,기타 서비스,culture,"대전 서구 둔산남로15, 제상가동 203-1호(둔산동, 은하수아파트)",서구,둔산동,,false,false,,false
-public_data,bebfbb40c7e7e5ab,대전  중고골프  프라자,종합 스포츠용품점,sports,대전 서구 관저1동482-4,서구,관저1동,종합 스포츠용품점,false,false,,false
+public_data,bebfbb40c7e7e5ab,대전  중고골프  프라자,종합 스포츠용품점,sports,대전 서구 관저1동482-4,서구,관저동,종합 스포츠용품점,false,false,,false
 public_data,2b4d1861a3e55022,수스킨앤바디,피부.체형미 관리,beauty,"대전 대덕구 동춘당로44번길12, 4층 401호 (송촌동)",대덕구,송촌동,피부.체형미 관리,false,false,,false
 public_data,862af7f109d5c3ba,정마담해장국,일반음식점,restaurant,"대전 서구 계백로1141, 110호,111호 (도안동)",서구,도안동,국밥·탕,false,false,,false
 public_data,74668b78aefd34bc,공감,기타 건축자재,home,"대전 서구 문정로2번길51, 201호 (탄방동,시티빌3차)",서구,탄방동,,false,false,,false
@@ -43819,7 +43819,7 @@ public_data,11dc5d9c8d1f2f53,빙동댕,일반음식점,restaurant,"대전 서구
 public_data,79ee9e8206680de4,소라 미용실,미용실(두발전문),beauty,대전 대덕구 대덕대로1470번길44 (목상동),대덕구,목상동,미용실(두발전문),false,false,,false
 public_data,93c63435b6092f33,다미유(Damiu),기타 상품 판매점,etc,"대전 중구 선화로92-15, 3층 306호 (선화동)",중구,선화동,,false,false,,false
 public_data,08efdbdc8ace2fbb,몽리카페,일반음식점,restaurant,"대전 대덕구 신탄진북로32번길7-26, 1층 (신탄진동)",대덕구,신탄진동,,false,false,,false
-public_data,19cd6a56ba354f80,황실  스튜디오,사진관. 현상소,culture,대전 서구 월평2동284 황실코아 125,서구,월평2동,사진관. 현상소,false,false,,false
+public_data,19cd6a56ba354f80,황실  스튜디오,사진관. 현상소,culture,대전 서구 월평2동284 황실코아 125,서구,월평동,사진관. 현상소,false,false,,false
 public_data,f8c2f2a05f514fbc,카페룬(cafe Lune),기타 식음료품,cafe,"대전 서구 도산로335번길25, 1층 101호 (용문동,신우빌라)",서구,용문동,,false,false,,false
 public_data,fb2220fdaf0e6c5b,공간창호,기타 건축자재,home,"대전 동구 태전로115, 1층 101호 (삼성동)",동구,삼성동,,false,false,,false
 public_data,09b24ce134513a25,에스에이치 샵(S.H SHOP),기타 잡화,fashion,"대전 대덕구 대청로43, 106동 2603호 (신탄진동,대전동일스위트리버스카이1단지)",대덕구,신탄진동,,false,false,,false
@@ -45442,7 +45442,7 @@ public_data,63f6a81a1d60ed02,신사양반,이발소,beauty,"대전 서구 신갈
 public_data,9c6e3d3b7c7e521c,처갓집양념치킨 용운점,치킨전문점,restaurant,"대전 동구 용운로147번길123, 지층 (용운동)",동구,용운동,치킨,true,false,,false
 public_data,b6efa51444fd501b,가든지게차,기타 장비임대,leisure,"대전 서구 변동로49, 3층 (변동,서부빌딩)",서구,변동,,false,false,,false
 public_data,9ad78d8a79c020db,철판에반하다,일반음식점,restaurant,"대전 대덕구 신탄진동로19, 1층 (신탄진동)",대덕구,신탄진동,,false,false,,false
-public_data,4847d683a4c81920,껍데기식당,일반음식점,restaurant,"대전 중구 유천1동196,197-21 층부속 1-28,1-17",중구,유천1동,한식(백반·찌개),false,false,,false
+public_data,4847d683a4c81920,껍데기식당,일반음식점,restaurant,"대전 중구 유천1동196,197-21 층부속 1-28,1-17",중구,유천동,한식(백반·찌개),false,false,,false
 public_data,4d042036f6f143d8,오복당,시계. 귀금속,fashion,대전 대덕구 대덕대로1606 (석봉동),대덕구,석봉동,시계. 귀금속,false,false,,false
 public_data,5cd7e928bac7eed3,코랄뷰티,피부.체형미 관리,beauty,"대전 서구 갈마중로49-8, 1층 104호 (갈마동)",서구,갈마동,피부.체형미 관리,false,false,,false
 public_data,1d5b8531ce50cf24,리드앤라이트영어교습소,기타 교육.교습.학원,academy,"대전 서구 청사서로11, 상가동 3층 304-2호 (월평동,무지개아파트)",서구,월평동,,false,false,,false
@@ -46404,7 +46404,7 @@ public_data,0555610955e70b54,다정한분식,일반음식점,snack,"대전 중�
 public_data,0b058916042a1ee0,우리말해 둔산 샘머리점,기타 교육.교습.학원,academy,"대전 서구 청사로281, 201동 403호 (둔산동,샘머리아파트2단지)",서구,둔산동,,false,false,,false
 public_data,046a8ceb3f38f518,용수골 황토사우나 여탕매점,기타 종합소매점,mart,"대전 동구 백룡로75-39, 2층 (용운동,용수골 황토사우나)",동구,용운동,,false,false,,false
 public_data,bd1858fadc81805f,에이치온헤어(H:ON HAIR),미용실(두발전문),beauty,"대전 서구 동서대로692, 109,110호 (도안동)",서구,도안동,미용실(두발전문),false,false,,false
-public_data,2691c7576b6346bc,두남전기조명,조명기구. 전기,home,"대전 동구 판암2동486-9,10",동구,판암2동,조명기구. 전기,false,false,,false
+public_data,2691c7576b6346bc,두남전기조명,조명기구. 전기,home,"대전 동구 판암2동486-9,10",동구,판암동,조명기구. 전기,false,false,,false
 public_data,1ca0ab101da9fbf0,청시래기,일반음식점,restaurant,"대전 대덕구 계족산로17번길12, 1층 (중리동)",대덕구,중리동,,false,false,,false
 public_data,72a67fca8d14c44f,달앙금,식음료(기타),mart,"대전 서구 관저남로12번길7-4, 103호 (관저동)",서구,관저동,,false,false,,false
 public_data,2282dc48291c3ce2,올리빈,식음료(기타),mart,"대전 서구 대덕대로168번길18, 1층 101호 (갈마동,오벨리스크)",서구,갈마동,,false,false,,false
@@ -46635,7 +46635,7 @@ public_data,47fd8f993ebc8670,카페안나(AnNa),커피전문점,cafe,"대전 중
 public_data,602ca01a96b16a66-2,호이홍,중식전문점,restaurant,"대전 동구 계족로489번길15, 1층 (용전동)",동구,용전동,중식,false,false,,false
 public_data,3b05651de8df8689,트식당(THU QUAN),일반음식점,restaurant,"대전 동구 중앙로203번길12, 1층 (중동)",동구,중동,한식(백반·찌개),false,false,,false
 public_data,491d6c529268f925,어깨동무 체육교실,무술도장 등(학원),sports,"대전 대덕구 대전로1356, 지하2층 (읍내동)",대덕구,읍내동,무술도장 등(학원),false,false,,false
-public_data,e825fea47ca1be6d,황실비너스,내의류,fashion,대전 서구 월평2동284 황실상가,서구,월평2동,내의류,false,false,,false
+public_data,e825fea47ca1be6d,황실비너스,내의류,fashion,대전 서구 월평2동284 황실상가,서구,월평동,내의류,false,false,,false
 public_data,5117a7d590ab8326,소중한 한끼,일반음식점,restaurant,"대전 유성구 테크노3로60, 1층 115호 (관평동)",유성구,관평동,,false,false,,false
 public_data,33ab2fa01b104b0f,옥천정육점,건강보조식품,mart,대전 동구 용전동23-1 경성맨션상가3-4,동구,용전동,건강보조식품,false,false,,false
 public_data,0be7f8d86d596c67,제일쇼파,기타 수리.수선전문,etc,대전 중구 잔디로9 (산성동),중구,산성동,,false,false,,false
@@ -47512,7 +47512,7 @@ public_data,ad5efbfd0971984b,에이치에스피(HSP) 최면상담센터,기타 �
 public_data,4ea4a6f2c6b7fe57,종합코리아,기타 식음료품,mart,"대전 중구 계백로1566, 1층 (유천동)",중구,유천동,,false,false,,false
 public_data,5830baf90b669954,참조은렉카용품,인터넷상거래,etc,대전 동구 산내로1412-11 (대성동),동구,대성동,,false,false,,false
 public_data,dc0286617100b986,개미청과,"농산물,청과물",mart,"대전 중구 문화로182, 1층 1칸 동쪽 (문화동)",중구,문화동,"농산물,청과물",false,false,,false
-public_data,48a95950bf5e5ed5,모텔퀸,기타 숙박업소,stay,대전 서구 도마1동143-19,서구,도마1동,,false,false,,false
+public_data,48a95950bf5e5ed5,모텔퀸,기타 숙박업소,stay,대전 서구 도마1동143-19,서구,도마동,,false,false,,false
 public_data,a41d051adb2815e4,다브레,기타 식음료품,mart,"대전 서구 월평로87번길25, 103호 (월평동)",서구,월평동,,false,false,,false
 public_data,8c1520e31f10a96d,다사랑,일반음식점,restaurant,"대전 중구 중촌로28번길54, 1층 101호 (중촌동)",중구,중촌동,,false,false,,false
 public_data,d4fbf0256f2fb0c1,카페돌체로,커피전문점,cafe,"대전 유성구 노은동로79번길75, 1층 (노은동)",유성구,노은동,커피,false,false,,false
@@ -49273,7 +49273,7 @@ public_data,07d495be12f734ef,라두나타로,기타 잡화,fashion,"대전 서�
 public_data,92db77057707dbab,영광꽃집,화원.화초,fashion,대전 동구 동대전로86 (대동),동구,대동,화원.화초,false,false,,false
 public_data,6e23bf095689a2ca,댕샤워,"애완동물,용품",mart,"대전 서구 가장로106, 달리상가동 지하1층 01호 (가장동,삼성 래미안아파트)",서구,가장동,"애완동물,용품",false,false,,false
 public_data,edd4480d55be2024,꿀잼키즈룸 대전용산점,기타 오락.휴식시설,leisure,"대전 유성구 배울1로120, 6층 606,7호 (용산동,노마드타워블루)",유성구,용산동,,false,false,,false
-public_data,8c60eeda04871098,우성청과,"농산물,청과물",mart,대전 중구 문화1동141-104,중구,문화1동,"농산물,청과물",false,false,,false
+public_data,8c60eeda04871098,우성청과,"농산물,청과물",mart,대전 중구 문화1동141-104,중구,문화동,"농산물,청과물",false,false,,false
 public_data,16c38c5c534a3fec,삼천리자전거,자전거,car,"대전 서구 계백로1158번길113, 상가 5동 107호 (가수원동,은아아파트)",서구,가수원동,자전거,false,false,,false
 public_data,29a0f3b1bdf680a6,왕가미장,미용실(두발전문),beauty,"대전 유성구 어은로58번길10, 5층 (어은동)",유성구,어은동,미용실(두발전문),false,false,,false
 public_data,2c518a70da32aba8,RE두뇌개발연구소,기타 교육.교습.학원,academy,대전 서구 둔산동1839번지 둔산종합상가 305동 306호,서구,둔산동,,false,false,,false
@@ -49283,7 +49283,7 @@ public_data,e4c7681d673c5f42,머리꾼미용실,미용실(두발전문),beauty,�
 public_data,11d079916dcd777d,종합밧데리,자동차정비,car,대전 대덕구 대전로1103 (오정동),대덕구,오정동,자동차정비,false,false,,false
 public_data,b666c2143d41b187,굿아이컴퓨터학원,기타 교육.교습.학원,academy,"대전 서구 가수원로97, 301호 (가수원동)",서구,가수원동,,false,false,,false
 public_data,4020a7b385582306,미씨미용실,미용실(두발전문),beauty,대전 서구 계룡로663-52 (용문동),서구,용문동,미용실(두발전문),false,false,,false
-public_data,ff1538fb65922cfb,대성불교사,"민예품,공예품",culture,"대전 중구 유천2동256번지 2,3호",중구,유천2동,"민예품,공예품",false,false,,false
+public_data,ff1538fb65922cfb,대성불교사,"민예품,공예품",culture,"대전 중구 유천2동256번지 2,3호",중구,유천동,"민예품,공예품",false,false,,false
 public_data,4614de095a4211d0,인평한의원,한의원,hospital,대전 유성구 구즉로62 (송강동),유성구,송강동,한의원,false,false,,false
 public_data,b4d2772915ea8959,샬롬의상실,양복점.한복점,fashion,"대전 중구 동서대로1421번길13, 1층 (중촌동)",중구,중촌동,양복점.한복점,false,false,,false
 public_data,6d874e60495826c9,콜핑대전도마점,종합 스포츠용품점,sports,대전 서구 도산로52 (도마동),서구,도마동,종합 스포츠용품점,false,false,,false
@@ -49460,7 +49460,7 @@ public_data,d2f01e55e05d0297,새일정육점,"축산물,정육점",mart,대전 �
 public_data,5a6b88dc19defb1b,삼화카센타,자동차정비,car,대전 대덕구 대전로1127 (오정동),대덕구,오정동,자동차정비,false,false,,false
 public_data,49832500d6d4c9f1,한밭대구내안경원,안경.광학제품,fashion,"대전 유성구 동서대로125, 내 (덕명동,한밭대학교)",유성구,덕명동,안경.광학제품,false,false,,false
 public_data,147cd550b570f317,크로바,자동차정비,car,대전 유성구 유성대로1163번길29-13 (자운동),유성구,자운동,자동차정비,false,false,,false
-public_data,8cc9dc56b9a77814,계동치킨,치킨전문점,restaurant,대전 동구 가양2동87-10 외1필지,동구,가양2동,치킨,false,false,,false
+public_data,8cc9dc56b9a77814,계동치킨,치킨전문점,restaurant,대전 동구 가양2동87-10 외1필지,동구,가양동,치킨,false,false,,false
 public_data,673cb722b1b80192,페이,일반의류,fashion,"대전 서구 정림로56-10, 1층 7호 (정림동,정림프라자)",서구,정림동,일반의류,false,false,,false
 public_data,2fc24c0fb9f93599,풍년산채골,일반음식점,restaurant,"대전 중구 보문산로147-18, 1층 서쪽 (문화동,신영주택)",중구,문화동,,false,false,,false
 public_data,dee395892790981b,꿈꾸는농부,슈퍼마켓.마트,mart,대전 동구 산내로716 (상소동),동구,상소동,슈퍼마켓.마트,false,false,,false
@@ -49552,7 +49552,7 @@ public_data,ae9ea3b5ff1b52a1,미스터피자(충남대점),패스트푸드점,re
 public_data,31215dc1b043ea0c,한라포크,일반음식점,restaurant,대전 서구 신갈마로127번길113 (갈마동),서구,갈마동,,false,false,,false
 public_data,17e5027c3fa6716b,한사랑화일&봉투나라,"문구,사무용품",academy,"대전 대덕구 송촌남로56, 3층 (송촌동)",대덕구,송촌동,"문구,사무용품",false,false,,false
 public_data,1b0e2bb9e1c3ecae,유신약국,약국,hospital,대전 동구 대흥로211-1 (원동),동구,원동,약국,false,false,,false
-public_data,d5ec2f9a0b67e5d9,영생한의원,한의원,hospital,대전 중구 유천2동336-5,중구,유천2동,한의원,false,false,,false
+public_data,d5ec2f9a0b67e5d9,영생한의원,한의원,hospital,대전 중구 유천2동336-5,중구,유천동,한의원,false,false,,false
 public_data,bd4ee1f3598f3007,가자세계주류둔산점,주류 전문점,restaurant,"대전 서구 둔산북로36, 1층 106호 (둔산동,대영프라자)",서구,둔산동,주점,false,false,,false
 public_data,1f861131cccc7d75,제비표페인트,실내장식 (인테리어),home,대전 대덕구 신탄진동로8번길36 (신탄진동),대덕구,신탄진동,실내장식 (인테리어),false,false,,false
 public_data,6f72ee86acf367e6,한민속옷,내의류,fashion,대전 서구 갈마로259 (괴정동),서구,괴정동,내의류,false,false,,false
@@ -49704,7 +49704,7 @@ public_data,6e00499da7640e48,장터아구찜,일반음식점,restaurant,대전 �
 public_data,90e8e09b3e68245d,지정환임실즈피자갈마점,패스트푸드점,restaurant,대전 서구 갈마로52 (갈마동),서구,갈마동,패스트푸드,false,false,,false
 public_data,5415e5d6c52247fc,처갓집,치킨전문점,restaurant,대전 서구 월평새뜸로8번길50 (월평동),서구,월평동,치킨,true,false,,false
 public_data,a0b991267467132e,사랑 열쇠 도장 전기,기타 상품 판매점,etc,대전 동구 충정로143 (자양동),동구,자양동,,false,false,,false
-public_data,81c00b0345b981de,발리,일반의류,fashion,대전 서구 관저2동1008.리틀파워죤 15,서구,관저2동,일반의류,false,false,,false
+public_data,81c00b0345b981de,발리,일반의류,fashion,대전 서구 관저2동1008.리틀파워죤 15,서구,관저동,일반의류,false,false,,false
 public_data,77c2348da3cc8dad,헤어드림미용실,미용실(두발전문),beauty,대전 대덕구 신탄진로823 (신탄진동),대덕구,신탄진동,미용실(두발전문),false,false,,false
 public_data,c62547923876f106,성심한의원,한의원,hospital,"대전 서구 청사서로41, 2층 (월평동,백합상가)",서구,월평동,한의원,false,false,,false
 public_data,19a500ed2a18708b,양프로사진관,사진관. 현상소,culture,대전 유성구 유성대로720번길83 (장대동),유성구,장대동,사진관. 현상소,false,false,,false
@@ -49726,7 +49726,7 @@ public_data,f133ac4094e1f2f5,만나회관,일반음식점,restaurant,대전 동�
 public_data,4d210863d6367f39,가을식당,일반주점,restaurant,대전 동구 동대전로186 (자양동),동구,자양동,주점,false,false,,false
 public_data,f3dde5ee70512b4f,신탄진동물병원,동물병원,hospital,"대전 대덕구 신탄진로797, 1층 (신탄진동)",대덕구,신탄진동,동물병원,false,false,,false
 public_data,07921328c6ee159f,선화네양품점,기타 수리.수선전문,etc,대전 중구 모암로7번길139 (옥계동),중구,옥계동,,false,false,,false
-public_data,464e223906396243,새소리 피아노학원,예체능 계열 학원,academy,대전 서구 갈마1동390-22 갈마그랜드프라자 407,서구,갈마1동,예체능 계열 학원,false,false,,false
+public_data,464e223906396243,새소리 피아노학원,예체능 계열 학원,academy,대전 서구 갈마1동390-22 갈마그랜드프라자 407,서구,갈마동,예체능 계열 학원,false,false,,false
 public_data,e641331abece578b-2,화장품쇼핑몰,화장품,beauty,대전 대덕구 중리로76번길5 (중리동),대덕구,중리동,화장품,false,false,,false
 public_data,0587246dd7e14021,효촌길축산,"축산물,정육점",mart,대전 동구 계족로382번길33 (성남동),동구,성남동,"축산물,정육점",false,false,,false
 public_data,653b0bb9ec4586fa,타올나라,침구 및 수예품,home,대전 중구 대종로236 (석교동),중구,석교동,침구 및 수예품,false,false,,false
@@ -49809,7 +49809,7 @@ public_data,e4171bfd4898184e,지애난농원,화원.화초,fashion,대전 유성
 public_data,4cf4b93397680e93,라일락,일반의류,fashion,"대전 동구 중앙로지하 200, 나동 2호 (중동,구지하상가)",동구,중동,일반의류,false,false,,false
 public_data,8eb84687ee24631a,석광기계공구,기타 상품 판매점,etc,대전 유성구 진잠로140번길33 (원내동),유성구,원내동,,false,false,,false
 public_data,e47afd41b6bf87b4,지코바치킨,치킨전문점,restaurant,대전 서구 계백로1166-11 (가수원동),서구,가수원동,치킨,true,false,,false
-public_data,8bf5214b6b9dbe95,가람독서실,기타 교육.교습.학원,academy,대전 서구 둔산3동986 가람APT 단지내유치원동 2층,서구,둔산3동,,false,false,,false
+public_data,8bf5214b6b9dbe95,가람독서실,기타 교육.교습.학원,academy,대전 서구 둔산3동986 가람APT 단지내유치원동 2층,서구,둔산동,,false,false,,false
 public_data,0d288985798ccce6,합동전선주식회사,기타 가정.주방용품,home,대전 동구 대전로725 (인동),동구,인동,,false,false,,false
 public_data,b595be5a9799683c,정인미용실,미용실(두발전문),beauty,"대전 서구 제비네1길10, 1층 101호 (도마동,야베스빌)",서구,도마동,미용실(두발전문),false,false,,false
 public_data,6fd6893384ef7eee,우리들의원,내과,hospital,대전 대덕구 송촌동440-4 송촌선비1단지상가 101,대덕구,송촌동,내과,false,false,,false
@@ -50860,7 +50860,7 @@ public_data,afd7ff7d85a59ddd,뚝배기식당,일반음식점,restaurant,"대전 
 public_data,4e9380f68f24d8d9,손미숙헤어샵,미용실(두발전문),beauty,"대전 중구 계룡로918번길21, 1동 102호 (문화동,문화빌라)",중구,문화동,미용실(두발전문),false,false,,false
 public_data,f23b8f1c01617f16,평안상회,일반의류,fashion,대전 동구 중교로119 (원동),동구,원동,일반의류,false,false,,false
 public_data,f9756d5df933ba06,대전수족관,"기타 레저,스포츠용품",sports,대전 동구 대전로836 (정동),동구,정동,,false,false,,false
-public_data,cddf7079681f9e03,버드내칼라현상소,사진관. 현상소,culture,대전 중구 태평2동422-7 버드내아파트 상가 1층 141,중구,태평2동,사진관. 현상소,false,false,,false
+public_data,cddf7079681f9e03,버드내칼라현상소,사진관. 현상소,culture,대전 중구 태평2동422-7 버드내아파트 상가 1층 141,중구,태평동,사진관. 현상소,false,false,,false
 public_data,110416a447025f16-10,아모레카운셀러,통신.방문판매,appliance,"대전 동구 대전로887, 3층 (삼성동,화성빌딩)",동구,삼성동,통신.방문판매,false,false,,false
 public_data,d3a37cef2de12f6c,태성,기타 건축자재,home,"대전 서구 둔산남로165번길21, 1층 (둔산동)",서구,둔산동,,false,false,,false
 public_data,3892dce9195fdcf1,야호음악교습소,예체능 계열 학원,academy,대전 동구 동대전로256번길20 (가양동),동구,가양동,예체능 계열 학원,false,false,,false
@@ -50881,7 +50881,7 @@ public_data,1745d1e88c6cb119,계동치킨 삼성점,치킨전문점,restaurant,�
 public_data,e38626e2b64c7476,황금당,시계. 귀금속,fashion,대전 서구 도마2길94 (도마동),서구,도마동,시계. 귀금속,false,false,,false
 public_data,74be1dac79d91e76,민지미용실,미용실(두발전문),beauty,대전 중구 과례로25 (문화동),중구,문화동,미용실(두발전문),false,false,,false
 public_data,5e292e478061e92c,발라드미용실,미용실(두발전문),beauty,"대전 서구 만년남로8, 상가 202호 (만년동,상록수아파트)",서구,만년동,미용실(두발전문),false,false,,false
-public_data,870121fb0d0f2e31,태평푸른약국,약국,hospital,대전 중구 유천2동258-8,중구,유천2동,약국,false,false,,false
+public_data,870121fb0d0f2e31,태평푸른약국,약국,hospital,대전 중구 유천2동258-8,중구,유천동,약국,false,false,,false
 public_data,55d8ebb000f0be39,삼성컴퓨터랜드,컴퓨터 및 소프트웨어,appliance,대전 중구 보문산로36번길10 (산성동),중구,산성동,컴퓨터 및 소프트웨어,false,false,,false
 public_data,33560c368c111a7f,병천순대,일반음식점,snack,대전 동구 충정로128 (가양동),동구,가양동,분식,false,false,,false
 public_data,ec5aad7ac4a01d25,청남청사진,사진관. 현상소,culture,대전 서구 계룡로585번길11 (탄방동),서구,탄방동,사진관. 현상소,false,false,,false
@@ -51073,7 +51073,7 @@ public_data,336deac8853c8ffc,대진농산,"축산물,정육점",mart,대전 동�
 public_data,d54d1f2f8ed99b2b,신도 건어물,"수산물,건어물",mart,대전 유성구 원내로35 (원내동),유성구,원내동,"수산물,건어물",false,false,,false
 public_data,1236edc85d548552,여리향식당,일반음식점,restaurant,대전 대덕구 계족로564번길34 (중리동),대덕구,중리동,한식(백반·찌개),false,false,,false
 public_data,0728cbcf6dab4f14,앤티앤스프레즐유성홈플러스점,커피전문점,cafe,"대전 유성구 한밭대로502, 4층 (봉명동,홈플러스)",유성구,봉명동,커피,true,false,,false
-public_data,2dc28841e5296af1,우리비전안경원,안경.광학제품,fashion,대전 서구 둔산2동1034 타임월드점별관6층,서구,둔산2동,안경.광학제품,false,false,,false
+public_data,2dc28841e5296af1,우리비전안경원,안경.광학제품,fashion,대전 서구 둔산2동1034 타임월드점별관6층,서구,둔산동,안경.광학제품,false,false,,false
 public_data,7e46dbee9038f953,리젠트 커텐,커튼.카펫.수건,home,"대전 동구 중앙로204번길101, 2층 (원동,성지빌딩)",동구,원동,커튼.카펫.수건,false,false,,false
 public_data,4314a9d20a996581,다복공판장,슈퍼마켓.마트,mart,대전 유성구 유성대로680번길72 (구암동),유성구,구암동,슈퍼마켓.마트,false,false,,false
 public_data,9604e49fd3055316,안나헤어살롱,미용실(두발전문),beauty,"대전 유성구 온천동로65번길39, 1층 112호 (봉명동,노블레스투)",유성구,봉명동,미용실(두발전문),false,false,,false
@@ -51189,7 +51189,7 @@ public_data,99a539f807559d16,소라양품,일반의류,fashion,대전 동구 원
 public_data,e4d42f5ad6027cfe,자이치킨호프,치킨전문점,restaurant,"대전 동구 대전로935, 상가 104호 (삼성동,한밭자이아파트)",동구,삼성동,치킨,false,false,,false
 public_data,ed700aa82b59de3b,서인스킨앤바디,피부.체형미 관리,beauty,"대전 서구 원도안로51, 202호 (가수원동,성광타워)",서구,가수원동,피부.체형미 관리,false,false,,false
 public_data,1a44aa4dd6d54801,(주)경우앰앤씨,"보일러,펌프,샷시",home,대전 대덕구 한남로150번길40 (오정동),대덕구,오정동,"보일러,펌프,샷시",false,false,,false
-public_data,bc96345360c5a717,쌍둥이네 반찬가게,기타 식음료품,restaurant,대전 서구 관저2동990 대자연마을제상가동지하층 101,서구,관저2동,,false,false,,false
+public_data,bc96345360c5a717,쌍둥이네 반찬가게,기타 식음료품,restaurant,대전 서구 관저2동990 대자연마을제상가동지하층 101,서구,관저동,,false,false,,false
 public_data,01b6af0368abb854,금산덕원홍삼,건강보조식품,mart,대전 동구 대전천북로116번길39 (삼성동),동구,삼성동,건강보조식품,false,false,,false
 public_data,c28281b7127d3603,김밥천국,일반음식점,snack,"대전 서구 도마로8, 1층 (도마동)",서구,도마동,분식,true,false,,false
 public_data,abc3aa01b549c782,모나미문구도매쎈타,"문구,사무용품",academy,대전 동구 가양로62번길16 (가양동),동구,가양동,"문구,사무용품",false,false,,false
@@ -51248,7 +51248,7 @@ public_data,77a0f0c30b109780,오토라인,자동차정비,car,대전 동구 동�
 public_data,444d811ee16a7920,BYC 큰마을점,종합 스포츠용품점,sports,대전 서구 계룡로500번길29 (탄방동),서구,탄방동,종합 스포츠용품점,false,false,,false
 public_data,363830eb82b65352,나무랑꽃이랑,화원.화초,fashion,대전 유성구 북유성대로31-19 (노은동),유성구,노은동,화원.화초,false,false,,false
 public_data,e0e2e7898231f09a,한미카,자동차정비,car,대전 동구 동서대로1509 (삼성동),동구,삼성동,자동차정비,false,false,,false
-public_data,50b0736bb14ba4e2,성모의원,내과,hospital,대전 중구 문화2동637-2,중구,문화2동,내과,false,false,,false
+public_data,50b0736bb14ba4e2,성모의원,내과,hospital,대전 중구 문화2동637-2,중구,문화동,내과,false,false,,false
 public_data,c8db3215703e6880,남도식당,일반음식점,restaurant,대전 동구 중앙로203번길7 (중동),동구,중동,한식(백반·찌개),false,false,,false
 public_data,8bf9bfbf0300ee44,경도상회,커튼.카펫.수건,home,대전 동구 원동42-1번지 34,동구,원동,커튼.카펫.수건,false,false,,false
 public_data,6035e3c3acc3be54,길미용실,미용실(두발전문),beauty,"대전 서구 관저로176, 1층 102호 (관저동)",서구,관저동,미용실(두발전문),false,false,,false
@@ -51418,7 +51418,7 @@ public_data,f3cb777c4398e60c,소망의원,내과,hospital,대전 동구 계족�
 public_data,f4725b359a76187b,더 뷰티 헤어,미용실(두발전문),beauty,대전 대덕구 홍도로120 (중리동),대덕구,중리동,미용실(두발전문),false,false,,false
 public_data,698a7449230a6535,김해상회,"농산물,청과물",mart,대전 대덕구 신탄진로827 (신탄진동),대덕구,신탄진동,"농산물,청과물",false,false,,false
 public_data,3d87f46b9bd8852f,대연,식음료(기타),mart,대전 중구 대종로190번길33 (석교동),중구,석교동,,false,false,,false
-public_data,e0c06a4698201656,정보통신 블루피아,통신기기,appliance,대전 동구 가양1동452-21,동구,가양1동,통신기기,false,false,,false
+public_data,e0c06a4698201656,정보통신 블루피아,통신기기,appliance,대전 동구 가양1동452-21,동구,가양동,통신기기,false,false,,false
 public_data,c0ae2f08e540b710,썬헤어매치,미용실(두발전문),beauty,"대전 유성구 유성대로751번길20, 203호 (장대동)",유성구,장대동,미용실(두발전문),false,false,,false
 public_data,05d24a1132cc4a30,코러스 노래연습장,노래방,leisure,대전 유성구 송강로26번길2 (송강동),유성구,송강동,노래방,false,false,,false
 public_data,84d0a73fa8b7d8f3,초원 본가,일반음식점,restaurant,"대전 서구 계룡로571번길23-15, 1층 (탄방동)",서구,탄방동,,false,false,,false
@@ -51465,7 +51465,7 @@ public_data,3af8f12a7e39f5f4,대경떡방앗간,기타 식음료품,cafe,대전 
 public_data,85d921adaa2627d5,더 좋은 한우축산,"축산물,정육점",mart,대전 중구 서문로43번길76 (문화동),중구,문화동,"축산물,정육점",false,false,,false
 public_data,1b494250d29d12c2,파워전기조명철물,조명기구. 전기,home,대전 서구 관저동로93번길41 (관저동),서구,관저동,조명기구. 전기,false,false,,false
 public_data,38f178296d644597,아모레카운셀러,통신.방문판매,appliance,대전 서구 계백로1448 (도마동),서구,도마동,통신.방문판매,false,false,,false
-public_data,ad8faa25915e93d3,주공열쇠,기타 상품 판매점,etc,대전 동구 판암1동280-1,동구,판암1동,,false,false,,false
+public_data,ad8faa25915e93d3,주공열쇠,기타 상품 판매점,etc,대전 동구 판암1동280-1,동구,판암동,,false,false,,false
 public_data,2f1e5607b08566c6-2,드림세탁소,세탁업,beauty,"대전 유성구 지족로349번길16, 103호 (지족동)",유성구,지족동,세탁업,false,false,,false
 public_data,7e3c5b3f9f986fa7,식사일번지식당,일반음식점,restaurant,대전 중구 오류로68 (오류동),중구,오류동,한식(백반·찌개),false,false,,false
 public_data,30885f595285c99d,실루엣,일반의류,fashion,"대전 유성구 엑스포로488, 1층 108호 (전민동,엑스포코아)",유성구,전민동,일반의류,false,false,,false
@@ -51623,7 +51623,7 @@ public_data,dcab37dd09f46a20,장원꼬마김밥,일반음식점,snack,"대전 �
 public_data,e3c6dad70db30c14,대성정미소,"농산물,청과물",mart,대전 동구 대전로266 (대성동),동구,대성동,"농산물,청과물",false,false,,false
 public_data,740f570c4b877936,오복떡방앗간,기타 식음료품,cafe,대전 중구 계백로1697-20 (오류동),중구,오류동,떡·방앗간,false,false,,false
 public_data,1e72cd27ca77b82f,경남건재,기타 건축자재,home,대전 중구 대둔산로517 (유천동),중구,유천동,,false,false,,false
-public_data,2001d508f11fc9c7,큰마을문구.서적,"문구,사무용품",academy,대전 서구 갈마2동1418 경성큰마을 (주) 204,서구,갈마2동,"문구,사무용품",false,false,,false
+public_data,2001d508f11fc9c7,큰마을문구.서적,"문구,사무용품",academy,대전 서구 갈마2동1418 경성큰마을 (주) 204,서구,갈마동,"문구,사무용품",false,false,,false
 public_data,1a1455f977f378eb,금산고추 참기름집,기타 식음료품,mart,대전 서구 신갈마로155번길10 (갈마동),서구,갈마동,,false,false,,false
 public_data,bfdd2d82d14b56de,징기스칸(유성점),치킨전문점,restaurant,대전 유성구 유성대로654번길155 (구암동),유성구,구암동,치킨,false,false,,false
 public_data,243a737005bb3064,허룡약국,약국,hospital,대전 서구 도솔로313 (괴정동),서구,괴정동,약국,false,false,,false
@@ -51684,7 +51684,7 @@ public_data,9718a43bac29a3ce,맛고을,일반음식점,restaurant,대전 유성�
 public_data,cee905407fc34b0c,다인정보,컴퓨터 및 소프트웨어,appliance,"대전 서구 대덕대로325, 6층 33호 내 한밭비지니스센터 118호 (월평동,스타게이트몰)",서구,월평동,컴퓨터 및 소프트웨어,false,false,,false
 public_data,641933f55b076884,예빛음악학원,예체능 계열 학원,academy,"대전 서구 배재로166, 2층 (도마동)",서구,도마동,예체능 계열 학원,false,false,,false
 public_data,60ec85208ba2c991,앤커피,커피전문점,cafe,"대전 중구 대종로488번길8,(은행동)",중구,은행동,커피,false,false,,false
-public_data,2f78085e4302e48d,공간,기타 가정.주방용품,home,대전 대덕구 법1동281 삼정상가 9,대덕구,법1동,,false,false,,false
+public_data,2f78085e4302e48d,공간,기타 가정.주방용품,home,대전 대덕구 법1동281 삼정상가 9,대덕구,법동,,false,false,,false
 public_data,3461043d6c162fb3,썬이불마트,침구 및 수예품,home,"대전 서구 동서대로994, 102-2호 (내동,서우아파트)",서구,내동,침구 및 수예품,false,false,,false
 public_data,e582b52b4c814dce,아우토반당구장,당구장,leisure,대전 중구 대흥동228,중구,대흥동,당구장,false,false,,false
 public_data,cb0c50ae14e3741d,정수세탁소,세탁업,beauty,대전 동구 성동로37번길41 (자양동),동구,자양동,세탁업,false,false,,false
@@ -51732,7 +51732,7 @@ public_data,f4edd534872564d9,진성방앗간,기타 식음료품,cafe,대전 동
 public_data,2da44db2e0c3578e,코끼리 왕만두 식당,일반음식점,restaurant,대전 서구 월평로34 (월평동),서구,월평동,한식(백반·찌개),false,false,,false
 public_data,cc9456059989b189,서울프라자,일반의류,fashion,대전 서구 도마2길72 (도마동),서구,도마동,일반의류,false,false,,false
 public_data,98e7502596780dc4,청우사,시계. 귀금속,fashion,대전 동구 대전로797번길5 (중동),동구,중동,시계. 귀금속,false,false,,false
-public_data,005410a918b88b3e,우진방아간,기타 식음료품,mart,대전 중구 유천2동339-14,중구,유천2동,,false,false,,false
+public_data,005410a918b88b3e,우진방아간,기타 식음료품,mart,대전 중구 유천2동339-14,중구,유천동,,false,false,,false
 public_data,8577ce1df07411f5,채영헤어,미용실(두발전문),beauty,"대전 유성구 은구비서로7, 1층 102호 (지족동)",유성구,지족동,미용실(두발전문),false,false,,false
 public_data,aa3c4e44cc9a1619,토종순대족발,일반음식점,snack,대전 서구 중반5길8 (변동),서구,변동,분식,false,false,,false
 public_data,de638ff22e83c39e,녹원 세탁,세탁업,beauty,대전 서구 둔산2동 녹원아파트1024 녹원아파트 상가 202,서구,,세탁업,false,false,,false
@@ -51763,8 +51763,8 @@ public_data,9e0cf6c7160964a4,태영막창,일반음식점,restaurant,대전 중�
 public_data,22ef03fdcd14e6cd,낙원떡집,기타 식음료품,cafe,대전 대덕구 중리북로37번길8 (중리동),대덕구,중리동,떡·방앗간,false,false,,false
 public_data,2ebb2a1f57d6ffc4-11,아모레,통신.방문판매,appliance,대전 동구 계족로521번길2 (용전동),동구,용전동,통신.방문판매,false,false,,false
 public_data,2b8179b007057b74,아모레 카운셀러,통신.방문판매,appliance,대전 동구 계족로521번길28 (용전동),동구,용전동,통신.방문판매,false,false,,false
-public_data,93047f7b23bcc20f,기능사 옷수선,기타 수리.수선전문,etc,대전 중구 태평2동422-7 버드내아파트 상가 143,중구,태평2동,,false,false,,false
-public_data,1104f26a9fc80e9c,동화문구,"문구,사무용품",academy,대전 동구 판암1동314 주공@단지내 109,동구,판암1동,"문구,사무용품",false,false,,false
+public_data,93047f7b23bcc20f,기능사 옷수선,기타 수리.수선전문,etc,대전 중구 태평2동422-7 버드내아파트 상가 143,중구,태평동,,false,false,,false
+public_data,1104f26a9fc80e9c,동화문구,"문구,사무용품",academy,대전 동구 판암1동314 주공@단지내 109,동구,판암동,"문구,사무용품",false,false,,false
 public_data,0e485a8ead8e9e3c,신토불이떡방앗간,기타 식음료품,cafe,대전 동구 옥천로176번길5 (판암동),동구,판암동,떡·방앗간,false,false,,false
 public_data,3f3c3b655e5fce97,래미안 명품세탁,세탁업,beauty,"대전 서구 가장로106, 상가 104호 (가장동,삼성래미안아파트)",서구,가장동,세탁업,false,false,,false
 public_data,50ab296849baa261,시장방앗간,기타 식음료품,cafe,대전 동구 계족로368번길34 (성남동),동구,성남동,떡·방앗간,false,false,,false
@@ -51940,7 +51940,7 @@ public_data,296e2bd0ab24cc52,대우주단,커튼.카펫.수건,home,대전 동�
 public_data,4800ba53e3b3e838,화신정보시스템,기타 수리.수선전문,etc,대전 중구 계백로1615번길21 (유천동),중구,유천동,,false,false,,false
 public_data,a476a2c669da3b8a,뉴 과일나라,"농산물,청과물",mart,대전 동구 비래서로42번길88 (가양동),동구,가양동,"농산물,청과물",false,false,,false
 public_data,9baa3846bd3e7a03,퍼스트서적오피스,"문구,사무용품",academy,"대전 유성구 관평2로48, 2층 (관평동)",유성구,관평동,"문구,사무용품",false,false,,false
-public_data,e53a0c454ac73f10,예산슈퍼,슈퍼마켓.마트,mart,대전 동구 판암1동239 주공상가 나 107,동구,판암1동,슈퍼마켓.마트,false,false,,false
+public_data,e53a0c454ac73f10,예산슈퍼,슈퍼마켓.마트,mart,대전 동구 판암1동239 주공상가 나 107,동구,판암동,슈퍼마켓.마트,false,false,,false
 public_data,64c47089bdaa5ced,엔진카매니아,자동차정비,car,대전 중구 충무로157 (문창동),중구,문창동,자동차정비,false,false,,false
 public_data,0fd97d558fca397a,영동청과,"농산물,청과물",mart,대전 중구 계룡로882번길79 (오류동),중구,오류동,"농산물,청과물",false,false,,false
 public_data,2889d4d5ba9742d2,대동슈퍼,슈퍼마켓.마트,mart,대전 동구 용운로17 (대동),동구,대동,슈퍼마켓.마트,false,false,,false
@@ -51992,7 +51992,7 @@ public_data,912fbed4bb80e50e,비비큐치킨점,치킨전문점,restaurant,"대�
 public_data,5732202e88e0ed58,대원 누비,침구 및 수예품,home,대전 동구 중앙로200번길99 (원동),동구,원동,침구 및 수예품,false,false,,false
 public_data,b870ac0b58a905ff,신성종합상사,기타 건축자재,home,"대전 대덕구 신탄진로771, 1층 (신탄진동)",대덕구,신탄진동,,false,false,,false
 public_data,75146e397c71e1ea,뚱보네식당,일반음식점,restaurant,"대전 중구 중앙로13번길17, 1층 (용두동)",중구,용두동,한식(백반·찌개),false,false,,false
-public_data,0cde1f646563fd1a,미리내마트,슈퍼마켓.마트,mart,대전 동구 판암1동460 미리내@제상가동 1층 103,동구,판암1동,슈퍼마켓.마트,false,false,,false
+public_data,0cde1f646563fd1a,미리내마트,슈퍼마켓.마트,mart,대전 동구 판암1동460 미리내@제상가동 1층 103,동구,판암동,슈퍼마켓.마트,false,false,,false
 public_data,444bc3acf83e14c4,한진규 헤어,미용실(두발전문),beauty,"대전 서구 문정로66, 3층 (탄방동)",서구,탄방동,미용실(두발전문),false,false,,false
 public_data,b4f98efbb7d0fc67,서울떡집,기타 식음료품,cafe,"대전 중구 보문산로161번길61, 104호 (문화동,주공1단지)",중구,문화동,떡·방앗간,false,false,,false
 public_data,7e33f7e8dfda72bf,뽀끌레헤어샵,미용실(두발전문),beauty,"대전 동구 비래서로62번길14, C층 101호 (가양동,대구빌라)",동구,가양동,미용실(두발전문),false,false,,false
@@ -52138,7 +52138,7 @@ public_data,b4c776380ca50b6f,찜수학학원,"입시학원,보습학원",academy
 public_data,98a0b65de80382a4,삼천리자전거,자전거,car,"대전 중구 문화로194, 1층 (문화동)",중구,문화동,자전거,false,false,,false
 public_data,fc64026f9c4a80fc,샘물세탁소,세탁업,beauty,"대전 서구 관저북로78, 상가 204호 (관저동,원양2단지)",서구,관저동,세탁업,false,false,,false
 public_data,68486caf80edef4e,영드레스,웨딩토탈서비스,culture,"대전 유성구 계룡로32, 5층 (봉명동)",유성구,봉명동,웨딩토탈서비스,false,false,,false
-public_data,1c96c95c74621f8b,종로복떡방,기타 식음료품,cafe,대전 서구 관저2동1008 리틀파워좀 1층 7-2호,서구,관저2동,떡·방앗간,false,false,,false
+public_data,1c96c95c74621f8b,종로복떡방,기타 식음료품,cafe,대전 서구 관저2동1008 리틀파워좀 1층 7-2호,서구,관저동,떡·방앗간,false,false,,false
 public_data,d06c82ede3ef1dd9,즐거운쇼팽피아노교습소,예체능 계열 학원,academy,"대전 서구 관저북로52, 상가동 204호 (관저동,대자연마을아파트)",서구,관저동,예체능 계열 학원,false,false,,false
 public_data,473b639116c18b9b,다사랑치킨피자,일반주점,restaurant,"대전 중구 목중로26번길50, 1층 (중촌동)",중구,중촌동,주점,false,false,,false
 public_data,7eeddff2ac83eba9,번성상회,내의류,fashion,"대전 동구 중앙로200번길85, 131호 (원동,신중앙시장)",동구,원동,내의류,false,false,,false
@@ -52191,7 +52191,7 @@ public_data,12bd5b0f46e4ef2c,송촌세차장,세차장,car,대전 대덕구 선�
 public_data,006d165bb7fc7b61,조성현가정의학과의원,내과,hospital,대전 동구 동산초교로22번길12 (홍도동),동구,홍도동,내과,false,false,,false
 public_data,565935ba7fdac6a4,공감사진관,사진관. 현상소,culture,대전 서구 둔산중로1 (탄방동),서구,탄방동,사진관. 현상소,false,false,,false
 public_data,956379d1c3834766,오토오아시스 도안점,자동차정비,car,대전 유성구 원신흥동538-3번지,유성구,원신흥동,자동차정비,true,false,,false
-public_data,4e36dffd591a879b,세탁할인점,세탁업,beauty,대전 서구 월평2동289-28 다모아 상가 209,서구,월평2동,세탁업,false,false,,false
+public_data,4e36dffd591a879b,세탁할인점,세탁업,beauty,대전 서구 월평2동289-28 다모아 상가 209,서구,월평동,세탁업,false,false,,false
 public_data,4570f5d163e6bcdd,영재식당,일반음식점,restaurant,"대전 중구 유천로102번길17, 1층 (유천동)",중구,유천동,한식(백반·찌개),false,false,,false
 public_data,85f77d0e33f23701,나라컴퓨터,컴퓨터 및 소프트웨어,appliance,대전 중구 계백로1577 (유천동),중구,유천동,컴퓨터 및 소프트웨어,false,false,,false
 public_data,ad23737800357b87,찰떡궁합,기타 식음료품,cafe,"대전 중구 유천로142번길36, 1층 (태평동)",중구,태평동,떡·방앗간,false,false,,false
@@ -52356,7 +52356,7 @@ public_data,af52b76ec95ba6e0,모두랑,일반의류,fashion,"대전 동구 중�
 public_data,12ba037728810b66,우성기물,기타 가정.주방용품,home,대전 서구 도마시장2길31 (도마동),서구,도마동,,false,false,,false
 public_data,b7439776b4ce934d-2,김밥나라,일반음식점,snack,대전 유성구 신성로68번길61 (신성동),유성구,신성동,분식,false,false,,false
 public_data,380ef662bcd139d5,토마토헤어샵,미용실(두발전문),beauty,대전 동구 동대전로183번길4 (자양동),동구,자양동,미용실(두발전문),false,false,,false
-public_data,4deab852698c6006,반석목욕탕,사우나.목욕탕.찜질방,beauty,대전 중구 문화1동256-1,중구,문화1동,사우나.목욕탕.찜질방,false,false,,false
+public_data,4deab852698c6006,반석목욕탕,사우나.목욕탕.찜질방,beauty,대전 중구 문화1동256-1,중구,문화동,사우나.목욕탕.찜질방,false,false,,false
 public_data,21f025cc812947a0,소희미용실,미용실(두발전문),beauty,"대전 유성구 진잠로66번길50, 2층 (원내동)",유성구,원내동,미용실(두발전문),false,false,,false
 public_data,b602f85f590fdf12,송촌맛집,일반음식점,restaurant,대전 대덕구 송촌북로1 (중리동),대덕구,중리동,,false,false,,false
 public_data,5555a69cc135fa95,삼흥부롯지(1층37호),기타 잡화,fashion,대전 동구 중동76 도매시장 1-37,동구,중동,,false,false,,false
@@ -52375,7 +52375,7 @@ public_data,13cb33acd5ff5a29,가양월낚시,전문 스포츠용품점,sports,"�
 public_data,99ecbd8820111f9a,정수네꽃화원,화원.화초,fashion,대전 동구 가양로58 (가양동),동구,가양동,화원.화초,false,false,,false
 public_data,54fa9e00d58a26d3,오광철물건재,기타 건축자재,home,"대전 중구 용두로4,(용두동)",중구,용두동,,false,false,,false
 public_data,7c8321ab10a436b1,라이프세탁소,세탁업,beauty,"대전 대덕구 대청로64번길11, 상가 203호 (신탄진동,라이프새여울아파트)",대덕구,신탄진동,세탁업,false,false,,false
-public_data,adf98b06a0384750,새살림센타,기타 가정.주방용품,home,대전 중구 유천1동304-2,중구,유천1동,,false,false,,false
+public_data,adf98b06a0384750,새살림센타,기타 가정.주방용품,home,대전 중구 유천1동304-2,중구,유천동,,false,false,,false
 public_data,05c2d87250bf00c4,한라크리닝,세탁업,beauty,대전 대덕구 대덕대로1454번길18 (목상동),대덕구,목상동,세탁업,false,false,,false
 public_data,2ba4f765cce442ed,밝은눈안경콘택트,안경.광학제품,fashion,대전 유성구 유성대로770 (장대동),유성구,장대동,안경.광학제품,false,false,,false
 public_data,58d28658ed57db8e,대림세탁,기타 서비스,beauty,"대전 유성구 가정로65, 2층 204호 (신성동,대림두레아파트)",유성구,신성동,,false,false,,false
@@ -52436,7 +52436,7 @@ public_data,f19361e6547db203,보문철재건재,기타 건축자재,home,대전 
 public_data,45dabaa4aa03e9c8,비비큐 (BBQ),치킨전문점,restaurant,대전 동구 우암로296번길4 (가양동),동구,가양동,치킨,true,false,,false
 public_data,3f4b485c47f31275,중앙상사,기타 상품 판매점,etc,"대전 대덕구 대화로160, 18동 104호 (대화동,산업용재유통상가)",대덕구,대화동,,false,false,,false
 public_data,a5c0711b2cd7fa82,두발노래방,노래방,leisure,"대전 서구 만년로67번길18-25, 지하 (만년동)",서구,만년동,노래방,false,false,,false
-public_data,7e8a5cf1756be323,대광상사,일반의류,fashion,대전 중구 유천2동171-19,중구,유천2동,일반의류,false,false,,false
+public_data,7e8a5cf1756be323,대광상사,일반의류,fashion,대전 중구 유천2동171-19,중구,유천동,일반의류,false,false,,false
 public_data,2a63726f7a42cef5,원진유통,전문 스포츠용품점,sports,"대전 유성구 원내로78, 1층 (원내동,덕산빌딩)",유성구,원내동,전문 스포츠용품점,false,false,,false
 public_data,af7cd4d0dee0c33a,경일사,일반의류,fashion,대전 동구 중동76 대전도매시장 2층 52호,동구,중동,일반의류,false,false,,false
 public_data,525612805fb0986e,익스트림마샬아츠,기타 취미.레저.스포츠,leisure,"대전 서구 대덕대로220번길38, 지하1층 (둔산동)",서구,둔산동,,false,false,,false
@@ -52767,11 +52767,11 @@ public_data,699092a618e3a13e,남대전 대물낚시,전문 스포츠용품점,sp
 public_data,1018efd38ce34136,월드스포츠,"기타 레저,스포츠용품",sports,"대전 서구 갈마로160, 백운체육관내 (괴정동,KT인재개발원)",서구,괴정동,,false,false,,false
 public_data,d07abd10b0f98726,승리원식당,중식전문점,restaurant,대전 동구 대전로1020번길30 (홍도동),동구,홍도동,중식,false,false,,false
 public_data,1de433f243fd4886,하얀집,커튼.카펫.수건,home,대전 유성구 은구비서로29 (지족동),유성구,지족동,커튼.카펫.수건,false,false,,false
-public_data,35163e8ecd6fbece,그랜드부인복,일반의류,fashion,대전 서구 갈마1동390-22 그랜드프라자138호,서구,갈마1동,일반의류,false,false,,false
+public_data,35163e8ecd6fbece,그랜드부인복,일반의류,fashion,대전 서구 갈마1동390-22 그랜드프라자138호,서구,갈마동,일반의류,false,false,,false
 public_data,199360542320c87e,마시내탕수육,일반음식점,restaurant,대전 유성구 신성로72번길10 (신성동),유성구,신성동,중식,false,false,,false
 public_data,84294b5e3f289852,제주똥도야지식당,일반음식점,restaurant,대전 대덕구 중리남로41-1 (중리동),대덕구,중리동,한식(백반·찌개),false,false,,false
 public_data,f42a767e184c7252,부사방앗간,기타 식음료품,cafe,대전 중구 부용로5 (부사동),중구,부사동,떡·방앗간,false,false,,false
-public_data,a8a32d8f7a0eb288,넥서스세탁소,세탁업,beauty,대전 서구 둔산2동1369 넥서스 B-204-1,서구,둔산2동,세탁업,false,false,,false
+public_data,a8a32d8f7a0eb288,넥서스세탁소,세탁업,beauty,대전 서구 둔산2동1369 넥서스 B-204-1,서구,둔산동,세탁업,false,false,,false
 public_data,a8597b3981c42972,희플러워,화원.화초,fashion,대전 동구 산내로1396 (대성동),동구,대성동,화원.화초,false,false,,false
 public_data,7f81b826a8732ae1,김호증모가발오스뷰티샵,미용실(두발전문),beauty,"대전 유성구 유성대로797, 201호 (장대동)",유성구,장대동,미용실(두발전문),false,false,,false
 public_data,86b1ce6f314e006a,후생사생선,"수산물,건어물",mart,대전 동구 비래서로26번길33 (가양동),동구,가양동,"수산물,건어물",false,false,,false
@@ -52786,7 +52786,7 @@ public_data,9e5e28a7c4aa117c,복천 불교용품,"민예품,공예품",culture,�
 public_data,f9aa67769562e334,둥지발관리,피부.체형미 관리,beauty,"대전 대덕구 계족산로19, 지하 (중리동)",대덕구,중리동,피부.체형미 관리,false,false,,false
 public_data,3863a606417b0204,한일미용실,미용실(두발전문),beauty,대전 동구 용운로117 (용운동),동구,용운동,미용실(두발전문),false,false,,false
 public_data,7a98840926993dc8,네모전자,기타 상품 판매점,etc,"대전 유성구 봉산로6, 1층 (봉산동)",유성구,봉산동,,false,false,,false
-public_data,b7aa61d4f3f3bfaf,에덴식품,기타 식음료품,mart,대전 서구 월평2동284,서구,월평2동,,false,false,,false
+public_data,b7aa61d4f3f3bfaf,에덴식품,기타 식음료품,mart,대전 서구 월평2동284,서구,월평동,,false,false,,false
 public_data,ad9a0ffa4a577769,스마일 동물병원,동물병원,hospital,대전 대덕구 중리로58 (중리동),대덕구,중리동,동물병원,false,false,,false
 public_data,fc5ded5b580e23dd,춘하추동식물원,화원.화초,fashion,대전 대덕구 법동146-2,대덕구,법동,화원.화초,false,false,,false
 public_data,404a6a33c511cbf6,제삿날,일반음식점,restaurant,"대전 중구 문화로22번길27, 1층 (산성동)",중구,산성동,,false,false,,false
@@ -52821,7 +52821,7 @@ public_data,f65bc60a836511ad-2,제일식당,일반음식점,restaurant,"대전 �
 public_data,0e64889b1aa71851,장수건강원,건강보조식품,mart,"대전 유성구 봉산로17, 가동 1층 105호 (송강동)",유성구,송강동,건강보조식품,false,false,,false
 public_data,2e8eee9746a673f0,고려공예,"민예품,공예품",culture,대전 대덕구 덕암로181번길46-1 (덕암동),대덕구,덕암동,"민예품,공예품",false,false,,false
 public_data,b39a0f9b01e2c7b6,세븐식당,일반음식점,restaurant,대전 동구 용운로180 (용운동),동구,용운동,한식(백반·찌개),false,false,,false
-public_data,48b4efd55330bfe2,굿뜨래쌈밥,일반음식점,restaurant,대전 서구 도마1동15-2 126,서구,도마1동,한식(백반·찌개),false,false,,false
+public_data,48b4efd55330bfe2,굿뜨래쌈밥,일반음식점,restaurant,대전 서구 도마1동15-2 126,서구,도마동,한식(백반·찌개),false,false,,false
 public_data,4a2b2f47c93fc780,금강디지털보청기,기타 약품.의료기기,hospital,대전 동구 은어송로57 (가오동),동구,가오동,,false,false,,false
 public_data,001bc79f080f3d1a,만년약국,약국,hospital,대전 서구 만년남로7 (만년동),서구,만년동,약국,false,false,,false
 public_data,967bb8e6ddd1cad8,비룡카센타,자동차정비,car,대전 동구 옥천로75 (판암동),동구,판암동,자동차정비,false,false,,false
@@ -52832,7 +52832,7 @@ public_data,8d70b1bf646c39d2,도로시에어샵,미용실(두발전문),beauty,�
 public_data,471d3df98bc2f672,부여상회,"수산물,건어물",mart,대전 중구 문창동362-19,중구,문창동,"수산물,건어물",false,false,,false
 public_data,5c3267860f89e4b3,계룡학원,"입시학원,보습학원",academy,"대전 서구 복수중로38, 401동 402호 (복수동,삼익목화아파트)",서구,복수동,"입시학원,보습학원",false,false,,false
 public_data,71771ff257ac1b46,야미치킨,치킨전문점,restaurant,"대전 서구 가장로106, 105호 (가장동,삼성래미안1단지아파트)",서구,가장동,치킨,false,false,,false
-public_data,286814eef81414bf,쭈'S,화장품,beauty,대전 서구 둔산2동1095 하이스트빌 제1동 1층 104,서구,둔산2동,화장품,false,false,,false
+public_data,286814eef81414bf,쭈'S,화장품,beauty,대전 서구 둔산2동1095 하이스트빌 제1동 1층 104,서구,둔산동,화장품,false,false,,false
 public_data,3f87be6351d3ddf5,대전악기총판,악기 판매점,culture,대전 중구 대종로514 (은행동),중구,은행동,악기 판매점,false,false,,false
 public_data,6e28c4fb9ff5f7b8,변동청과상회,"농산물,청과물",mart,대전 서구 도산로190 (변동),서구,변동,"농산물,청과물",false,false,,false
 public_data,ed47ccf8e83de50f,원조유성토종순대,일반음식점,snack,대전 유성구 유성대로730번길29 (장대동),유성구,장대동,분식,false,false,,false
@@ -52859,7 +52859,7 @@ public_data,c6a76bd5cf5204e0,대화한빛의원,내과,hospital,"대전 대덕�
 public_data,c0c3a5643f4ae4d1,장원태권도,무술도장 등(학원),sports,"대전 대덕구 한남로123, 4층 403호 (오정동,문화빌딩)",대덕구,오정동,무술도장 등(학원),false,false,,false
 public_data,e3b979ae3128bea1,갈마태권아이스쿨,무술도장 등(학원),sports,"대전 서구 신갈마로59, 4층 (갈마동)",서구,갈마동,무술도장 등(학원),false,false,,false
 public_data,9fdfea3f435b0487,금호양지타이어,자동차정비,car,대전 대덕구 오정로10 (오정동),대덕구,오정동,자동차정비,false,false,,false
-public_data,95375227f80a7118,사랑방시식식당,일반음식점,restaurant,대전 서구 월평2동284 황실지하 15,서구,월평2동,한식(백반·찌개),false,false,,false
+public_data,95375227f80a7118,사랑방시식식당,일반음식점,restaurant,대전 서구 월평2동284 황실지하 15,서구,월평동,한식(백반·찌개),false,false,,false
 public_data,0827957704cacec2,비비안목동전문점,내의류,fashion,대전 중구 목중로51 (목동),중구,목동,내의류,false,false,,false
 public_data,d8c2db6d7fe4484b,풍년노래연습장,노래방,leisure,대전 서구 관저중로96번길8 (관저동),서구,관저동,노래방,false,false,,false
 public_data,f7744ebe4c0d1c1e,대성고추상회,"농산물,청과물",mart,대전 서구 도마시장2길9 (도마동),서구,도마동,"농산물,청과물",false,false,,false
@@ -53160,7 +53160,7 @@ public_data,e5f405bcdd3161cb,어깨사랑마취통증의학과의원,기타 의�
 public_data,10f48ef0a9821c88,김광천사진실,사진관. 현상소,culture,대전 중구 보문로88-1 (부사동),중구,부사동,사진관. 현상소,false,false,,false
 public_data,e53b7afe9edf9e3a,제이룸(JROOM),일반의류,fashion,대전 중구 동서대로1304번길26 (오류동),중구,오류동,일반의류,false,false,,false
 public_data,04a057fdea0b7f5c,천송플라워,화원.화초,fashion,대전 유성구 북유성대로35-9 (노은동),유성구,노은동,화원.화초,false,false,,false
-public_data,f1eca7a4f11af14f,포즈업,사진관. 현상소,culture,"대전 서구 둔산2동981, 982번지",서구,둔산2동,사진관. 현상소,false,false,,false
+public_data,f1eca7a4f11af14f,포즈업,사진관. 현상소,culture,"대전 서구 둔산2동981, 982번지",서구,둔산동,사진관. 현상소,false,false,,false
 public_data,d37bb0ae669855f1,경성앵글철물,기타 건축자재,home,대전 서구 갈마로185 (괴정동),서구,괴정동,,false,false,,false
 public_data,bb48e9e8c1220715,코어전자,가전제품,home,"대전 서구 대덕대로408, 1층 18호 (만년동)",서구,만년동,가전제품,false,false,,false
 public_data,020ab5523a35da39,태영 반점식당,중식전문점,restaurant,대전 동구 동부로73번길116 (용운동),동구,용운동,중식,false,false,,false
@@ -53220,7 +53220,7 @@ public_data,ba22f6565f395734,쌍방울트라이노은점,일반의류,fashion,"�
 public_data,6bc0e9be2825d90e,올리비아,피부.체형미 관리,beauty,대전 대덕구 동춘당로54번길40-14 (송촌동),대덕구,송촌동,피부.체형미 관리,false,false,,false
 public_data,e5ff370619c2b3b4,맛골집식당,일반음식점,restaurant,대전 대덕구 오정동60-15,대덕구,오정동,한식(백반·찌개),false,false,,false
 public_data,31fec39512a1d945,그린문구,"문구,사무용품",academy,"대전 유성구 구즉로25, 상가 111호 (송강동,미도파)",유성구,송강동,"문구,사무용품",false,false,,false
-public_data,602cf04bde2fbdd5,씨스페이스 대전태평점,"문구,사무용품",academy,대전 중구 태평1동319 쌍용예가단지내상가 116-102,중구,태평1동,"문구,사무용품",false,false,,false
+public_data,602cf04bde2fbdd5,씨스페이스 대전태평점,"문구,사무용품",academy,대전 중구 태평1동319 쌍용예가단지내상가 116-102,중구,태평동,"문구,사무용품",false,false,,false
 public_data,1664a008f33f6cf5,써니영어교습소,외국어학원,academy,"대전 중구 계룡로852, 상가동 304호 (오류동,삼성아파트)",중구,오류동,외국어학원,false,false,,false
 public_data,81658be71e75d518,벨라맘,피부.체형미 관리,beauty,"대전 대덕구 한남로114번길10, 403호 (오정동)",대덕구,오정동,피부.체형미 관리,false,false,,false
 public_data,26bd00eacb26b145,무챙이손칼국수,일반음식점,restaurant,"대전 중구 대둔산로282,1층(사정동)",중구,사정동,면요리,false,false,,false
@@ -53468,7 +53468,7 @@ public_data,033c37b70cb41700,바로바로세탁소,세탁업,beauty,대전 서�
 public_data,7a670b1f36d82da3,해맑은김밥,일반음식점,snack,대전 서구 대덕대로135번길11 (갈마동),서구,갈마동,분식,false,false,,false
 public_data,34d403fd2f13c8b2,일품루,중식전문점,restaurant,대전 중구 대흥로175번길37 (대흥동),중구,대흥동,중식,false,false,,false
 public_data,8163a1f7aaa60712,청학동식당,일반음식점,restaurant,대전 대덕구 중리로7 (중리동),대덕구,중리동,한식(백반·찌개),false,false,,false
-public_data,a58e96a556b8fc08,허수경미용실,미용실(두발전문),beauty,대전 서구 관저2동970 원앙마을1단지상가 203호,서구,관저2동,미용실(두발전문),false,false,,false
+public_data,a58e96a556b8fc08,허수경미용실,미용실(두발전문),beauty,대전 서구 관저2동970 원앙마을1단지상가 203호,서구,관저동,미용실(두발전문),false,false,,false
 public_data,410abcb982858a34,캠퍼스 마트,슈퍼마켓.마트,mart,대전 동구 성동로13번길36 (자양동),동구,자양동,슈퍼마켓.마트,false,false,,false
 public_data,dd690c873af57084,신광서점,서적,culture,대전 동구 용운로1번길28-11 (대동),동구,대동,서적,false,false,,false
 public_data,03f84a1626dbd16d,대육정육식당,일반음식점,restaurant,"대전 서구 도산로452번길38, 1층 (용문동)",서구,용문동,고기·구이,false,false,,false
@@ -53533,7 +53533,7 @@ public_data,438e325b907d7909,최에덴 헤어샵,미용실(두발전문),beauty,
 public_data,194e9ddf81ab4922,이경헤어,미용실(두발전문),beauty,"대전 유성구 덕명로97, 103호 (덕명동)",유성구,덕명동,미용실(두발전문),false,false,,false
 public_data,1a6c3ac40eac4b4f,미스터헤어,미용실(두발전문),beauty,대전 중구 평촌로96-1 (유천동),중구,유천동,미용실(두발전문),false,false,,false
 public_data,3a354fa436a7573d,스케치904칵테일카페대전중구대흥동점,일반음식점,restaurant,"대전 중구 보문로262번길25, 1층 (대흥동)",중구,대흥동,,false,false,,false
-public_data,b2ea4a3a4705e76c,그린터치,차량부품.용품,car,대전 서구 관저1동496-6,서구,관저1동,차량부품.용품,false,false,,false
+public_data,b2ea4a3a4705e76c,그린터치,차량부품.용품,car,대전 서구 관저1동496-6,서구,관저동,차량부품.용품,false,false,,false
 public_data,7ee224f165cbdcd3,리마켓,컴퓨터 및 소프트웨어,appliance,"대전 서구 관저남로83번길26, 1층 101호 (관저동)",서구,관저동,컴퓨터 및 소프트웨어,false,false,,false
 public_data,5576afb2d79ef327,유형환디자인가구갤러리,가구판매점,home,"대전 유성구 금남구즉로1438, 1층 (봉산동)",유성구,봉산동,가구판매점,false,false,,false
 public_data,d64122c34ac011a7,풍성한집,일반음식점,restaurant,"대전 서구 관저동로42, 주상가 103호 (관저동)",서구,관저동,,false,false,,false
@@ -53554,7 +53554,7 @@ public_data,980df3c2ac306eae,원앙식당,일반음식점,restaurant,대전 서�
 public_data,5d93ae99ffd889ff,진미용실,미용실(두발전문),beauty,"대전 동구 동구청로67, 1층 106호 (가오동,은어송1단지상가)",동구,가오동,미용실(두발전문),false,false,,false
 public_data,17475f061615542c,파고다한지상사필방,기타 상품 판매점,etc,대전 중구 중앙로136 (대흥동),중구,대흥동,,false,false,,false
 public_data,c12f93c89a22deed,영양집,일반음식점,restaurant,대전 서구 계백로1158번길7-12 (가수원동),서구,가수원동,,false,false,,false
-public_data,cacde38774450065,비비헤어 황실코아점,미용실(두발전문),beauty,대전 서구 월평2동284 황실타운상가동308,서구,월평2동,미용실(두발전문),false,false,,false
+public_data,cacde38774450065,비비헤어 황실코아점,미용실(두발전문),beauty,대전 서구 월평2동284 황실타운상가동308,서구,월평동,미용실(두발전문),false,false,,false
 public_data,21cca401474b63c0,정열슈퍼,슈퍼마켓.마트,mart,대전 동구 우암로291번길48 (가양동),동구,가양동,슈퍼마켓.마트,false,false,,false
 public_data,af69250558c2791d,늘푸른세탁,세탁업,beauty,"대전 유성구 대정로28번안길80, 상가 102호 (대정동,드리움아파트2단지)",유성구,대정동,세탁업,false,false,,false
 public_data,d7a9931885f272a5,광천 방앗간,기타 식음료품,cafe,대전 대덕구 중리북로37번길46 (중리동),대덕구,중리동,떡·방앗간,false,false,,false
@@ -53747,7 +53747,7 @@ public_data,eb2732b133deaf7a,구미호,미용실(두발전문),beauty,"대전 �
 public_data,9ffcc2758a2c1552,미미네일,화장품,beauty,"대전 서구 둔산남로181번길23, 1층 (둔산동)",서구,둔산동,화장품,false,false,,false
 public_data,1b67aca80a7efff8,세광음악출판사 대전지사,서적,culture,대전 중구 선화서로23번길19 (선화동),중구,선화동,서적,false,false,,false
 public_data,047ab82d30741ca9,오렌지 클락,시계. 귀금속,fashion,대전 중구 선화동383 중앙로지하상가C구역가열18호,중구,선화동,시계. 귀금속,false,false,,false
-public_data,889e266fa5656c3f,관저드림수학교습소,기타 교육.교습.학원,academy,대전 서구 관저2동1340 하이존상가제2층제206호,서구,관저2동,,false,false,,false
+public_data,889e266fa5656c3f,관저드림수학교습소,기타 교육.교습.학원,academy,대전 서구 관저2동1340 하이존상가제2층제206호,서구,관저동,,false,false,,false
 public_data,1179c5ab0e10d592,엘드림피부샵,화장품,beauty,"대전 서구 변동중로17, 122호 (도마동,도마스토아)",서구,도마동,화장품,false,false,,false
 public_data,6ca3bcb307881927,대동천막사,기타 건축자재,home,"대전 동구 용운로67, 1층 3호 (용운동)",동구,용운동,,false,false,,false
 public_data,6ed60a751cabf7e5,하나로안경원,안경.광학제품,fashion,"대전 중구 대둔산로199번길43 (안영동,농협농산물유통센터)",중구,안영동,안경.광학제품,false,false,,false
@@ -53787,7 +53787,7 @@ public_data,1faf1e9d05e9b16a,챔피언태권도장,무술도장 등(학원),spor
 public_data,6b74cefe07b1ecd5,주지영스즈키바이올린교습소,기타 교육.교습.학원,academy,"대전 동구 은어송로42-25, I동 501호 (가오동,덕산빌딩)",동구,가오동,,false,false,,false
 public_data,92ab3071dc6150bf,가람열쇠,기타 상품 판매점,etc,대전 동구 태전로197 (삼성동),동구,삼성동,,false,false,,false
 public_data,79b706d342e5d8ce,성경의류수선,기타 수리.수선전문,etc,대전 서구 도솔로388번길28 (괴정동),서구,괴정동,,false,false,,false
-public_data,a1dcc06c70c76d97,돈보따리,일반음식점,restaurant,대전 중구 태평1동278-20,중구,태평1동,,false,false,,false
+public_data,a1dcc06c70c76d97,돈보따리,일반음식점,restaurant,대전 중구 태평1동278-20,중구,태평동,,false,false,,false
 public_data,3e8552cf8be8e5b5-2,커피살림,커피전문점,cafe,"대전 서구 문정로80, 1층 (탄방동)",서구,탄방동,커피,false,false,,false
 public_data,ec5f9800b1b5b94a,월드노래방,노래방,leisure,대전 동구 동대전로90 (대동),동구,대동,노래방,false,false,,false
 public_data,c3dba436a46a2ee2,와인아울렛에꼴뒤뱅,주류 전문점,restaurant,대전 대덕구 송촌남로56번길42 (송촌동),대덕구,송촌동,주점,false,false,,false
@@ -53828,7 +53828,7 @@ public_data,f8146bd947b680fc,자이세탁크리닝,세탁업,beauty,"대전 동�
 public_data,583840d27699b4c8,맑은아침 세탁소,세탁업,beauty,대전 중구 모암로13번길161 (옥계동),중구,옥계동,세탁업,false,false,,false
 public_data,0fce21c7a7cce09f,블루,당구장,leisure,"대전 서구 월평북로82, 5층 (월평동)",서구,월평동,당구장,false,false,,false
 public_data,017b3740a3629968,만초 돈가스,일식전문점,restaurant,대전 유성구 전민로22번길46 (전민동),유성구,전민동,일식,false,false,,false
-public_data,6b1803e0ffae8411,숯검댕이식당,일반음식점,restaurant,"대전 대덕구 법1동389 ,344-16 영진법동로얄맨션 복합상가 101호",대덕구,법1동,한식(백반·찌개),false,false,,false
+public_data,6b1803e0ffae8411,숯검댕이식당,일반음식점,restaurant,"대전 대덕구 법1동389 ,344-16 영진법동로얄맨션 복합상가 101호",대덕구,법동,한식(백반·찌개),false,false,,false
 public_data,5e84692369992a03,페리카나치킨,치킨전문점,restaurant,대전 동구 동대전로228 (자양동),동구,자양동,치킨,true,false,,false
 public_data,28aef5e7f2f91595,우돈플러스축산물,"축산물,정육점",mart,"대전 서구 관저동로90번길47, 주상가 104호 (관저동,느리울아파트11단지)",서구,관저동,"축산물,정육점",false,false,,false
 public_data,ea30eeddc63c9664,꼬꾸마시,일반음식점,restaurant,대전 유성구 전민로70번길30 (전민동),유성구,전민동,,false,false,,false
@@ -53887,7 +53887,7 @@ public_data,dfcca025e9e78227,저녁노을,일반음식점,restaurant,"대전 중
 public_data,df8195582bde912d,다온요양보호사교육원,기술.직업훈련학원,academy,"대전 서구 관저북로25, 2층 1호 (관저동,월드상가)",서구,관저동,기술.직업훈련학원,false,false,,false
 public_data,b5a098de8131592b,크린토피아롯데마트노은점,세탁업,beauty,"대전 유성구 북유성대로206, 4층 세탁.수선 (하기동,롯데마트노은점)",유성구,하기동,세탁업,true,false,,false
 public_data,87fa2e30cd1798d2,로데오플라워,화원.화초,fashion,대전 유성구 대학로151 (궁동),유성구,궁동,화원.화초,false,false,,false
-public_data,74713d4fb67b75df,씨앤씨아라비카,일반음식점,restaurant,대전 서구 관저2동1293 (1층),서구,관저2동,,false,false,,false
+public_data,74713d4fb67b75df,씨앤씨아라비카,일반음식점,restaurant,대전 서구 관저2동1293 (1층),서구,관저동,,false,false,,false
 public_data,864f7a15af4ae9b0,퀸 노래연습장,노래방,leisure,"대전 중구 목중로11-1, 지하1층 전부 (목동)",중구,목동,노래방,false,false,,false
 public_data,8c68f2278cd6e19f,처갓집양념치킨식당,일반음식점,restaurant,대전 대덕구 동춘당로54번길40-6 (송촌동),대덕구,송촌동,치킨,true,false,,false
 public_data,31bd18433a8d4b76,건강마을웰빙건강원,건강보조식품,mart,"대전 대덕구 송촌북로35번길13, 1층 (중리동)",대덕구,중리동,건강보조식품,false,false,,false
@@ -54577,7 +54577,7 @@ public_data,8dda5a2699adf936,이분오토상사,차량부품.용품,car,대전 �
 public_data,6c234b772bd3dff2,별하수학,기타 교육.교습.학원,academy,"대전 중구 목동로42, 113호 (목동,목양복합상가)",중구,목동,,false,false,,false
 public_data,043da0cc4b707afc,썬레드,일반음식점,restaurant,"대전 동구 은어송로72, 3층 605호 (가오동,토마토쇼핑센터)",동구,가오동,,false,false,,false
 public_data,56f08e4ce4a6c1d1,송강마트,슈퍼마켓.마트,mart,"대전 유성구 봉산로45, 상가 101호 (송강동,송강마을1단지)",유성구,송강동,슈퍼마켓.마트,false,false,,false
-public_data,d0be16344561d934,38열쇠(열쇠수리판매),기타 수리.수선전문,etc,대전 서구 둔산2동970 향촌@단지상가 B07호,서구,둔산2동,,false,false,,false
+public_data,d0be16344561d934,38열쇠(열쇠수리판매),기타 수리.수선전문,etc,대전 서구 둔산2동970 향촌@단지상가 B07호,서구,둔산동,,false,false,,false
 public_data,fa047d5e4a442877,용정닭집,"축산물,정육점",mart,대전 서구 정림동610 126호,서구,정림동,"축산물,정육점",false,false,,false
 public_data,91e3eb4c3fda4a90,엑스포건강원,건강보조식품,mart,대전 유성구 전민동466-3번지 코아상가 지하 6호,유성구,전민동,건강보조식품,false,false,,false
 public_data,989453cb39fc088e,대림상회,"농산물,청과물",mart,"대전 동구 충무로185, 215호 (인동)",동구,인동,"농산물,청과물",false,false,,false
@@ -54594,7 +54594,7 @@ public_data,fbeaea8843d542dc,미러리스월드,슈퍼마켓.마트,mart,"대전
 public_data,585b0a60119644df,심병훈영어전문학원,외국어학원,academy,대전 대덕구 동춘당로114번길11-17 2층 202호,대덕구,,외국어학원,false,false,,false
 public_data,82006a4e646bbec6,마빠닭&닭기사치킨,일반음식점,restaurant,대전 동구 용운로156번길3 (용운동),동구,용운동,치킨,false,false,,false
 public_data,ce0f5f341bd145c1,현대노래연습장,노래방,leisure,"대전 유성구 온천로64, 2층 (봉명동)",유성구,봉명동,노래방,false,false,,false
-public_data,d5038eaff33bfbee,모나코,가구판매점,home,대전 서구 월평3동302 황실코아제3층 상가-312,서구,월평3동,가구판매점,false,false,,false
+public_data,d5038eaff33bfbee,모나코,가구판매점,home,대전 서구 월평3동302 황실코아제3층 상가-312,서구,월평동,가구판매점,false,false,,false
 public_data,6020b38b3f927cb2,장소아과,소아과,hospital,"대전 중구 동서대로1218, 404호 (태평동,태평크리닉)",중구,태평동,소아과,false,false,,false
 public_data,bbf9ed298db2a30b,페페마르니,일반의류,fashion,"대전 대덕구 송촌북로16번길57, 101호 (송촌동,선비큐랜드)",대덕구,송촌동,일반의류,false,false,,false
 public_data,450cb51e540a6c90,싱싱야채,기타 식음료품,mart,대전 중구 대둔산로416 (산성동),중구,산성동,,false,false,,false
@@ -54717,7 +54717,7 @@ public_data,19592f340b5fc796,박프로정통손짜장,중식전문점,restaurant
 public_data,1063cbc2775cd5c8,커브스문화클럽,기타 취미.레저.스포츠,leisure,"대전 중구 계백로1716번길26, 403호 (문화동,미성프라자)",중구,문화동,,false,false,,false
 public_data,ef4cc03ddc78cfb5,영광식당,일반음식점,restaurant,"대전 동구 정동27-50,51번지",동구,정동,한식(백반·찌개),false,false,,false
 public_data,8f9c608c99c8eed5,화성철물점,기타 건축자재,home,대전 대덕구 읍내동344,대덕구,읍내동,,false,false,,false
-public_data,0d7e180713d219d2,려경이네,일반음식점,restaurant,대전 서구 관저1동483-4,서구,관저1동,,false,false,,false
+public_data,0d7e180713d219d2,려경이네,일반음식점,restaurant,대전 서구 관저1동483-4,서구,관저동,,false,false,,false
 public_data,f145c175ffd3ff2a,한미식당,일반음식점,restaurant,"대전 서구 벌곡로1384번길37, A동 1층 (가수원동)",서구,가수원동,한식(백반·찌개),false,false,,false
 public_data,ed524301d9db8c5c,에스시티(SCT),화장품,beauty,"대전 중구 모암로7번길114,B동401호(옥계동,재마루빌)",중구,옥계동,화장품,false,false,,false
 public_data,a9bcfdcb945c1d06,멕시카나치킨 복수점,치킨전문점,restaurant,"대전 서구 복수남로52,1층(복수동)",서구,복수동,치킨,true,false,,false
@@ -54735,7 +54735,7 @@ public_data,3a1e76c14cc704ac,맥한의원,한의원,hospital,"대전 유성구 �
 public_data,b43588a3197abbd0,울진싱싱막회,일반음식점,restaurant,대전 서구 월평동916번지 107호,서구,월평동,,false,false,,false
 public_data,a97538a966cfebc4,패브릭하우스,커튼.카펫.수건,home,"대전 서구 관저중로95번길99, 113호 (관저동)",서구,관저동,커튼.카펫.수건,false,false,,false
 public_data,ab5c2999b038b5d2,종합화장품모델,화장품,beauty,대전 대덕구 신탄진북로32번길8-14 (신탄진동),대덕구,신탄진동,화장품,false,false,,false
-public_data,2d57c012d11ceed3,떡사모,커피전문점,cafe,대전 서구 관저2동1340 122호,서구,관저2동,커피,false,false,,false
+public_data,2d57c012d11ceed3,떡사모,커피전문점,cafe,대전 서구 관저2동1340 122호,서구,관저동,커피,false,false,,false
 public_data,1e17079008ff29c2,수수 스킨앤바디,피부.체형미 관리,beauty,"대전 서구 갈마로259, B동 1층 4호 (괴정동,삼천상가)",서구,괴정동,피부.체형미 관리,false,false,,false
 public_data,f4e38f3bbdf0ba14,여성시대,내의류,fashion,"대전 유성구 장대로27, 1층 (장대동)",유성구,장대동,내의류,false,false,,false
 public_data,59354effdcc751b4,중앙재활용센타,중고품 판매점,etc,대전 중구 대종로84 (옥계동),중구,옥계동,,false,false,,false
@@ -54808,7 +54808,7 @@ public_data,8a8f97e3cf855367,커피에스티,커피전문점,cafe,"대전 유성
 public_data,297ca58be719a2df,다루마,일반주점,restaurant,"대전 중구 계백로1725-22, 105호 (오류동,크럭스빌주상복합)",중구,오류동,주점,false,false,,false
 public_data,66499ea6f9ddb588,치킨신드롬,치킨전문점,restaurant,"대전 중구 충무로107번길100, B동 103-1호 (대흥동)",중구,대흥동,치킨,false,false,,false
 public_data,01324c22ecf56e86,예지원,일반음식점,restaurant,대전 대덕구 송촌북로20번길12 (송촌동),대덕구,송촌동,,false,false,,false
-public_data,418da7d7abdfb491,박해선미용실,미용실(두발전문),beauty,대전 중구 문화1동375-2,중구,문화1동,미용실(두발전문),false,false,,false
+public_data,418da7d7abdfb491,박해선미용실,미용실(두발전문),beauty,대전 중구 문화1동375-2,중구,문화동,미용실(두발전문),false,false,,false
 public_data,33f32c6479042e6a,갱스헤어뉴스,미용실(두발전문),beauty,대전 동구 성동로1 (자양동),동구,자양동,미용실(두발전문),false,false,,false
 public_data,52ccefa58de2c8f1,느리울세탁소,세탁업,beauty,"대전 서구 관저로184, 상가동 106호 (관저동,느리울마을아파트12단지)",서구,관저동,세탁업,false,false,,false
 public_data,e994de5cf982a3f6,오성식당,일반음식점,restaurant,대전 중구 보문로162번길82 (대사동),중구,대사동,한식(백반·찌개),false,false,,false
@@ -55050,7 +55050,7 @@ public_data,b90b74728e330168,미래로헤어샵,미용실(두발전문),beauty,�
 public_data,718ebe5e62919040,흑추관합기도,무술도장 등(학원),sports,대전 대덕구 동춘당로54번길40-12 (송촌동),대덕구,송촌동,무술도장 등(학원),false,false,,false
 public_data,54ae1800563b3497,(주)진수어학원,서적,culture,대전 서구 대덕대로195번길64 (둔산동),서구,둔산동,서적,false,false,,false
 public_data,19593fd1b877c2e7,푸른요양병원,요양병원,hospital,대전 서구 월평중로24 (월평동),서구,월평동,요양병원,false,false,,false
-public_data,2954dac6eea0d8fb,민준기탁구교실,기타 취미.레저.스포츠,leisure,"대전 서구 도마1동140-22,140-41 성덕빌딩 4층",서구,도마1동,,false,false,,false
+public_data,2954dac6eea0d8fb,민준기탁구교실,기타 취미.레저.스포츠,leisure,"대전 서구 도마1동140-22,140-41 성덕빌딩 4층",서구,도마동,,false,false,,false
 public_data,3aad632334eb9a32,관저리슈빌세탁소,세탁업,beauty,"대전 서구 관저동로90번길15,상가204호(관저동,관저리슈빌)",서구,관저동,세탁업,false,false,,false
 public_data,0a33a064a270e801,행복한 헤어샵,미용실(두발전문),beauty,"대전 서구 변동로50, 1층 4호 (변동)",서구,변동,미용실(두발전문),false,true,,false
 public_data,9ca26d85193124c7,고향집손칼국수보리밥,일반음식점,restaurant,대전 동구 동서대로1629-13 (홍도동),동구,홍도동,면요리,false,false,,false
@@ -55103,14 +55103,14 @@ public_data,36a436269ac51049-2,킹스파,이발소,beauty,대전 유성구 테�
 public_data,0015bebc7cb4e518,주미헤어,미용실(두발전문),beauty,"대전 중구 유천로132번길51, 1층 (태평동)",중구,태평동,미용실(두발전문),false,false,,false
 public_data,91041279c612361d,커피디자인,커피전문점,cafe,"대전 유성구 전민로46번길20, 1층 (전민동)",유성구,전민동,커피,false,false,,false
 public_data,9f557f90a01f0db0,생각하는놀이터,"입시학원,보습학원",academy,"대전 유성구 반석로28, 203호 (반석동,센타프라자1차)",유성구,반석동,"입시학원,보습학원",false,false,,false
-public_data,31e99b387cb1e4e8,판암 오토바이,오토바이,car,대전 동구 판암1동351-5,동구,판암1동,오토바이,false,false,,false
+public_data,31e99b387cb1e4e8,판암 오토바이,오토바이,car,대전 동구 판암1동351-5,동구,판암동,오토바이,false,false,,false
 public_data,1425be6161ceb89b,두리하나건강,건강보조식품,mart,대전 중구 산성동121-9 3층,중구,산성동,건강보조식품,false,false,,false
 public_data,32e900ad083022fd,색연필천동점,"문구,사무용품",academy,"대전 동구 대전로542번길80-71, 1층 104호 (천동,벧엘빌딩상가건물)",동구,천동,"문구,사무용품",false,false,,false
 public_data,8280aa1e1f22bb73,송판사꽃집,화원.화초,fashion,"대전 서구 도산로341번길36 (용문동,로단테101호)",서구,용문동,화원.화초,false,false,,false
 public_data,0e3034c63c8d2ed9,윤음향시스템,기타 전자제품,home,"대전 동구 대전로598, 103호 (효동)",동구,효동,,false,false,,false
 public_data,2c0d9da5d982695f,(주)씨케이유통(지점),기타 가정.주방용품,home,"대전 서구 계룡로598, 지하3층 (괴정동,롯데백화점)",서구,괴정동,,false,false,,false
 public_data,314c8d06cd62014d,헤어 도로시,미용실(두발전문),beauty,"대전 서구 복수동로51번길43, 상가 101호 (복수동)",서구,복수동,미용실(두발전문),false,false,,false
-public_data,d3f07fc06f3b32dc,태산종합건축,기타 건축자재,home,대전 중구 태평1동335-18,중구,태평1동,,false,false,,false
+public_data,d3f07fc06f3b32dc,태산종합건축,기타 건축자재,home,대전 중구 태평1동335-18,중구,태평동,,false,false,,false
 public_data,3e5ae31262b5000e,찬란하다,피부.체형미 관리,beauty,"대전 서구 용소로43번길14, 1층 (도안동)",서구,도안동,피부.체형미 관리,false,false,,false
 public_data,96e87c6f9f167b1c,제니스엔틱,가구판매점,home,"대전 유성구 대덕대로530,대덕첨단산업유통상가가-102,103호(도룡동)",유성구,도룡동,가구판매점,false,false,,false
 public_data,1e143dfa95694a77,차고치는집,자동차정비,car,대전 동구 동서대로1668번길14 (성남동),동구,성남동,자동차정비,false,false,,false
@@ -55187,7 +55187,7 @@ public_data,bbc8929e69a6d2b6,하회마을,일반음식점,restaurant,"대전 동
 public_data,91f891e46f747f00,한빛분식,일반음식점,snack,"대전 유성구 어은로57, 21호 (어은동,한빛상가)",유성구,어은동,분식,false,false,,false
 public_data,733a163c54c9b6ae,김밥천국식당,일반음식점,snack,대전 대덕구 중리로68 (중리동),대덕구,중리동,분식,true,false,,false
 public_data,0df5ec0fe5d5d5f7,꽃선녀,점술업,culture,대전 대덕구 신탄진로762번길28 (신탄진동),대덕구,신탄진동,점술업,false,false,,false
-public_data,2026c5b69f383c83,관저칼국수,일반음식점,restaurant,대전 서구 관저1동483-6,서구,관저1동,면요리,false,false,,false
+public_data,2026c5b69f383c83,관저칼국수,일반음식점,restaurant,대전 서구 관저1동483-6,서구,관저동,면요리,false,false,,false
 public_data,bc4d87855ed8af14,솔솔키친,일반음식점,restaurant,대전 동구 계족로489번길34-6 (용전동),동구,용전동,,false,false,,false
 public_data,2e5ed362561baa44,포스원,조명기구. 전기,home,"대전 동구 대전로471, 105호 (가오동)",동구,가오동,조명기구. 전기,false,false,,false
 public_data,3f04e00ab54cb91d,장박사카서비스,자동차정비,car,대전 서구 벌곡로1341번길8-23 (가수원동),서구,가수원동,자동차정비,false,false,,false
@@ -55428,7 +55428,7 @@ public_data,7e1538cd54c3194c,흙손,기타 건축자재,home,대전 동구 대�
 public_data,ad8f06079b6ef693,춘희네양푼이동태찌개,일반음식점,restaurant,"대전 서구 월평새뜸로4번길9, 1층 (월평동)",서구,월평동,한식(백반·찌개),false,false,,false
 public_data,09a59ef16df1f326,타임앤파스타,일반음식점,restaurant,대전 유성구 은구비서로3번길8-13 (지족동),유성구,지족동,양식,false,false,,false
 public_data,93621395537cf5af,펌앤컷헤어라인,미용실(두발전문),beauty,"대전 대덕구 동춘당로114번길60, 상가 109호 (송촌동,선비마을3단지아파트)",대덕구,송촌동,미용실(두발전문),false,false,,false
-public_data,2b43c4096573262a,포토헨지,사진관. 현상소,culture,대전 서구 갈마1동266-88 아인하우스,서구,갈마1동,사진관. 현상소,false,false,,false
+public_data,2b43c4096573262a,포토헨지,사진관. 현상소,culture,대전 서구 갈마1동266-88 아인하우스,서구,갈마동,사진관. 현상소,false,false,,false
 public_data,6dd2d37d039ef9a1,모니카,일반의류,fashion,대전 유성구 전민동466-3번지 엑스포코아제2층36-1,유성구,전민동,일반의류,false,false,,false
 public_data,22c3cb479b620d0a,미술로생각하기,예체능 계열 학원,academy,"대전 중구 계백로1716번길26, 602호 (문화동,미성프라자)",중구,문화동,예체능 계열 학원,false,false,,false
 public_data,22a5bc719ca9b167,멕시카나치킨,치킨전문점,restaurant,대전 동구 한밭대로1316번길19 (용전동),동구,용전동,치킨,true,false,,false
@@ -55471,7 +55471,7 @@ public_data,10aa73f739c41931,우유비스튜디오,사진관. 현상소,culture,
 public_data,459a6b25e096e7ee,은성공업사,기타 건축자재,home,대전 중구 석교동59-15,중구,석교동,,false,false,,false
 public_data,d61ac0a5f752aba3,안전열쇠도장,기타 상품 판매점,etc,대전 서구 갈마로211 (괴정동),서구,괴정동,,false,false,,false
 public_data,2cd5c174db83a8f6,드리움음악학원,예체능 계열 학원,academy,"대전 유성구 대정동316-1번지 드리움아파트1단지상가201,202,208,209호",유성구,대정동,예체능 계열 학원,false,false,,false
-public_data,f110bfa6fdc5c686,현대건강원,건강보조식품,mart,대전 중구 유천1동308-45,중구,유천1동,건강보조식품,false,false,,false
+public_data,f110bfa6fdc5c686,현대건강원,건강보조식품,mart,대전 중구 유천1동308-45,중구,유천동,건강보조식품,false,false,,false
 public_data,7342d97e7ddf0113,삼일엔지니어링,기타 건축자재,home,대전 대덕구 송촌로79번길32 (송촌동),대덕구,송촌동,,false,false,,false
 public_data,ff28199c9081fdcc,퍼플헤어,미용실(두발전문),beauty,"대전 유성구 어은로50, 3층 (어은동)",유성구,어은동,미용실(두발전문),false,false,,false
 public_data,9d8f25fc514b8dc3,다인헤어,미용실(두발전문),beauty,대전 동구 동대전로60-1 (대동),동구,대동,미용실(두발전문),false,false,,false
@@ -55639,7 +55639,7 @@ public_data,c75e2b985a2296bd,아름다운 컨디셔닝,화장품,beauty,"대전 
 public_data,2fcae1ddbf3a1710,하얀나라 세탁소,세탁업,beauty,"대전 대덕구 동춘당로114번길47, 상가 1층 109호 (송촌동,현대대우아파트)",대덕구,송촌동,세탁업,false,false,,false
 public_data,a630542c0f971239,성원,화장품,beauty,"대전 서구 도산로369번길21, 301호 (용문동)",서구,용문동,화장품,false,false,,false
 public_data,4143d530e27a04a1,신용지업사,실내장식 (인테리어),home,대전 유성구 유성대로720번길63-1 (장대동),유성구,장대동,실내장식 (인테리어),false,false,,false
-public_data,e68f21f2ab504631,예쁜 손톱,화장품,beauty,대전 중구 태평2동382-5,중구,태평2동,화장품,false,false,,false
+public_data,e68f21f2ab504631,예쁜 손톱,화장품,beauty,대전 중구 태평2동382-5,중구,태평동,화장품,false,false,,false
 public_data,eb01967a4c80c9ec,오구본가 덕암점,패스트푸드점,restaurant,"대전 대덕구 덕암로188번길6, 2동 9호,10호 (평촌동,덕암연립상가)",대덕구,평촌동,패스트푸드,false,false,,false
 public_data,bcaf0309df9ee1ab,명문회관,일반음식점,restaurant,"대전 중구 대종로334번길79, 1층 (문창동)",중구,문창동,,false,false,,false
 public_data,3ceb530e1d073c84,두리 칼국수,일반음식점,restaurant,대전 유성구 송림로48번길6-23 (하기동),유성구,하기동,면요리,false,false,,false
@@ -56281,7 +56281,7 @@ public_data,970569c9df3f0bad,용인대 꿈나무 태권도,무술도장 등(학�
 public_data,4c24d35216fb3c45,세도상회,"농산물,청과물",mart,대전 중구 유천로132번길21-17 (태평동),중구,태평동,"농산물,청과물",false,false,,false
 public_data,aa9f29b620330669,임마누엘(샬롬),서적,culture,"대전 서구 도솔2길27, 101호 삼성약국 (도마동)",서구,도마동,서적,false,false,,false
 public_data,629045822d9152b5,왕미,기타 잡화,fashion,"대전 대덕구 동춘당로114번길60, 311동 804호 (송촌동,선비마을아파트)",대덕구,송촌동,,false,false,,false
-public_data,c69fac0ff3b491e8,부담없는집,일반음식점,restaurant,대전 동구 가양1동442-1번지,동구,가양1동,,false,false,,false
+public_data,c69fac0ff3b491e8,부담없는집,일반음식점,restaurant,대전 동구 가양1동442-1번지,동구,가양동,,false,false,,false
 public_data,bbb72799d09b2787,수민헤어,미용실(두발전문),beauty,"대전 대덕구 동춘당로160,상가102-2호(법동,삼익소월아파트)",대덕구,법동,미용실(두발전문),false,false,,false
 public_data,c75ed91a0bd79900,매니아썬팅,차량부품.용품,car,"대전 중구 어덕마을로27, 1층 (용두동)",중구,용두동,차량부품.용품,false,false,,false
 public_data,289496c499182a02,그림,실내장식 (인테리어),home,"대전 동구 용운로151번길6,1층(용운동,춘하추동)",동구,용운동,실내장식 (인테리어),false,false,,false
@@ -56549,11 +56549,11 @@ public_data,dc8c0a6e976b7f50,골드노래연습장,노래방,leisure,"대전 중
 public_data,12eed03d1c0aad9f,미성불교사,"민예품,공예품",culture,"대전 유성구 유성대로710번길86, 1층 (봉명동)",유성구,봉명동,"민예품,공예품",false,false,,false
 public_data,7b83aa3b4560ae71,세림원예연구소,화원.화초,fashion,"대전 유성구 대학로34, 2층 204호 (봉명동,노블레스타워)",유성구,봉명동,화원.화초,false,false,,false
 public_data,dfd261c218eb1797,카로드,자동차정비,car,"대전 동구 대학로62 (용운동,대전대학교산학협력관222호)",동구,용운동,자동차정비,false,false,,false
-public_data,fc0e82e8392771fd,미앤끼 헤어펌,미용실(두발전문),beauty,대전 서구 관저2동909번지 대자연아파트 상가201호,서구,관저2동,미용실(두발전문),false,false,,false
+public_data,fc0e82e8392771fd,미앤끼 헤어펌,미용실(두발전문),beauty,대전 서구 관저2동909번지 대자연아파트 상가201호,서구,관저동,미용실(두발전문),false,false,,false
 public_data,e8db1376afb43873,이 헤어,미용실(두발전문),beauty,"대전 유성구 반석로46, 상가동 103호 (반석동,반석마을4단지아파트)",유성구,반석동,미용실(두발전문),false,false,,false
 public_data,f951814f28c8f4ac,이룸프리메카학원,"입시학원,보습학원",academy,"대전 서구 둔산로130, 6층 613,614호 (둔산동,대덕프라자)",서구,둔산동,"입시학원,보습학원",false,false,,false
 public_data,c5d4024dbc4d5f66,삼부기름집,기타 식음료품,mart,"대전 중구 유천로47번길23, 1층 (유천동)",중구,유천동,,false,false,,false
-public_data,f6c0771332c0d73c,예꿈피아노교습소,기타 교육.교습.학원,academy,대전 서구 둔산3동1929번지(삼천동1130번지) 2층,서구,삼천동,,false,false,,false
+public_data,f6c0771332c0d73c,예꿈피아노교습소,기타 교육.교습.학원,academy,대전 서구 둔산3동1929번지(삼천동1130번지) 2층,서구,둔산동,,false,false,,false
 public_data,cf360f31de626dff,해피데이,화장품,beauty,대전 동구 동서대로1748번길86 (가양동),동구,가양동,화장품,false,false,,false
 public_data,4d48c407ebd0d814,한스푼,일반음식점,restaurant,"대전 대덕구 한남로98,1층(오정동)",대덕구,오정동,,false,false,,false
 public_data,925f2e650a48fc6d,목련미용실,미용실(두발전문),beauty,"대전 서구 정림서로138번길21, 상가동 2층 203호 (정림동,백목련아파트)",서구,정림동,미용실(두발전문),false,false,,false
@@ -56847,7 +56847,7 @@ public_data,deaa16832c742df2,잔비어스,일반음식점,restaurant,대전 유�
 public_data,8d056e84a2773799,이숙경 핫요가 플라잉,기타 취미.레저.스포츠,leisure,"대전 서구 관저로158, 3층 (관저동,청송빌딩)",서구,관저동,,false,false,,false
 public_data,6811e70ffc63ee2f,오로지토익어학원,외국어학원,academy,"대전 서구 계백로1158번길98, 2층 (가수원동)",서구,가수원동,외국어학원,false,false,,false
 public_data,909fddad68b00cbf,리아음악학원,예체능 계열 학원,academy,"대전 서구 계룡로491번길28, 4층 (둔산동)",서구,둔산동,예체능 계열 학원,false,false,,false
-public_data,51c660cb5850ff1f,위니아서비스서대전점,가전제품,home,"대전 서구 신갈마로186,(나동2층210,211,212호)(갈마동)",서구,나동,가전제품,false,false,,false
+public_data,51c660cb5850ff1f,위니아서비스서대전점,가전제품,home,"대전 서구 신갈마로186,(나동2층210,211,212호)(갈마동)",서구,갈마동,가전제품,false,false,,false
 public_data,9909f9059521c57c,이명희헤어샵,미용실(두발전문),beauty,대전 동구 새울로91번길26 (용운동),동구,용운동,미용실(두발전문),false,false,,false
 public_data,3590e84d01cae8a8,평화가스,기타 연료판매,gas,대전 유성구 봉산북로3번길31 (봉산동),유성구,봉산동,,false,false,,false
 public_data,bde3673bb5a3492e,지존마트,편의점,mart,"대전 서구 계룡로491번길74, 1층 (둔산동,채화빌딩)",서구,둔산동,편의점,false,false,,false
@@ -57469,7 +57469,7 @@ public_data,c365aec1ceb0b2ff,시스코메디,화장품,beauty,"대전 중구 보
 public_data,13a863ac407d7144,예쁜아이 (eye),피부.체형미 관리,beauty,"대전 유성구 구즉로25, 상가 122호 (송강동,송강그린아파트단지)",유성구,송강동,피부.체형미 관리,false,false,,false
 public_data,c5d6916855782015-2,바다양푼이동태탕,일반음식점,restaurant,"대전 대덕구 한남로88번길5, 1층 (오정동)",대덕구,오정동,,false,false,,false
 public_data,54295cb83c20ca2a,아리따움 신탄진점,화장품,beauty,"대전 대덕구 신탄진로818-1, 1층 (신탄진동)",대덕구,신탄진동,화장품,true,false,,false
-public_data,7a61e5c544001812,토너월드,컴퓨터 및 소프트웨어,appliance,"대전 중구 계백로1615번길34, 102 (현대상가(2차)제상가동) (유천동)",중구,현대상가,컴퓨터 및 소프트웨어,false,false,,false
+public_data,7a61e5c544001812,토너월드,컴퓨터 및 소프트웨어,appliance,"대전 중구 계백로1615번길34, 102 (현대상가(2차)제상가동) (유천동)",중구,유천동,컴퓨터 및 소프트웨어,false,false,,false
 public_data,d2c8ff268e6361b2,오늘은 파스타,서양식전문점,restaurant,"대전 유성구 대학로137번길28, 1층 (궁동)",유성구,궁동,양식,false,false,,false
 public_data,70cfc58df6435253,다찌,일식전문점,restaurant,"대전 동구 동구청로89-2,(가오동,제이타워106호)",동구,가오동,일식,false,false,,false
 public_data,06798d47ba9575b3,에코클리너세탁전문점,세탁업,beauty,"대전 서구 문정로110-1, 1층 (탄방동)",서구,탄방동,세탁업,false,false,,false
@@ -57555,7 +57555,7 @@ public_data,13f29c65a87198f0-7,아모레카운셀러,통신.방문판매,applian
 public_data,a1a145b97aecf062,이부미용실,미용실(두발전문),beauty,대전 동구 충정로139번길44 (자양동),동구,자양동,미용실(두발전문),false,false,,false
 public_data,3faee0e8446b0344,네이처컬렉션,화장품,beauty,대전 중구 대종로299-1 (부사동),중구,부사동,화장품,false,false,,false
 public_data,494fabe7694cc10f,피자마루,패스트푸드점,restaurant,대전 동구 비래서로42번안길4 (가양동),동구,가양동,패스트푸드,true,false,,false
-public_data,21ed998b0008ced8,에코헬쓰,건강보조식품,mart,"대전 서구 둔산중로20,(나비가아르누보팰리스제1층149호)(탄방동)",서구,나비가,건강보조식품,false,false,,false
+public_data,21ed998b0008ced8,에코헬쓰,건강보조식품,mart,"대전 서구 둔산중로20,(나비가아르누보팰리스제1층149호)(탄방동)",서구,탄방동,건강보조식품,false,false,,false
 public_data,9299b180eb39bd75,신토식당,일반음식점,restaurant,"대전 서구 도마로38, 1층 (도마동)",서구,도마동,한식(백반·찌개),false,false,,false
 public_data,f894ac12b7c7ed70,신탄진우리한의원,한의원,hospital,대전 대덕구 신탄진로808 (신탄진동),대덕구,신탄진동,한의원,false,false,,false
 public_data,c4cf9e8099a5ecd4,고향농원,화원.화초,fashion,"대전 중구 서문로120, 1층 (문화동)",중구,문화동,화원.화초,false,false,,false
@@ -58225,7 +58225,7 @@ public_data,be91179a3c9a1ce8,이가보쌈,일반음식점,restaurant,대전 중�
 public_data,d5730c650c43d509,코바그릴,일반음식점,restaurant,"대전 중구 중교로53, 1층 (대흥동)",중구,대흥동,,false,false,,false
 public_data,abe222c7ed0d12c7,민영참치,일식전문점,restaurant,"대전 유성구 상대동로10, 1층 (상대동)",유성구,상대동,일식,false,false,,false
 public_data,c010edb6148dbdba,영구스피자 월평점,패스트푸드점,restaurant,"대전 서구 청사로65,116호.117호(월평동)",서구,월평동,패스트푸드,false,false,,false
-public_data,ec39f2e5443d9b04,와피스타커피,커피전문점,cafe,대전 서구 관저2동1533-104번지105호,서구,관저2동,커피,false,false,,false
+public_data,ec39f2e5443d9b04,와피스타커피,커피전문점,cafe,대전 서구 관저2동1533-104번지105호,서구,관저동,커피,false,false,,false
 public_data,acda3ad3b96d4751,라움,피부.체형미 관리,beauty,"대전 서구 둔산중로20, 1층 148호 라움 (탄방동,나비가 아르누보팰리스)",서구,탄방동,피부.체형미 관리,false,false,,false
 public_data,4d162ce85bcacd2e,블루클럽(월평점),미용실(두발전문),beauty,"대전 서구 청사서로65, 상가 101호 (월평동,한아름)",서구,월평동,미용실(두발전문),false,false,,false
 public_data,8fc73f06422f0fff,한빛왕만두,일반음식점,restaurant,"대전 유성구 어은로57, 지하1층 비-22호 (어은동,한빛프라자)",유성구,어은동,,false,false,,false
@@ -58678,7 +58678,7 @@ public_data,21fd49f128a147d0,기림수학전문학원,"입시학원,보습학원
 public_data,a540b2f733c49943,죠스떡볶이오류점,일반음식점,snack,"대전 중구 계백로1685,1층(오류동)",중구,오류동,분식,true,false,,false
 public_data,086ccec401927612,린아뜰리에,침구 및 수예품,home,"대전 서구 복수동로88번길16-9, 103호 (복수동)",서구,복수동,침구 및 수예품,false,false,,false
 public_data,9605ae2b832021de,던킨도너츠,제과.제빵,cafe,대전 서구 복수동로52 (복수동),서구,복수동,베이커리,true,false,,false
-public_data,677bb960925f314e,원앙옷수선,기타 수리.수선전문,etc,대전 서구 관저2동981번지 원앙빌딩1층 제114호,서구,관저2동,,false,false,,false
+public_data,677bb960925f314e,원앙옷수선,기타 수리.수선전문,etc,대전 서구 관저2동981번지 원앙빌딩1층 제114호,서구,관저동,,false,false,,false
 public_data,8199f404e303b8c5,통발숯불구이,일반음식점,restaurant,"대전 중구 보문산로161번길27, 1층 (문화동)",중구,문화동,고기·구이,false,false,,false
 public_data,c7b653d7a9e1fa38,브레인팝,기타 교육.교습.학원,academy,"대전 서구 계룡로637, 10층 1호 (탄방동,정일빌딩)",서구,탄방동,,false,false,,false
 public_data,7cbfbc9fde125217,민들레,실내장식 (인테리어),home,"대전 중구 계백로1716번길26, 111호 (문화동,미성프라자)",중구,문화동,실내장식 (인테리어),false,false,,false
@@ -58829,7 +58829,7 @@ public_data,b9ca17f84c5c5150,극동상회,"농산물,청과물",mart,대전 서�
 public_data,8bc459167d02f80b,클린케이,세탁업,beauty,대전 대덕구 중리북로11 (중리동),대덕구,중리동,세탁업,false,false,,false
 public_data,1c95341344b8bdc6,중앙종합상사,"문구,사무용품",academy,"대전 서구 갈마중로16번길21, 1층 (갈마동)",서구,갈마동,"문구,사무용품",false,false,,false
 public_data,4460b18a754e759c,김밥과친구들,일반음식점,snack,"대전 서구 벌곡로1353번길69, 1층 (가수원동)",서구,가수원동,분식,false,false,,false
-public_data,e834f120d7f4dd25,머리깍쟁이미용실,미용실(두발전문),beauty,대전 서구 월평1동924번지102호,서구,월평1동,미용실(두발전문),false,false,,false
+public_data,e834f120d7f4dd25,머리깍쟁이미용실,미용실(두발전문),beauty,대전 서구 월평1동924번지102호,서구,월평동,미용실(두발전문),false,false,,false
 public_data,39c97265c256e3ca,루아헤어앤스토어,미용실(두발전문),beauty,"대전 대덕구 덕암로148번안길128, 1층 (평촌동)",대덕구,평촌동,미용실(두발전문),false,false,,false
 public_data,339be6b7694eeb0b,대전로스타.천막렌탈,기타 장비임대,leisure,"대전 중구 수침로36-17, 105호 (태평동)",중구,태평동,,false,false,,false
 public_data,ef30f06c505d8353,한올드라이크리닝,세탁업,beauty,대전 유성구 계룡로26번길67 (구암동),유성구,구암동,세탁업,false,false,,false
@@ -59859,7 +59859,7 @@ public_data,fb9ea17d474b4eb7,한상차림,일반음식점,restaurant,대전 유�
 public_data,7af031838a68d5bd,누리,기타 잡화,fashion,"대전 서구 복수동로21-20, 204-905,초록마을 (복수동)",서구,복수동,,false,false,,false
 public_data,b631fa037fe34b4d,썬노래연습장,노래방,leisure,"대전 동구 동산초교로5, 2층 (홍도동)",동구,홍도동,노래방,false,false,,false
 public_data,2d3d7f65bc864cb6,큰통치킨(삼성점),치킨전문점,restaurant,대전 동구 태전로135-1 (삼성동),동구,삼성동,치킨,false,false,,false
-public_data,64201f3af9ef7400,오성모자,기타 잡화,fashion,"대전 동구 중교로119,9(종합상가).(원동)",동구,종합상가,,false,false,,false
+public_data,64201f3af9ef7400,오성모자,기타 잡화,fashion,"대전 동구 중교로119,9(종합상가).(원동)",동구,원동,,false,false,,false
 public_data,38ad13f1dfc402e5,마음숲아동청소년발달센터,기타 서비스,baby,"대전 서구 관저북로13번길5, 601호604호 (관저동)",서구,관저동,,false,false,,false
 public_data,78d9721c9ed627f4,읍천리382유성온천점,커피전문점,cafe,"대전 유성구 계룡로92, 1층 107호 (봉명동,유성CJ나인파크)",유성구,봉명동,커피,false,false,,false
 public_data,c862db5f6240c45e,꿈노래연습장,노래방,leisure,"대전 유성구 테크노중앙로88-14, 6층 (관평동)",유성구,관평동,노래방,false,false,,false
@@ -60218,7 +60218,7 @@ public_data,1b5a3ffb4b84f376,라온헤어,미용실(두발전문),beauty,"대전
 public_data,7710d1fd784653d0,뷰티샵,화장품,beauty,"대전 중구 유등천동로218, 104동 1호 (산성동,유등천모아미래도리버뷰)",중구,산성동,화장품,false,false,,false
 public_data,853acba33bc5b5dc,더쉼,일반음식점,restaurant,"대전 유성구 대학로211,지상1층,(어은동)",유성구,어은동,,false,false,,false
 public_data,42966fd35022d49e,수정해법수학,기타 교육.교습.학원,academy,"대전 서구 청사로282, 9동 101호 (둔산동,수정타운)",서구,둔산동,,false,false,,false
-public_data,875bb6c77262f3d8,헤어코코,미용실(두발전문),beauty,"대전 서구 갈마로259, A-3(삼천상가) (괴정동)",서구,삼천상가,미용실(두발전문),false,false,,false
+public_data,875bb6c77262f3d8,헤어코코,미용실(두발전문),beauty,"대전 서구 갈마로259, A-3(삼천상가) (괴정동)",서구,괴정동,미용실(두발전문),false,false,,false
 public_data,4e1f38a974454cc7,아이콘,안경.광학제품,fashion,대전 중구 문창로113-12 (대흥동),중구,대흥동,안경.광학제품,false,false,,false
 public_data,cafcd50360009ed4,호산활법,기타 대인서비스,etc,"대전 대덕구 중리로31번길45, 2층 (중리동)",대덕구,중리동,,false,false,,false
 public_data,8bf1df53dc872b0d,도안그림나무미술교습소,기타 교육.교습.학원,academy,"대전 유성구 봉명로94, 상가 203호 (봉명동,금성백조예미지아파트단지)",유성구,봉명동,,false,false,,false
@@ -60522,7 +60522,7 @@ public_data,efa0c41371c80120,홍두깨손칼국수,일반음식점,restaurant,"�
 public_data,58e616941c7e6833,행복바지락칼국수,일반음식점,restaurant,"대전 유성구 신성로61번길46, 1층 (신성동,경희빌)",유성구,신성동,면요리,false,false,,false
 public_data,f62a0a81dc3e7c2d,죽이야기목원대점,일반음식점,restaurant,"대전 서구 동서대로700, 1층 106호 (도안동)",서구,도안동,,false,false,,false
 public_data,67f926ea7d35b963,에스케이허브(SK HUB)크리닝,세탁업,beauty,"대전 유성구 은구비남로13, 123호 (지족동,SK허브)",유성구,지족동,세탁업,false,false,,false
-public_data,1d38f426fb4985ec,육교떡방앗간,기타 식음료품,cafe,"대전 중구 문화1동372-41번지,405-3",중구,문화1동,떡·방앗간,false,false,,false
+public_data,1d38f426fb4985ec,육교떡방앗간,기타 식음료품,cafe,"대전 중구 문화1동372-41번지,405-3",중구,문화동,떡·방앗간,false,false,,false
 public_data,0c4c1e3fd1631a90,국제미용실,미용실(두발전문),beauty,대전 중구 목중로63-1 (중촌동),중구,중촌동,미용실(두발전문),false,false,,false
 public_data,fed1c2a308192d5d,수아의방,실내장식 (인테리어),home,"대전 유성구 엑스포로488, 3층 3001-22호 (전민동,엑스포코아)",유성구,전민동,실내장식 (인테리어),false,false,,false
 public_data,cf38b8d5fbf51dcc,점핑플러스,건강보조식품,mart,"대전 유성구 신성로68번길62, 2층 (신성동)",유성구,신성동,건강보조식품,false,false,,false
@@ -60707,7 +60707,7 @@ public_data,7c36cece76b8e6b5,아르니카플라워,화원.화초,fashion,"대전
 public_data,b7dfd54dbdd7f04e,수오카리나,악기 판매점,culture,"대전 유성구 대정로28번길74-6, 1층 (대정동)",유성구,대정동,악기 판매점,false,false,,false
 public_data,388504069436587d,하윤네반찬,기타 식음료품,restaurant,"대전 중구 목중로26번길14, 1층 (중촌동)",중구,중촌동,,false,false,,false
 public_data,f3b5508326d0ee69,디까르네,서양식전문점,restaurant,"대전 서구 문정로60번길52, 1(일부)층 (탄방동,삼우빌딩)",서구,탄방동,양식,false,false,,false
-public_data,f87ff29620c20bd6,헤어를 그리다,미용실(두발전문),beauty,"대전 유성구 봉산로11, 107호 (해피죤상가.107호108동) (송강동)",유성구,해피죤상가,미용실(두발전문),false,false,,false
+public_data,f87ff29620c20bd6,헤어를 그리다,미용실(두발전문),beauty,"대전 유성구 봉산로11, 107호 (해피죤상가.107호108동) (송강동)",유성구,송강동,미용실(두발전문),false,false,,false
 public_data,59a29654ad307f93,메이트로즈,화원.화초,fashion,"대전 서구 갈마로21, 1층 (갈마동)",서구,갈마동,화원.화초,false,false,,false
 public_data,348672e7d5941890,울엄마칼국수,일반음식점,restaurant,대전 동구 우암로286-1 (가양동),동구,가양동,면요리,false,false,,false
 public_data,013bc6b316271972,트라이,일반의류,fashion,"대전 중구 보문로47번길2, 1층 (문창동)",중구,문창동,일반의류,false,false,,false
@@ -61195,7 +61195,7 @@ public_data,7e8b868f657d3ec8,오늘은파스타,서양식전문점,restaurant,"�
 public_data,112026f33eb6cf79,유카세탁,세탁업,beauty,"대전 서구 월평로21, 1층 (월평동)",서구,월평동,세탁업,false,false,,false
 public_data,9b6a0b0cfc667cc9,아모레카운셀러,통신.방문판매,appliance,"대전 서구 대덕대로400, 7층 신주빌딩 (만년동)",서구,만년동,통신.방문판매,false,false,,false
 public_data,da55849413ac7bd4,스시아이,일식전문점,restaurant,"대전 유성구 온천로26, 지상1층,110호 (봉명동,리베라 아이누리2도시형생활주택)",유성구,봉명동,일식,false,false,,false
-public_data,76bb95b3dec8b8dc,루디아헤어,미용실(두발전문),beauty,"대전 서구 원도안로51,103(성광타워가수원.)(가수원동)",서구,성광타워가,미용실(두발전문),false,false,,false
+public_data,76bb95b3dec8b8dc,루디아헤어,미용실(두발전문),beauty,"대전 서구 원도안로51,103(성광타워가수원.)(가수원동)",서구,가수원동,미용실(두발전문),false,false,,false
 public_data,021c68403a0eefd7,인성태권도,무술도장 등(학원),sports,대전 서구 정림로54 (정림동),서구,정림동,무술도장 등(학원),false,false,,false
 public_data,da43dd466af1c0dc,칸타레 음악학원,예체능 계열 학원,academy,대전 동구 산내로1333 (낭월동),동구,낭월동,예체능 계열 학원,false,false,,false
 public_data,b325383288bae1dd,낭만순두부,일반음식점,restaurant,"대전 동구 동대전로188, 1층 가나랜트카 (자양동)",동구,자양동,한식(백반·찌개),false,false,,false
@@ -62190,7 +62190,7 @@ public_data,599d7c897177a203,따뜻한집,침구 및 수예품,home,"대전 서�
 public_data,38225df05f412c7a,연두음악학원,예체능 계열 학원,academy,"대전 서구 둔산로201, 202호 상가 (둔산동,국화아파트라이프)",서구,둔산동,예체능 계열 학원,false,false,,false
 public_data,fa679878f5e0e666,아침마을문구점,"문구,사무용품",academy,"대전 동구 우암로192, 105호 단지내상가 (가양동,아침마을아파트)",동구,가양동,"문구,사무용품",false,false,,false
 public_data,0c807582a78d1e70-11,아모레카운셀러,통신.방문판매,appliance,"대전 동구 동대전로331, 5층 (가양동,대웅제약빌딩)",동구,가양동,통신.방문판매,false,false,,false
-public_data,e0541ccbd878132a,삼성영어 홍도학원,"입시학원,보습학원",academy,"대전 동구 동산초교로41, 2층 202호 (파밀리에상가존) (홍도동)",동구,파밀리에상가,"입시학원,보습학원",false,false,,false
+public_data,e0541ccbd878132a,삼성영어 홍도학원,"입시학원,보습학원",academy,"대전 동구 동산초교로41, 2층 202호 (파밀리에상가존) (홍도동)",동구,홍도동,"입시학원,보습학원",false,false,,false
 public_data,d99c777b40ae1128,전설의국불전,일반음식점,restaurant,"대전 동구 동서대로1683번길76-8, 102호 (용전동,터미널프라자)",동구,용전동,,false,false,,false
 public_data,fa9aef209c5af083,스윗플랜트,커피전문점,cafe,"대전 중구 수침로55번길12, 1층 (태평동)",중구,태평동,커피,false,false,,false
 public_data,3fdd01a394378be0,염색이야기 태평점,화장품,beauty,"대전 중구 유천로142번길31, 1층 (태평동)",중구,태평동,화장품,false,false,,false
@@ -64511,7 +64511,7 @@ public_data,4ceba2d9fb6e6359,리케리케,서양식전문점,restaurant,"대전 
 public_data,174a9b29b18d7388,시골길야채,"수산물,건어물",mart,대전 서구 도마시장1길45 (도마동),서구,도마동,"수산물,건어물",false,false,,false
 public_data,b9c25c7b7c93e774,삼삼삼겹살,일반음식점,restaurant,"대전 유성구 봉명서로57-3, 지상1층, (봉명동)",유성구,봉명동,고기·구이,false,false,,false
 public_data,971ba4b7a60aabc0,체인지에스테틱네일샵,미용실(두발전문),beauty,대전 서구 계백로1158번길130 (가수원동),서구,가수원동,미용실(두발전문),false,false,,false
-public_data,f92a65344f9ad708,한마을김밥,일반음식점,snack,대전 유성구 송강동200-4번지 한마을아파트 상가 110호 (구즉동),유성구,구즉동,분식,false,false,,false
+public_data,f92a65344f9ad708,한마을김밥,일반음식점,snack,대전 유성구 송강동200-4번지 한마을아파트 상가 110호 (구즉동),유성구,송강동,분식,false,false,,false
 public_data,fe1104bca13a5806,무궁화태권도장차오름관,무술도장 등(학원),sports,"대전 서구 원도안로51, 404호 (가수원동,성광타워)",서구,가수원동,무술도장 등(학원),false,false,,false
 public_data,d04dd9444dd3d8e1,미소노래연습장,노래방,leisure,"대전 중구 태평로97 (태평동,지하)",중구,태평동,노래방,false,false,,false
 public_data,90613c9ef6a0c6ef,자취방사람들,일반주점,restaurant,대전 서구 문정로170번길179 (둔산동),서구,둔산동,주점,false,false,,false
@@ -72981,7 +72981,7 @@ public_data,1f7a7bf9e1cfe370,승승당구클럽,당구장,leisure,"대전 동구
 public_data,b9e9cb2a7c4667b1-2,더 마치,화장품,beauty,"대전 유성구 죽동로297번길11, 701호 (죽동,신화빌딩)",유성구,죽동,화장품,false,false,,false
 public_data,7348570d41cc08a5,가람당구클럽,당구장,leisure,"대전 중구 보문산로40, 3층 (산성동,미소빌딩)",중구,산성동,당구장,false,false,,false
 public_data,f1ebe47ade203ff4,수아,피부.체형미 관리,beauty,"대전 서구 도솔로296번길42, 102호 (괴정동)",서구,괴정동,피부.체형미 관리,false,false,,false
-public_data,31c470d305e68925,제이엔케이헤어샵,미용실(두발전문),beauty,"대전 대덕구 동춘당로178, 상가동 146호,(번동, 보람아파트)",대덕구,번동,미용실(두발전문),false,false,,false
+public_data,31c470d305e68925,제이엔케이헤어샵,미용실(두발전문),beauty,"대전 대덕구 동춘당로178, 상가동 146호,(번동, 보람아파트)",대덕구,,미용실(두발전문),false,false,,false
 public_data,a70bd2bda2ec0d6f,가오분식,일반음식점,snack,"대전 동구 신기로123-39, 1층 103호 (가오동)",동구,가오동,분식,false,false,,false
 public_data,3fc5a4e70e0a438c,또봉이통닭,치킨전문점,restaurant,"대전 서구 정림동로5번길28, 1층 일부호 (정림동)",서구,정림동,치킨,false,false,,false
 public_data,5ed0f6e01e53aed9,필라테스 라인,기타 취미.레저.스포츠,leisure,"대전 서구 대덕대로176번길9, 4층 (둔산동,시온크리닉)",서구,둔산동,,false,false,,false
@@ -73460,7 +73460,7 @@ public_data,a8a5aa155dfb55a7,옥수수,"농산물,청과물",mart,"대전 중구
 public_data,9e85b1f4cb43f80b,안쌤수학,기타 교육.교습.학원,academy,"대전 유성구 구즉로25, 309동 405호 (송강동,송강그린아파트)",유성구,송강동,,false,false,,false
 public_data,a47c6664f84f1801,카페22도,일반음식점,restaurant,대전 동구 동광장로19-1 (신안동),동구,신안동,,false,false,,false
 public_data,3a2ee90e41c14bb2,공가네참치,일식전문점,restaurant,"대전 중구 계룡로923, 1층, 116호 (문화동,하우스토리1차)",중구,문화동,일식,false,false,,false
-public_data,8fc51e74f1cf0479,선비꼬마김밥버드내점,일반음식점,snack,"대전 중구 태평로15, 주 상가동 125호(대평동, 버드내마을아파트)",중구,대평동,분식,false,false,,false
+public_data,8fc51e74f1cf0479,선비꼬마김밥버드내점,일반음식점,snack,"대전 중구 태평로15, 주 상가동 125호(대평동, 버드내마을아파트)",중구,태평동,분식,false,false,,false
 public_data,ba625784d6eeff5b,채현,일반의류,fashion,대전 유성구 유성대로720번길83 (장대동),유성구,장대동,일반의류,false,false,,false
 public_data,e34a16f66a6b3866,문골프아카데미,기타 서비스,academy,"대전 유성구 구즉로25, 319동 105호 (송강동,송강그린아파트)",유성구,송강동,,false,false,,false
 public_data,c7e3dac7bdab8c7a,뜨레돌체,커피전문점,cafe,"대전 서구 신갈마로51, 104동 B305,B306호 (내동,더리치빌아파트)",서구,내동,커피,false,false,,false
@@ -76684,7 +76684,7 @@ public_data,c788584320846fd7,하늘플란트치과의원,치과,hospital,"대전
 public_data,fd50e2812a3bc7a6,세븐일레븐 대전봉명스타원점,편의점,mart,"대전 유성구 문화원로89, 106호 (봉명동)",유성구,봉명동,편의점,true,false,,false
 public_data,76a7ac75b27a431f,대전둔산동맛집 별달돈까스카페,서양식전문점,restaurant,"대전 서구 둔산로30, 2층 (둔산동)",서구,둔산동,양식,false,false,,false
 public_data,f55cb819e25ee1bd,프랭크커핀바대전점,일반음식점,restaurant,"대전 서구 용소로40번길29, 1층 (도안동)",서구,도안동,,false,false,,false
-public_data,442021dbc52a6d83,푸른뫼약국,약국,hospital,대전 중구 유천2동554-13/4,중구,유천2동,약국,false,false,,false
+public_data,442021dbc52a6d83,푸른뫼약국,약국,hospital,대전 중구 유천2동554-13/4,중구,유천동,약국,false,false,,false
 public_data,963d270544250959,대전타스,"보일러,펌프,샷시",home,대전 동구 한밭대로1277 (용전동),동구,용전동,"보일러,펌프,샷시",false,false,,false
 public_data,8ecaa9e4de3864de,도시락49,일반음식점,restaurant,"대전 유성구 전민로34번길25, 1층 (전민동)",유성구,전민동,,false,false,,false
 public_data,0b5acf0bae4fe9ed,마늘나라,기타 식음료품,mart,"대전 서구 도마8길8, 1층 101호 (도마동)",서구,도마동,,false,false,,false
@@ -77184,7 +77184,7 @@ public_data,8ee12d7a2ce0e848,연남대흥,일반음식점,restaurant,"대전 중
 public_data,76e4cc8c015a893d,대전에어컨설치,기타 수리.수선전문,etc,"대전 대덕구 동심5길94, 1층 (대화동)",대덕구,대화동,,false,false,,false
 public_data,e32789f167e526f9,토리노 유메,일식전문점,restaurant,"대전 유성구 농대로15번길22, 1층 (궁동)",유성구,궁동,일식,false,false,,false
 public_data,7a4e8daf5b5ffd4c,도안카이스트터치수학학원,"입시학원,보습학원",academy,"대전 유성구 월드컵대로298, 202호 (상대동,열린빌딩)",유성구,상대동,"입시학원,보습학원",false,false,,false
-public_data,8bfda5065edc1e87,화돌농장,일반음식점,restaurant,"대전 유성구 신성로61번길93-5, 1층 (지운동) (자운동)",유성구,지운동,,false,false,,false
+public_data,8bfda5065edc1e87,화돌농장,일반음식점,restaurant,"대전 유성구 신성로61번길93-5, 1층 (지운동) (자운동)",유성구,자운동,,false,false,,false
 public_data,0855c0f9832c8c19,탕화쿵푸마라탕 한밭대점,중식전문점,restaurant,대전 유성구 학하서로121번길45-21 (덕명동),유성구,덕명동,중식,false,false,,false
 public_data,ce56ee55229b4869,도담,일반음식점,restaurant,"대전 유성구 과학누리1길40, 1층 (구룡동)",유성구,구룡동,,false,false,,false
 public_data,28f5549c50855fe4,써브웨이 대전반석점,패스트푸드점,restaurant,"대전 유성구 북유성대로303, 101호, 102호, 104호 (반석동)",유성구,반석동,패스트푸드,false,false,,false
@@ -77740,7 +77740,7 @@ public_data,fd270314307b5df9,김선생불닭발 대전점,일반음식점,restau
 public_data,42b3c69ec4367afa,김사부의 곱창명가 대전점,일반음식점,restaurant,"대전 서구 대덕대로151번길26, 1층 (갈마동)",서구,갈마동,고기·구이,false,false,,false
 public_data,46c7276f6f388671,피자스톰대전중구점,일반음식점,restaurant,"대전 중구 테미로51-2, 1층 (대흥동)",중구,대흥동,양식,false,false,,false
 public_data,9057dd8632b4e54e,바람난 오리궁둥이,일반음식점,restaurant,대전 동구 중앙로194번길26 (중동),동구,중동,고기·구이,false,false,,false
-public_data,ff58e2ca2d1b9c2a,중앙목재,기타 가정.주방용품,home,대전 중구 유천2동258-7,중구,유천2동,,false,false,,false
+public_data,ff58e2ca2d1b9c2a,중앙목재,기타 가정.주방용품,home,대전 중구 유천2동258-7,중구,유천동,,false,false,,false
 public_data,828cbd4c97455683-2,다이아몬드횟집,일식전문점,restaurant,"대전 동구 계족로487, 1층 (용전동)",동구,용전동,일식,false,false,,false
 public_data,087449422ad8eedd,컴포즈커피 대전원내점,커피전문점,cafe,"대전 유성구 진잠로78번길64, 1층 (원내동)",유성구,원내동,커피,true,false,,false
 public_data,58c2f743e2eccb4c,태평뒷고기전문점,일반음식점,restaurant,"대전 중구 태평로127번길4, 1층 (태평동)",중구,태평동,고기·구이,false,false,,false
@@ -78409,7 +78409,7 @@ public_data,24c786cfe8bd4366,몬디아망 쇼룸,일반의류,fashion,"대전 �
 public_data,24714bdc9de9463e,배스킨라빈스 대전갈마점,아이스크림전문점,cafe,"대전 서구 신갈마로186, 상가동 109호 (갈마동,갤러리휴리움)",서구,갈마동,아이스크림,true,false,,false
 public_data,28b2cdb3640a03d2-2,고기생각오리숯불바베큐태평점,일반음식점,restaurant,"대전 중구 유천로132번길37, 1층 (태평동)",중구,태평동,고기·구이,false,false,,false
 public_data,dea3c0bf359cbf61,치킨인류 대전둔산점,치킨전문점,restaurant,"대전 서구 둔산로8, 1층 102호 (둔산동)",서구,둔산동,치킨,false,false,,false
-public_data,0b4e9b72424f1a27,연세의원,내과,hospital,대전 동구 가양2동146-12,동구,가양2동,내과,false,false,,false
+public_data,0b4e9b72424f1a27,연세의원,내과,hospital,대전 동구 가양2동146-12,동구,가양동,내과,false,false,,false
 public_data,91bc977563be3f65,교촌치킨 비래점,치킨전문점,restaurant,"대전 동구 충정로5, 상가A동 3호, 4호 (가양동)",동구,가양동,치킨,true,false,,false
 public_data,437bb46dbcf34c05,플랜트,커피전문점,cafe,"대전 유성구 은구비남로7번길30, 지상1층 103,104호 (지족동)",유성구,지족동,커피,false,false,,false
 public_data,4a5c9661253ea456-2,지에스25 원내중앙점,편의점,mart,"대전 유성구 진잠로78번길38, 1층 (원내동)",유성구,원내동,편의점,true,false,,false
@@ -81746,7 +81746,7 @@ public_data,a30f9300758cae57,모에브아,피부.체형미 관리,beauty,"대전
 public_data,ec666283e0c2435b,모에뷰티움 래쉬,피부.체형미 관리,beauty,"대전 서구 원도안로207번길8-18, 101호 (도안동,영재빌)",서구,도안동,피부.체형미 관리,false,false,,false
 public_data,4279edda5432c70b,때꾹이 해장순대국,일반음식점,snack,"대전 서구 문정로132번길44, 102호 (탄방동)",서구,탄방동,분식,false,false,,false
 public_data,ec210646e569d8f4,에보니 뷰티랩 대전점 눈썹&두피,피부.체형미 관리,beauty,"대전 서구 괴정로112, 1층 103호 (괴정동)",서구,괴정동,피부.체형미 관리,false,false,,false
-public_data,e2911a13ee28b7b5,뚜레쥬르(태평점),제과.제빵,cafe,"대전 중구 태평1동317 단지내상가105,104",중구,태평1동,베이커리,true,false,,false
+public_data,e2911a13ee28b7b5,뚜레쥬르(태평점),제과.제빵,cafe,"대전 중구 태평1동317 단지내상가105,104",중구,태평동,베이커리,true,false,,false
 public_data,e2b619d351f2ee92-2,앨리스음악학원,예체능 계열 학원,academy,"대전 대덕구 중리로61, 2층 (중리동)",대덕구,중리동,예체능 계열 학원,false,false,,false
 public_data,f0c7ca4a8e53fd95,사이다토익어학원,"입시학원,보습학원",academy,"대전 중구 중앙로154, 702호 (은행동)",중구,은행동,"입시학원,보습학원",false,false,,false
 public_data,ae985e0e46165e8b,플레이 대전용산점,기타 장비임대,leisure,"대전 유성구 배울1로120, 1동 301호 (용산동,노마드타워 블루 주건축물)",유성구,용산동,,false,false,,false
@@ -83382,7 +83382,7 @@ public_data,68c59a3cd9878dce,더블유치과,치과,hospital,"대전 대덕구 �
 public_data,839564d83757522a,송촌산부인과,산부인과,hospital,대전 대덕구 송촌북로16번길57 (송촌동),대덕구,송촌동,산부인과,false,false,,false
 public_data,f11fbd34910c1dac,정식당2,일반음식점,restaurant,대전 중구 중앙로130번길37-12 (대흥동),중구,대흥동,한식(백반·찌개),false,false,,false
 public_data,04aeafdc36c1bfd4,유명전자,기타 상품 판매점,etc,"대전 서구 대덕대로408, 1층 41,42호 (만년동,테크노월드)",서구,만년동,,false,false,,false
-public_data,70bb413b105f4869,한양조경자개,기타 가정.주방용품,home,대전 서구 월평1동80-4번지,서구,월평1동,,false,false,,false
+public_data,70bb413b105f4869,한양조경자개,기타 가정.주방용품,home,대전 서구 월평1동80-4번지,서구,월평동,,false,false,,false
 public_data,8b7880f10d533999,우래축산도매유통,"축산물,정육점",mart,"대전 서구 도마5길7, 1층 (도마동)",서구,도마동,"축산물,정육점",false,false,,false
 public_data,f24c440d4bb90076,대성콩국수,일반음식점,restaurant,"대전 서구 도산로141, 1,2층 (도마동)",서구,도마동,면요리,false,false,,false
 public_data,1859eb676d40694d,금천,"축산물,정육점",mart,대전 중구 문창로3 (부사동),중구,부사동,"축산물,정육점",false,false,,false
@@ -83522,7 +83522,7 @@ public_data,df7f1a4a0adac066,타이어프로(산성점),타이어 판매점,car,
 public_data,9303010a4f163854,바로그집,일반음식점,restaurant,대전 서구 도산로369번길94 (괴정동),서구,괴정동,,false,false,,false
 public_data,6b19bcaef28930f0,더타임약국,약국,hospital,"대전 서구 둔산로31번길21, 1층 (둔산동)",서구,둔산동,약국,false,false,,false
 public_data,fe70b137189de2c8,선비마트(문화점),기타 식음료품,mart,대전 중구 계룡로918번길44-4 (문화동),중구,문화동,,false,false,,false
-public_data,e717fd291c103848,천지보석사우나,사우나.목욕탕.찜질방,beauty,대전 서구 도마1동66-4,서구,도마1동,사우나.목욕탕.찜질방,false,false,,false
+public_data,e717fd291c103848,천지보석사우나,사우나.목욕탕.찜질방,beauty,대전 서구 도마1동66-4,서구,도마동,사우나.목욕탕.찜질방,false,false,,false
 public_data,db2cc41b5828f46c,대화자동차공업사,자동차정비,car,대전 대덕구 대화로52번안길34 (대화동),대덕구,대화동,자동차정비,false,false,,false
 public_data,c85584a50b4fd6b4,엠시스템,컴퓨터 및 소프트웨어,appliance,"대전 서구 도산로403번길21, 460호 (탄방동,둔산전자타운)",서구,탄방동,컴퓨터 및 소프트웨어,false,false,,false
 public_data,01a61ad03d01af7f,GS25 우송사랑점,편의점,mart,대전 동구 동대전로131번길8-3 (자양동),동구,자양동,편의점,true,false,,false
@@ -83661,7 +83661,7 @@ public_data,558303c03d53111b,포청천식당,중식전문점,restaurant,"대전 
 public_data,79a188084d0a7fa9,진달래반점식당,중식전문점,restaurant,대전 서구 월평동312-1번지 진달래상가 B-4,서구,월평동,중식,false,false,,false
 public_data,10bb107421987100,김판순 김치찌개,일반음식점,restaurant,"대전 중구 안영로45, 1층 (안영동)",중구,안영동,한식(백반·찌개),false,false,,false
 public_data,4151f0ce673374de,올리비아하슬러도마점,"기타 레저,스포츠용품",sports,"대전 서구 계백로1451, 1층 (도마동)",서구,도마동,,false,false,,false
-public_data,49e0d3af23560912,한마음면옥식당,일반음식점,restaurant,대전 서구 도마2동101-6 1층,서구,도마2동,면요리,false,false,,false
+public_data,49e0d3af23560912,한마음면옥식당,일반음식점,restaurant,대전 서구 도마2동101-6 1층,서구,도마동,면요리,false,false,,false
 public_data,049e539411c3bf06,굴세상(테크노점),일반음식점,restaurant,"대전 유성구 관들5길80, 1층 (관평동)",유성구,관평동,,false,false,,false
 public_data,93f0e229812564c0,클래스원치과의원,치과,hospital,"대전 서구 둔산중로66, 2층 204호 205호 (둔산동,메트로팰리스)",서구,둔산동,치과,false,false,,false
 public_data,7e2bbb0f8da2168f,오휘화장품도마지사,통신.방문판매,appliance,대전 서구 계백로1439 (도마동),서구,도마동,통신.방문판매,false,false,,false
@@ -83730,7 +83730,7 @@ public_data,bb1b8c4d568181bc,엑스포치과,치과,hospital,"대전 유성구 �
 public_data,47a34284001ec6c7,GS25 유성대온장점,편의점,mart,대전 유성구 봉명동535-8 1층,유성구,봉명동,편의점,true,false,,false
 public_data,7f088453e92db9f2,논뚜렁추어탕,일반음식점,restaurant,"대전 서구 배재로212, 1층 (도마동)",서구,도마동,국밥·탕,false,false,,false
 public_data,fdc6fc4344690e9d,유신모터스,자동차정비,car,"대전 대덕구 아리랑로55번길15,(읍내동)",대덕구,읍내동,자동차정비,false,false,,false
-public_data,da492bd130cb0405,나인애플,"농산물,청과물",mart,대전 중구 태평1동319 쌍용예가아파트단지상가 103,중구,태평1동,"농산물,청과물",false,false,,false
+public_data,da492bd130cb0405,나인애플,"농산물,청과물",mart,대전 중구 태평1동319 쌍용예가아파트단지상가 103,중구,태평동,"농산물,청과물",false,false,,false
 public_data,5ec09df38e024d90,뚜레쥬르대전둔산법원점,제과.제빵,cafe,"대전 서구 둔산로137번길44, 1층 (둔산동)",서구,둔산동,베이커리,true,false,,false
 public_data,30b0e133a12e6c97,보스톤캠퍼스어학원,외국어학원,academy,"대전 대덕구 계족산로81번길60, 7층 (송촌동,에스파스빌딩)",대덕구,송촌동,외국어학원,false,false,,false
 public_data,ef67db929716932f,만두레한우,"축산물,정육점",mart,"대전 유성구 지족로364번길91, 2층 1호 (지족동,경남아너스빌1차)",유성구,지족동,"축산물,정육점",false,false,,false
@@ -83783,7 +83783,7 @@ public_data,e61fb953a931ba89,(주)엘앤에스리틀팍스어학원,외국어학
 public_data,8fcf162bf288d5b3,이레농산,식음료(기타),mart,대전 대덕구 한밭대로1006번길54 (오정동),대덕구,오정동,,false,false,,false
 public_data,cd4a43c1f72e1ea6,상생한의원,한의원,hospital,"대전 중구 계룡로923, 상가동 209호 (문화동,하우스토리1차)",중구,문화동,한의원,false,false,,false
 public_data,d022494994e2276f,돼지꿈 정육,"축산물,정육점",mart,대전 유성구 대정로28번안길75 (대정동),유성구,대정동,"축산물,정육점",false,false,,false
-public_data,f713706e7826a487,진성아구찜 태평점,일반음식점,restaurant,"대전 중구 유천2동336-28, 32 1층",중구,유천2동,횟집·해산물,false,false,,false
+public_data,f713706e7826a487,진성아구찜 태평점,일반음식점,restaurant,"대전 중구 유천2동336-28, 32 1층",중구,유천동,횟집·해산물,false,false,,false
 public_data,5f9498ba16657c4e,GS25대전빌리지점,편의점,mart,"대전 서구 대덕대로151번길42, 1층 (갈마동)",서구,갈마동,편의점,true,false,,false
 public_data,650ce76a7ac1a8fa,쌈채우리,일반음식점,restaurant,"대전 서구 대덕대로176번길51, 지하1층 (둔산동)",서구,둔산동,,false,false,,false
 public_data,d25816dc21842e90,굿멘토정신건강의학과의원,신경정신과,hospital,"대전 서구 둔산중로50,401호(둔산동,파이낸스빌딩)",서구,둔산동,신경정신과,false,false,,false
@@ -83826,7 +83826,7 @@ public_data,697cc8770dd48b33,(주) 대전위니아,가전제품,home,대전 대�
 public_data,eec19653a40cacd5,참좋은한국볼링,전문 스포츠용품점,sports,대전 중구 동서대로1326 (용두동),중구,용두동,전문 스포츠용품점,false,false,,false
 public_data,259357c66201182b,뚜레쥬르오류중앙점,제과.제빵,cafe,대전 중구 계룡로858 (오류동),중구,오류동,베이커리,true,false,,false
 public_data,5ef466ce4c427bd4,박속낙지,일반음식점,restaurant,대전 유성구 하기로153 (하기동),유성구,하기동,횟집·해산물,false,false,,false
-public_data,f40adcb7a0a6a0f1,선광문구삼사,"문구,사무용품",academy,"대전 중구 유천1동202-19 ,20",중구,유천1동,"문구,사무용품",false,false,,false
+public_data,f40adcb7a0a6a0f1,선광문구삼사,"문구,사무용품",academy,"대전 중구 유천1동202-19 ,20",중구,유천동,"문구,사무용품",false,false,,false
 public_data,a23cffc292dbf0d2,유성사랑녹즙,건강보조식품,mart,"대전 유성구 대학로81번길54, 1,2호 (궁동)",유성구,궁동,건강보조식품,false,false,,false
 public_data,1d9d9ceacc092f14,한국지엠 둔산바로서비스,자동차정비,car,"대전 서구 갈마역로9-1, 1층 (갈마동)",서구,갈마동,자동차정비,false,false,,false
 public_data,fe7fab2d8c3d8b46,세브란스의원,기타 의료업,hospital,"대전 중구 목중로53, 2,3층 (목동)",중구,목동,,false,false,,false
@@ -83874,7 +83874,7 @@ public_data,a933f09a11586645,태평정육점,"축산물,정육점",mart,대전 �
 public_data,80896b5e64cb2bf1,5.5닭갈비본점,일반음식점,restaurant,"대전 서구 문정로148, 2층 203호 (탄방동,굿앤월드빌딩)",서구,탄방동,고기·구이,false,false,,false
 public_data,7e07fccc7cb06f63,중앙해물수산,"수산물,건어물",mart,"대전 동구 대전로785번길48, (82-24) (중동)",동구,중동,"수산물,건어물",false,false,,false
 public_data,e40f6508841a8750,부여 닭집,"축산물,정육점",mart,"대전 서구 도마4길56, 1층 (도마동)",서구,도마동,"축산물,정육점",false,false,,false
-public_data,9a00c7c8c5d4a847,보원국한의원,한의원,hospital,"대전 서구 관저2동1109 제2층201호, 202호",서구,관저2동,한의원,false,false,,false
+public_data,9a00c7c8c5d4a847,보원국한의원,한의원,hospital,"대전 서구 관저2동1109 제2층201호, 202호",서구,관저동,한의원,false,false,,false
 public_data,2e214eb25413257d,GS25대전원내점,편의점,mart,대전 유성구 진잠로66번길58 (원내동),유성구,원내동,편의점,true,false,,false
 public_data,bba7a885bd2d15ee,도우정,일식전문점,restaurant,"대전 서구 관저동로105번길19, 1층 (관저동)",서구,관저동,일식,false,false,,false
 public_data,1dcefc76f6bee985,고운약국,약국,hospital,대전 서구 둔산동1043번지 현대빌딩 제1층,서구,둔산동,약국,false,false,,false
@@ -83989,7 +83989,7 @@ public_data,b512ea1cfaa9127e,이윤희정신과의원,신경정신과,hospital,"
 public_data,e2612ee3447953dc,한동균신경과의원,신경정신과,hospital,"대전 동구 동서대로1710, 2층 (가양동)",동구,가양동,신경정신과,false,false,,false
 public_data,b3f723edfd4995d8,ICTKOREA,컴퓨터 및 소프트웨어,appliance,"대전 서구 대덕대로408, 4층 420호 (만년동,테크노월드)",서구,만년동,컴퓨터 및 소프트웨어,false,false,,false
 public_data,2c903e7080e03acd,시루향기,일반음식점,restaurant,"대전 유성구 대학로75번길2, 1층 (궁동)",유성구,궁동,,false,false,,false
-public_data,41d11127d8e1eabb,타이어프로문화점,타이어 판매점,car,대전 중구 문화1동284-13,중구,문화1동,타이어 판매점,false,false,,false
+public_data,41d11127d8e1eabb,타이어프로문화점,타이어 판매점,car,대전 중구 문화1동284-13,중구,문화동,타이어 판매점,false,false,,false
 public_data,97b502e74eab04f4,GS25우송자양점,편의점,mart,대전 동구 백룡로27-1 (자양동),동구,자양동,편의점,true,false,,false
 public_data,3d5ddfbd8a46ef33,진흥제과,제과.제빵,cafe,대전 동구 우암로293 (가양동),동구,가양동,베이커리,false,false,,false
 public_data,b68629f0cd2a51f9,GS25중리희망점,편의점,mart,대전 대덕구 중리서로50 (중리동),대덕구,중리동,편의점,true,false,,false
@@ -84055,7 +84055,7 @@ public_data,f492096b18ea6445,대전광역시립체육재활원,기타 취미.레
 public_data,0e15125830e13d59,바른가구,가구판매점,home,대전 동구 산내로1305번길49 (낭월동),동구,낭월동,가구판매점,false,false,,false
 public_data,0b422950ac6f19bb,리덴치과의원,치과,hospital,"대전 유성구 상대복용로29번길9-18, 504호 (상대동)",유성구,상대동,치과,false,false,,false
 public_data,6033003d03f01f02,대천철물,기타 건축자재,home,"대전 동구 석천로12, 2층 (낭월동)",동구,낭월동,,false,false,,false
-public_data,fdd3182d1ce03307,늘동물병원,동물병원,hospital,"대전 중구 중교로83-2, 1층 (은랭동) (은행동)",중구,은랭동,동물병원,false,false,,false
+public_data,fdd3182d1ce03307,늘동물병원,동물병원,hospital,"대전 중구 중교로83-2, 1층 (은랭동) (은행동)",중구,은행동,동물병원,false,false,,false
 public_data,312b116f6481b3e6,정다운치과의원,치과,hospital,"대전 동구 대전로771, 3층 (원동,중앙클리닉프라자)",동구,원동,치과,false,false,,false
 public_data,8aac695b8b55ffbd,보광장식철물,기타 건축자재,home,대전 대덕구 한남로150번길53 (오정동),대덕구,오정동,,false,false,,false
 public_data,f8226c99560655e3,사임당화장품대전지사,통신.방문판매,appliance,대전 중구 보문로268번길26 (대흥동),중구,대흥동,통신.방문판매,false,false,,false
@@ -84259,7 +84259,7 @@ public_data,a8390bf440d0c220,담양애떡갈비,일반음식점,restaurant,"대�
 public_data,a614b3346cdc7945,거저울삼립국화나물밥,일반음식점,restaurant,"대전 유성구 은구비서로24번길15, 1층 (지족동,지상)",유성구,지족동,,false,false,,false
 public_data,d7ccc0a0c45483a7,본도시락(충남대점),일반음식점,restaurant,"대전 유성구 궁동로18번길73, 1층 (궁동,지상)",유성구,궁동,,true,false,,false
 public_data,84705c9acf09dc1a,본도시락(대전타임월드점),일반음식점,restaurant,"대전 서구 둔산로31번길72, 1층 (둔산동)",서구,둔산동,,true,false,,false
-public_data,a9ef9b577894da68,GS25월평갤러리점,편의점,mart,대전 서구 월평1동509번지105호,서구,월평1동,편의점,true,false,,false
+public_data,a9ef9b577894da68,GS25월평갤러리점,편의점,mart,대전 서구 월평1동509번지105호,서구,월평동,편의점,true,false,,false
 public_data,8b42df4cfdba65ca,GS25내동제일점,편의점,mart,대전 서구 도솔로267 (내동),서구,내동,편의점,true,false,,false
 public_data,8eaed98760ba8186,GS25목원대원룸점,편의점,mart,"대전 유성구 동서대로656번길31-4, 101호 (용계동)",유성구,용계동,편의점,true,false,,false
 public_data,99626f9998a1f5e6,육일사(614),치킨전문점,restaurant,"대전 유성구 은구비로155번안길62,지상1층(죽동)",유성구,죽동,치킨,false,false,,false
@@ -84437,7 +84437,7 @@ public_data,856973686431945e,행복한교육,교육 및 교구,academy,대전 �
 public_data,50ebb30067b9d38c,신세계산업,가구판매점,home,"대전 동구 옥천로219, 지하1층 (판암동)",동구,판암동,가구판매점,false,false,,false
 public_data,e141d64c81814c3d,울엄마양평해장국,일반음식점,restaurant,대전 동구 가양로97 (가양동),동구,가양동,국밥·탕,false,false,,false
 public_data,6e5ae1409c31c1a0,관저젊은평미술학원,예체능 계열 학원,academy,"대전 서구 관저로14번길40, 5층 (관저동)",서구,관저동,예체능 계열 학원,false,false,,false
-public_data,19bc696574375b7e,양지석유,기타 연료판매,gas,대전 동구 가양1동316-32번지10,동구,가양1동,,false,false,,false
+public_data,19bc696574375b7e,양지석유,기타 연료판매,gas,대전 동구 가양1동316-32번지10,동구,가양동,,false,false,,false
 public_data,05e2bb3ec3664ffc,교촌치킨 관평점,치킨전문점,restaurant,"대전 유성구 관평1로67, 1층 (관평동)",유성구,관평동,치킨,true,false,,false
 public_data,12c9458fd911583d,대전하우징,실내장식 (인테리어),home,대전 동구 계족로437번길20-3 (용전동),동구,용전동,실내장식 (인테리어),false,false,,false
 public_data,6e0b5fb532a151c3,씨유안영스타원점,편의점,mart,대전 중구 대둔산로255번길27 (안영동),중구,안영동,편의점,true,false,,false

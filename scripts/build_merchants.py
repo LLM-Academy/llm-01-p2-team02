@@ -178,15 +178,39 @@ DONG_PLAIN = re.compile(r'구\s*([가-힣0-9]+동)\s*\d')              # '유성
 
 
 def valid_dong(d):
-    return bool(re.fullmatch(r'[가-힣]{1,6}\d?(동|가)', d)) and not d.startswith('상가') and '층' not in d
+    # '월평2동'(행정동 표기)은 '월평동'과 같은 동이므로 숫자를 떼고 판단한다. '○○상가', '○○로○○동' 같은 건물·도로명은 동이 아니다.
+    base = re.sub(r'\d', '', d)
+    return (bool(re.fullmatch(r'[가-힣]{1,6}동', base)) and not base.startswith('상가')
+            and not base.endswith('상가동') and '로' not in base and '층' not in d
+            and base.count('동') == 1                                   # '상서동평촌동'처럼 동이 두 번 붙은 글자 제외
+            and base not in {'가동', '나동', '다동', '라동', '마동', '번동'})  # 건물 '가동·나동'(A동·B동) 제외
 
 
-def dong_of(addr):
-    for m in DONG_PAREN.finditer(addr):
-        if valid_dong(m.group(1)):
-            return m.group(1)
-    m = DONG_PLAIN.search(addr)
-    return m.group(1) if m and valid_dong(m.group(1)) else ''
+# 공식 법정동 목록: 대전광역시청 '행정구역' 페이지(2024-12말, 5개 구 법정동 177개)
+# https://www.daejeon.go.kr/drh/DrhContentsHtmlView.do?menuSeq=1716
+LEGAL_DONG = {
+    '동구': '원동 정동 중동 소제동 신안동 인동 신흥동 효동 천동 가오동 판암동 삼정동 용운동 대동 자양동 가양동 용전동 성남동 홍도동 삼성동 추동 비룡동 주산동 용계동 마산동 효평동 직동 세천동 신상동 신하동 신촌동 사성동 내탑동 오동 주촌동 낭월동 대별동 이사동 대성동 장척동 소호동 구도동 삼괴동 상소동 하소동',
+    '중구': '은행동 선화동 목동 중촌동 대흥동 문창동 석교동 옥계동 호동 대사동 부사동 용두동 오류동 태평동 유천동 문화동 산성동 사정동 안영동 구완동 무수동 침산동 목달동 정생동 어남동 금동',
+    '서구': '복수동 도마동 정림동 괴곡동 변동 용문동 탄방동 둔산동 괴정동 가장동 내동 갈마동 월평동 만년동 가수원동 도안동 관저동 흑석동 매노동 산직동 장안동 평촌동 오동 우명동 원정동 용촌동 봉곡동',
+    '유성구': '성북동 세동 송정동 방동 원내동 교촌동 대정동 용계동 학하동 계산동 덕명동 복용동 원신흥동 봉명동 상대동 구암동 장대동 죽동 궁동 어은동 구성동 갑동 노은동 하기동 지족동 수남동 안산동 외삼동 반석동 신성동 가정동 도룡동 장동 방현동 화암동 덕진동 추목동 자운동 신봉동 전민동 문지동 원촌동 봉산동 송강동 금고동 대동 금탄동 신동 둔곡동 구룡동 관평동 용산동 탑립동',
+    '대덕구': '오정동 대화동 읍내동 연축동 신대동 와동 장동 비래동 송촌동 중리동 법동 신탄진동 삼정동 용호동 이현동 갈전동 부수동 황호동 미호동 석봉동 덕암동 상서동 평촌동 목상동 문평동 신일동',
+}
+LEGAL_DONG = {g: set(v.split()) for g, v in LEGAL_DONG.items()}
+DONG_TYPO = {'대평동': '태평동'}   # 주소 오타 (예: '대전 중구 태평로15 ... (대평동, 버드내마을아파트)')
+
+
+def dong_of(addr, gu=None):
+    """주소에서 동을 뽑되, 공식 법정동 목록에 있는 것만 인정한다(건물명·오타·행정동 표기 제외).
+    주소에 후보가 여러 개면(예: '(종합관리사동22-1)(사정동)') 공식 법정동에 해당하는 첫 후보를 고른다."""
+    cands = [m.group(1) for m in DONG_PAREN.finditer(addr)]
+    cands += [m.group(1) for m in DONG_PLAIN.finditer(addr)]
+    official = LEGAL_DONG.get(gu) if gu else set().union(*LEGAL_DONG.values())
+    for c in cands:
+        d = re.sub(r'\d', '', c)               # 월평2동 -> 월평동
+        d = DONG_TYPO.get(d, d)
+        if d in official:
+            return d
+    return ''
 
 
 # 세부 종류(sub_type): 같은 '메뉴/종류'로 추천할 수 있을 때만 값을 둔다. 못 가르면 빈 값 -> 카테고리까지만 추천.
@@ -319,7 +343,7 @@ for x in rows:
     seen[base] += 1
     key = base if seen[base] == 1 else f'{base}-{seen[base]}'
     out.append({'source': 'public_data', 'source_key': key, 'name': name, 'industry_raw': industry,
-                'category_key': cat, 'address': addr, 'gu': gu, 'dong': dong_of(addr),
+                'category_key': cat, 'address': addr, 'gu': gu, 'dong': dong_of(addr, gu),
                 'sub_type': sub_of(cat, name, industry), 'is_franchise': 'true' if franchise_of(name) else 'false',
                 'is_good_price': 'true' if is_good else 'false', 'location': location_of(addr)})
     stat[why] += 1
