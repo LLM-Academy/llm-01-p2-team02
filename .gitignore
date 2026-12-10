@@ -1,0 +1,51 @@
+# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
+
+# dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Metro
+.metro-health-check*
+
+# debug
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# macOS
+.DS_Store
+*.pem
+
+# local env files
+.env*.local
+
+# typescript
+*.tsbuildinfo
+
+example
+
+# generated native folders
+/ios
+/android
+
+# Excel 임시 파일
+~$*
+
+# 카카오 좌표 변환 결과(약관 확인 전까지 저장소에 올리지 않음). 각자 scripts/geocode_merchants.py 로 만든다.
+supabase/seed/geocode_cache.csv
+supabase/seed/keyword_matches.csv
+supabase/seed/merchants_seed.local.csv
