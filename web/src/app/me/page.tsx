@@ -1,80 +1,53 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { AppShell, Button, Card, Loading, SampleBadge, useGuard } from "@/components/ui";
-import { INSTITUTIONS } from "@/data/institutions";
-import { DUMMY_USERS } from "@/lib/dummy";
+/** 마이페이지. 이름은 가명("한밭 님")만 써요. */
+import { stats, won } from "@/lib/cashback";
+import { useApp, type SheetKey } from "@/lib/appState";
+import { Screen, TabBar, TopBar } from "@/components/AppFrame";
+import { Icon } from "@/components/Icon";
 
-const PROVIDER: Record<string, string> = { phone: "휴대폰", naver: "네이버", kakao: "카카오", google: "구글" };
+/** 마이페이지 목록 한 줄 */
+function Row({ i, l, v, onClick }: { i: string; l: string; v?: string; onClick: () => void }) {
+  return <button className="mlr" onClick={onClick}><Icon n={i} s={22} /><span>{l}</span>{v && <em>{v}</em>}<Icon n="right" s={18} w={2} /></button>;
+}
 
-export default function MePage() {
-  const { ok, account, updateAccount, logout, withdraw } = useGuard();
-  const router = useRouter();
-  if (!ok || !account) return <Loading />;
-  const nameOf = (id: string) => INSTITUTIONS.find((i) => i.id === id)?.name ?? id;
-
+export default function MyPage() {
+  const { S, set, openSheet, go } = useApp();
+  const t = stats(S.tx), ln = Object.values(S.links).filter(Boolean).length;
+  const sh = (k: SheetKey) => () => openSheet(k);
   return (
-    <AppShell title="내 정보">
-      <Card className="space-y-1 text-sm">
-        <p className="text-lg font-bold">{account.displayName}님</p>
-        <p className="text-slate-500">
-          {PROVIDER[account.provider]} 로그인 · 본인인증 {account.phoneVerified ? "완료" : "미완료"}
-        </p>
-        <p className="text-slate-500">앱 잠금: 6자리 번호{account.biometric ? " + 생체 인증" : ""}</p>
-      </Card>
-
-      <Card className="space-y-2 text-sm">
-        <div className="flex items-center gap-2 font-semibold">
-          시연용 예시 사용자 <SampleBadge />
+    <Screen label="마이페이지">
+      <TopBar title="마이페이지" right={<button className="ib" onClick={sh("security")} aria-label="설정"><Icon n="gear" /></button>} />
+      <div className="bd">
+        <section className="prof">
+          <div className="pf-a"><Icon n="user" s={30} w={1.6} /></div>
+          <div className="f1"><b>한밭 님</b><div className="pf-t"><span className="tag">{S.utype}</span><span className="tag">대전 {S.region}</span></div></div>
+          <button className="btn sm" style={{ background: "#fff", color: "#333D4B" }} onClick={sh("profile")}>내 정보 수정</button>
+        </section>
+        <div className="pf-s">
+          <button onClick={sh("saved")}><small>저장한 가맹점</small><b className="num">{S.saved.length}곳</b></button>
+          <button onClick={sh("link")}><small>연동</small><b className="num">{ln}곳</b></button>
+          <button onClick={() => go("/benefit")}><small>이번 달 캐시백</small><b className="num">{won(t.got)}</b></button>
         </div>
-        <select
-          className="w-full rounded-lg border border-slate-200 px-2 py-1.5"
-          value={account.demoUserId}
-          onChange={(e) => {
-            const u = DUMMY_USERS.find((x) => x.id === e.target.value)!;
-            updateAccount((a) => ({ ...a, demoUserId: u.id, prefs: { ...a.prefs, baseDong: u.homeDong } }));
-          }}
-        >
-          {DUMMY_USERS.map((u) => (
-            <option key={u.id} value={u.id}>
-              {u.label} · {u.ageGroup} · {u.homeDong}
-            </option>
-          ))}
-        </select>
-      </Card>
-
-      <Card className="space-y-2 text-sm">
-        <p className="font-semibold">동의·철회 기록</p>
-        {account.consents.length === 0 && <p className="text-slate-400">기록이 없어요.</p>}
-        {[...account.consents].reverse().map((c, i) => (
-          <div key={i} className="flex justify-between text-xs">
-            <span>
-              {nameOf(c.institutionId)} · <b className={c.action === "동의" ? "text-emerald-600" : "text-rose-600"}>{c.action}</b>
-            </span>
-            <span className="text-slate-400">{new Date(c.at).toLocaleString("ko-KR")}</span>
-          </div>
-        ))}
-      </Card>
-
-      <Button
-        variant="ghost"
-        onClick={() => {
-          logout();
-          router.replace("/login");
-        }}
-      >
-        로그아웃
-      </Button>
-      <Button
-        variant="danger"
-        onClick={() => {
-          if (!confirm("탈퇴하면 계정, 기록, 연동 정보가 모두 삭제되고 되돌릴 수 없어요. 탈퇴할까요?")) return;
-          withdraw();
-          router.replace("/login");
-        }}
-      >
-        회원 탈퇴
-      </Button>
-    </AppShell>
+        <div className="gap" />
+        <section className="ml"><h4>내 정보 및 개인화</h4>
+          <Row i="user" l="내 정보 관리" onClick={sh("profile")} />
+          <Row i="pin" l="지역 설정" v={"대전 " + S.region} onClick={sh("region")} />
+          <Row i="tag" l="사용자 유형 설정" v={S.utype} onClick={sh("utype")} />
+          <Row i="bookmark" l="저장한 가맹점" v={S.saved.length + "곳"} onClick={sh("saved")} />
+        </section>
+        <div className="gap" />
+        <section className="ml"><h4>데이터 및 서비스 관리</h4>
+          <Row i="link" l="연동" v={ln + "곳 · 예시 데이터"} onClick={sh("link")} />
+          <Row i="file" l="등록된 결제 데이터 관리" onClick={() => { set((d) => { d.tm.tab = "up"; }); go("/transactions"); }} />
+          <Row i="bell" l="알림 설정" onClick={sh("nset")} />
+          <Row i="shield" l="개인정보 및 보안" onClick={sh("security")} />
+          <Row i="help" l="서비스 이용 안내" onClick={sh("guide")} />
+          <Row i="headset" l="고객센터" onClick={sh("cs")} />
+        </section>
+        <div className="mfoot"><span>앱 버전 v1.0.0</span></div>
+      </div>
+      <TabBar active="/me" />
+    </Screen>
   );
 }

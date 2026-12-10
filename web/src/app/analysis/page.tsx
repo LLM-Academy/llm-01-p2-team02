@@ -1,151 +1,136 @@
 "use client";
 
-import Link from "next/link";
-import { useMemo, useState } from "react";
-import { AppShell, Card, Loading, useGuard } from "@/components/ui";
-import { INSTITUTIONS } from "@/data/institutions";
-import { MERCHANT_BY_ID } from "@/data/merchants";
-import { analyze, availableMonths, defaultMonth, monthOf, pct, won } from "@/lib/analysis";
-import { useMyData } from "@/lib/useMyData";
+/** 소비 분석: 월별 / 카테고리별 / 온통대전 탭 */
+import { CAT, MONTHS_ON } from "@/data/mockup";
+import { man, monthsData, p1, stats, won, type Stats } from "@/lib/cashback";
+import { useApp, type AppState } from "@/lib/appState";
+import { Empty, Screen, TabBar, TopBar } from "@/components/AppFrame";
+import { Icon } from "@/components/Icon";
+import { BarChart, Donut } from "@/components/parts";
 
-const CAT_COLOR: Record<string, string> = {
-  음식: "bg-orange-400",
-  카페: "bg-amber-700",
-  문화: "bg-violet-500",
-  쇼핑: "bg-pink-500",
-  생활: "bg-emerald-500",
-};
+type Set = ReturnType<typeof useApp>["set"];
+
+function NoMonth({ set }: { set: Set }) {
+  return <Empty ic="chart" t="이 달의 상세 데이터가 없어요" d="시연 데이터에는 12월 결제 내역만 들어 있어요." btn="12월 보기" onClick={() => set((d) => { d.an.m = 12; })} />;
+}
+
+function Month({ S, t }: { S: AppState; t: Stats }) {
+  const { set, openSheet, ask, go } = useApp();
+  const ms = monthsData(S.tx), cur = ms.find((x) => x.m === S.an.m)!, prev = ms.find((x) => x.m === S.an.m - 1), has = S.an.m === 12;
+  const diff = prev ? cur.v - prev.v : 0, rate = prev ? (Math.abs(diff) / prev.v) * 100 : 0, top = t.cats[0];
+  return (
+    <>
+      <section className="sec kf" style={{ paddingTop: 18 }}>
+        <div className="t2">{S.an.m}월 총 지출<span className="tag">{has ? "예시 데이터" : "시연용 가정"}</span></div>
+        <div className="amt-l num">{won(cur.v)}</div>
+        {prev ? <div className={`chg ${diff > 0 ? "up" : "dn"}`}><Icon n={diff > 0 ? "up" : "dn"} s={16} w={2.2} />전월 대비 {rate.toFixed(1)}% {diff > 0 ? "증가" : "감소"}<span className="t3 num">· {won(Math.abs(diff))}</span></div>
+          : <div className="chg t3">전월 데이터가 없어요</div>}
+      </section>
+      <section className="sec pt0"><BarChart ms={ms} sel={S.an.m} onPick={(m) => set((d) => { d.an.m = m; })} /></section>
+      <div className="gap" />
+      <section className="sec">
+        <div className="sh"><h3>카테고리 분석</h3><span className="t3 sm">{S.an.m}월</span></div>
+        {has ? (
+          <div className="dn">
+            <div className="dn-f"><Donut cats={t.cats} total={t.total} /><div className="dn-c"><small>총 지출</small><b className="num">{man(t.total)}원</b></div></div>
+            <div className="dn-l">{t.cats.map((c) => <button key={c.k} onClick={() => openSheet("cat", c.k)}><i style={{ background: CAT[c.k].col }} /><span>{CAT[c.k].n}</span><b className="num">{p1(c.v, t.total)}%</b><em className="num">{won(c.v)}</em></button>)}</div>
+          </div>
+        ) : <NoMonth set={set} />}
+      </section>
+      {has && top && (
+        <section className="sec pt0"><div className="ai">
+          <div className="ai-h"><Icon n="chat" s={18} /><b>AI 소비 분석</b><span className="t3 xs">시연용 규칙 기반 요약</span></div>
+          <p className="ai-t">이번 달 {CAT[top.k].n} 지출이 가장 많아요.</p>
+          <p className="t2">자주 방문하는 {CAT[top.k].place} 주변의 온통대전 가맹점을 확인해 보세요.</p>
+          <button className="btn sm" onClick={() => ask(`${CAT[top.k].n} 가맹점 추천해 줘`)}>AI 비서에게 가맹점 추천받기</button>
+        </div></section>
+      )}
+      <button className="linkrow" onClick={() => go("/report")}><Icon n="doc" s={20} /><span>12월 월간 소비 리포트 보기</span><Icon n="right" s={18} w={2} /></button>
+      <div style={{ height: 28 }} />
+    </>
+  );
+}
+
+function Cat({ S, t }: { S: AppState; t: Stats }) {
+  const { set, openSheet } = useApp();
+  if (S.an.m !== 12) return <NoMonth set={set} />;
+  return (
+    <section className="sec" style={{ paddingTop: 18 }}>
+      <div className="sh"><h3>카테고리별 지출</h3><span className="tag">예시 데이터</span></div>
+      <p className="sub">카테고리를 누르면 결제 내역과 놓친 혜택을 볼 수 있어요.</p>
+      <div className="cl">{t.cats.map((c) => (
+        <button key={c.k} className="cl-r" onClick={() => openSheet("cat", c.k)}>
+          <span className="ico"><Icon n={CAT[c.k].ic} s={20} /></span>
+          <div className="f1">
+            <div className="rowb"><b>{CAT[c.k].n} <span className="t3 sm">{c.n}건</span></b><b className="num">{won(c.v)}</b></div>
+            <div className="bar thin"><i style={{ width: `${((c.v / t.cats[0].v) * 100).toFixed(1)}%`, background: c.k === "cafe" ? "#B0B8C1" : CAT[c.k].col }} /></div>
+            <div className="rowb xs"><span className="t3">{p1(c.v, t.total)}%</span>{c.miss ? <span className="o">놓친 예상 캐시백 {won(c.miss)}</span> : <span className="t3">놓친 혜택 없음</span>}</div>
+          </div>
+        </button>
+      ))}</div>
+    </section>
+  );
+}
+
+function On({ S, t }: { S: AppState; t: Stats }) {
+  const { set, go } = useApp();
+  if (S.an.m !== 12) return <NoMonth set={set} />;
+  const ms = [...MONTHS_ON, { m: 12, v: t.on }], tot = monthsData(S.tx);
+  return (
+    <>
+      <section className="sec kf" style={{ paddingTop: 18 }}>
+        <div className="t2">온통대전 사용 비율<span className="tag">예시 데이터</span></div>
+        <div className="amt-l num">{p1(t.on, t.total)}%</div>
+        <div className="t2 sm num">{won(t.on)} / 총 지출 {won(t.total)}</div>
+        <div className="split" aria-hidden="true"><i className="o" style={{ width: `${((t.on / t.total) * 100).toFixed(2)}%` }} /><i style={{ width: `${(100 - (t.on / t.total) * 100).toFixed(2)}%` }} /></div>
+        <div className="lg"><span><i style={{ background: "#FF6B00" }} />온통대전 {won(t.on)}</span><span><i style={{ background: "#D1D6DB" }} />일반 결제 {won(t.total - t.on)}</span></div>
+      </section>
+      <div className="gap" />
+      <section className="sec">
+        <div className="sh"><h3>온통대전으로 결제했다면</h3></div>
+        <div className="cmp2"><div><small className="t2">실제 받은 캐시백</small><b className="num">{won(t.got)}</b><span className="tag g">받음</span></div><div><small className="t2">놓친 예상 캐시백</small><b className="num o">{won(t.missed)}</b><span className="tag o">예상</span></div></div>
+        <p className="t3 sm">가맹점에서 다른 카드로 냈거나 근처에 같은 업종 가맹점이 있던 결제 {t.candN}건, {won(t.candSum)}에 일반 캐시백률 13%를 적용한 예상 금액이에요.</p>
+        <button className="btn sec" style={{ marginTop: 14, width: "100%" }} onClick={() => { set((d) => { Object.assign(d.tm, { tab: "list", f: "card", cat: "", u: "", q: "" }); }); go("/transactions"); }}>혜택 비교할 결제 보기</button>
+      </section>
+      <div className="gap" />
+      <section className="sec">
+        <div className="sh"><h3>온통대전 사용량</h3>
+          <div className="vt" role="group" aria-label="보기 전환">{([["cat", "카테고리별"], ["month", "월별"]] as const).map(([k, l]) =>
+            <button key={k} className={S.an.onv === k ? "on" : ""} aria-pressed={S.an.onv === k} onClick={() => set((d) => { d.an.onv = k; })}>{l}</button>)}</div>
+        </div>
+        {S.an.onv === "month" ? (
+          <>
+            <p className="sub">최근 6개월 동안 온통대전으로 결제한 금액이에요.</p>
+            <BarChart ms={ms} sel={12} extra={<div className="bc-x bc-r">{ms.map((x) => { const T = tot.find((y) => y.m === x.m); return <span key={x.m} className="num">{p1(x.v, T ? T.v : 0)}%</span>; })}</div>} />
+            <p className="t3 xs" style={{ marginTop: 6 }}>아랫줄 %는 그달 총 지출 중 온통대전 비율이에요. 7~11월은 시연용 가정 금액이에요.</p>
+          </>
+        ) : (
+          <>
+            <p className="sub">카테고리마다 온통대전으로 낸 비율이에요.</p>
+            {t.cats.map((c) => <div key={c.k} className="onr"><span>{CAT[c.k].n}</span><div className="bar thin"><i style={{ width: `${c.v ? ((c.on / c.v) * 100).toFixed(1) : 0}%`, ...(c.on ? {} : { minWidth: 0 }) }} /></div><b className="num">{p1(c.on, c.v)}%</b></div>)}
+          </>
+        )}
+      </section>
+      <div style={{ height: 12 }} />
+    </>
+  );
+}
 
 export default function AnalysisPage() {
-  const { ok, account } = useGuard({ requireConnected: true });
-  const data = useMyData(account);
-  const months = useMemo(() => (data ? availableMonths(data.transactions) : []), [data]);
-  const [picked, setPicked] = useState<string | null>(null);
-  const month = picked ?? (data ? defaultMonth(data.transactions) : undefined);
-
-  const a = useMemo(() => (data && month ? analyze(data.transactions, data.user.userType, month) : null), [data, month]);
-
-  if (!ok || !data) return <Loading />;
-  if (!a)
-    return (
-      <AppShell title="소비 분석">
-        <Card>연결된 기관에서 불러온 결제 내역이 없어요.</Card>
-      </AppShell>
-    );
-
-  const max = a.byCategory[0]?.total || 1;
-  const limitUse = a.cashback.usedTowardLimit / a.cashback.monthlyLimit;
-  const recent = data.transactions.filter((t) => monthOf(t.paidAt) === month).slice(0, 8);
-
+  const { S, set, openSheet, go } = useApp();
+  const t = stats(S.tx), a = S.an;
   return (
-    <AppShell title="소비 분석">
-      <div className="flex items-center justify-between text-sm">
-        <span className="text-slate-500">
-          {data.user.label} · {data.user.userType}
-        </span>
-        <select className="rounded-lg border border-slate-200 bg-white px-2 py-1" value={month} onChange={(e) => setPicked(e.target.value)}>
-          {months.map((m) => (
-            <option key={m} value={m}>
-              {m.replace("-", "년 ")}월
-            </option>
-          ))}
-        </select>
+    <Screen label="소비 분석">
+      <TopBar title="소비 분석" right={<button className="ib" onClick={() => go("/report")} aria-label="월간 소비 리포트"><Icon n="doc" /></button>} />
+      <div className="mon">
+        <button className="ib" disabled={a.m <= 7} aria-label="이전 달" onClick={() => set((d) => { d.an.m = Math.max(7, d.an.m - 1); })}><Icon n="left" s={20} w={2} /></button>
+        <button className="mon-b" onClick={() => openSheet("month")}>2026년 {a.m}월<Icon n="down" s={16} w={2} /></button>
+        <button className="ib" disabled={a.m >= 12} aria-label="다음 달" onClick={() => set((d) => { d.an.m = Math.min(12, d.an.m + 1); })}><Icon n="right" s={20} w={2} /></button>
       </div>
-
-      <Card className="space-y-3">
-        <div>
-          <p className="text-xs text-slate-500">{Number(a.month.slice(5))}월 지출</p>
-          <p className="text-2xl font-bold">{won(a.total)}</p>
-        </div>
-        <div className="grid grid-cols-2 gap-2 text-sm">
-          <div className="rounded-xl bg-sky-50 p-3">
-            <p className="text-xs text-slate-500">예상 캐시백</p>
-            <p className="font-bold text-sky-700">{won(a.cashback.earned)}</p>
-          </div>
-          <div className="rounded-xl bg-rose-50 p-3">
-            <p className="text-xs text-slate-500">놓친 캐시백</p>
-            <p className="font-bold text-rose-600">{won(a.cashback.missed)}</p>
-          </div>
-        </div>
-        <div>
-          <div className="flex justify-between text-xs text-slate-500">
-            <span>캐시백 한도 {won(a.cashback.monthlyLimit)} 중</span>
-            <span>
-              {won(a.cashback.usedTowardLimit)} 사용 · 기본 {pct(a.cashback.rate)}
-            </span>
-          </div>
-          <div className="mt-1 h-2 overflow-hidden rounded-full bg-slate-100">
-            <div className="h-full bg-sky-600" style={{ width: `${Math.min(100, limitUse * 100)}%` }} />
-          </div>
-          <p className="mt-1 text-xs text-slate-500">남은 한도 {won(a.cashback.remainingLimit)}</p>
-        </div>
-        {a.cashback.missed > 0 && (
-          <p className="rounded-lg bg-rose-50 p-2 text-xs text-rose-700">
-            온통대전 가맹점에서 다른 카드로 결제한 내역이 있어요. 온통대전으로 결제했다면 약 {won(a.cashback.missed)}을 더 받을 수 있었어요.
-          </p>
-        )}
-      </Card>
-
-      <Card className="space-y-3">
-        <p className="text-sm font-semibold">카테고리별 지출</p>
-        {a.byCategory.map((c) => (
-          <div key={c.category} className="space-y-1">
-            <div className="flex justify-between text-sm">
-              <span>
-                {c.category} <span className="text-xs text-slate-400">{c.count}건</span>
-              </span>
-              <span className="font-medium">
-                {won(c.total)} <span className="text-xs text-slate-400">{Math.round(c.share * 100)}%</span>
-              </span>
-            </div>
-            <div className="h-2 rounded-full bg-slate-100">
-              <div className={`h-full rounded-full ${CAT_COLOR[c.category]}`} style={{ width: `${(c.total / max) * 100}%` }} />
-            </div>
-          </div>
-        ))}
-        <Link href={`/recommend?category=${a.byCategory[0].category}`} className="block rounded-xl bg-sky-600 py-3 text-center text-sm font-semibold text-white">
-          {a.byCategory[0].category} 가맹점 추천 받기
-        </Link>
-      </Card>
-
-      {a.repeats.length > 0 && (
-        <Card className="space-y-2">
-          <p className="text-sm font-semibold">반복 소비</p>
-          {a.repeats.map((r) => (
-            <div key={r.merchantName} className="flex justify-between text-sm">
-              <span>
-                {r.merchantName} <span className="text-xs text-slate-400">{r.category}</span>
-              </span>
-              <span className="text-slate-600">
-                {r.count}회 · {won(r.total)}
-              </span>
-            </div>
-          ))}
-        </Card>
-      )}
-
-      <Card className="space-y-2">
-        <p className="text-sm font-semibold">최근 결제</p>
-        {recent.map((t) => {
-          const m = MERCHANT_BY_ID.get(t.merchantId);
-          return (
-            <div key={t.id} className="flex items-center justify-between border-b border-slate-50 py-1.5 text-sm last:border-0">
-              <div>
-                <p>
-                  {t.merchantName}{" "}
-                  {!m?.isOntong && <span className="rounded bg-slate-100 px-1 text-[10px] text-slate-500">비가맹점</span>}
-                </p>
-                <p className="text-xs text-slate-400">
-                  {new Date(t.paidAt).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })} · {t.industry} ·{" "}
-                  {INSTITUTIONS.find((i) => i.id === t.institutionId)?.name}
-                </p>
-              </div>
-              <span className="font-medium">{won(t.amount)}</span>
-            </div>
-          );
-        })}
-      </Card>
-      <p className="text-center text-[11px] text-slate-400">예상 캐시백은 규칙 데이터로 계산한 추정치예요. 실제 지급액과 다를 수 있어요.</p>
-    </AppShell>
+      <div className="tabs" role="tablist">{([["month", "월별"], ["cat", "카테고리별"], ["on", "온통대전"]] as const).map(([k, l]) =>
+        <button key={k} role="tab" aria-selected={a.tab === k} className={a.tab === k ? "on" : ""} onClick={() => set((d) => { d.an.tab = k; })}>{l}</button>)}</div>
+      <div className="bd">{a.tab === "month" ? <Month S={S} t={t} /> : a.tab === "cat" ? <Cat S={S} t={t} /> : <On S={S} t={t} />}</div>
+      <TabBar active="/analysis" />
+    </Screen>
   );
 }

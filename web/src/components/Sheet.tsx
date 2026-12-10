@@ -1,0 +1,206 @@
+"use client";
+
+/** 아래에서 올라오는 시트(시안의 SH)와 알림 토스트 */
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { CAT, CO, GU, MER, PL, RATE, UT, type CatKey, type Place } from "@/data/mockup";
+import { dist, fmt, merIc, stats, sum, won } from "@/lib/cashback";
+import { registerRows, useApp, type AppState } from "@/lib/appState";
+import { Empty, Note } from "@/components/AppFrame";
+import { Icon, NaverMark } from "@/components/Icon";
+import { MerchantRow, TxRow } from "@/components/parts";
+
+/** 시트 껍데기: 손잡이, 제목, 닫기, 본문, 아래 버튼 */
+export function SheetShell({ title, children, foot }: { title: ReactNode; children: ReactNode; foot?: ReactNode }) {
+  const { closeSheet } = useApp();
+  const ref = useRef<HTMLButtonElement>(null);
+  useEffect(() => { const t = setTimeout(() => ref.current?.focus({ preventScroll: true }), 60); return () => clearTimeout(t); }, []);
+  return (
+    <>
+      <div className="sh-g" />
+      <div className="sh-h"><h3>{title}</h3><button ref={ref} className="ib" onClick={closeSheet} aria-label="닫기"><Icon n="x" s={22} /></button></div>
+      <div className="sh-b">{children}</div>
+      {foot && <div className="sh-f">{foot}</div>}
+    </>
+  );
+}
+const Tgl = ({ on, l, d, onClick }: { on: boolean; l: string; d?: string; onClick: () => void }) => (
+  <button className="trow" role="switch" aria-checked={on} onClick={onClick}>
+    <div className="f1"><b>{l}</b>{d && <small>{d}</small>}</div><i className={`tg${on ? " on" : ""}`} />
+  </button>
+);
+const Radio = ({ on, l, d, onClick }: { on: boolean; l: string; d?: string; onClick: () => void }) => (
+  <button className={`opt${on ? " on" : ""}`} role="radio" aria-checked={on} onClick={onClick}>
+    <div className="f1"><b>{l}</b>{d && <small>{d}</small>}</div><i className="rad" />
+  </button>
+);
+const Rule = ({ t, children }: { t: string; children: ReactNode }) => <div className="rule"><b>{t}</b><p>{children}</p></div>;
+
+/** "a:결제id:가게id"면 그 결제 금액으로 예상 캐시백을 보여 줘요 */
+function merById(S: AppState, id: string): Place {
+  const p = PL.find((m) => m.id === id);
+  if (p) return p;
+  const [, tid, mid] = String(id).split(":");
+  const tx = S.tx.find((t) => t.id === tid), a = tx && PL.find((m) => m.id === mid);
+  return a && tx ? { ...a, id, why: `${tx.n}에서 ${dist(a.d)} 거리, ${a.t} 업종`, amt: tx.a } : MER[0];
+}
+
+function SheetBody() {
+  const app = useApp();
+  const { S, set, sheet, closeSheet, openSheet, showToast, naver, ask, go } = app;
+  if (!sheet) return null;
+  const b = sheet.b ?? "";
+  const t = stats(S.tx);
+  const tog = <K extends "ns" | "sec">(g: K, k: keyof AppState[K]) => set((d) => { (d[g] as Record<string, boolean>)[k as string] = !(d[g] as Record<string, boolean>)[k as string]; });
+  const toTm = (patch: Partial<AppState["tm"]>) => { set((d) => { Object.assign(d.tm, { tab: "list", f: "all", cat: "", u: "", q: "" }, patch); }); go("/transactions"); };
+
+  switch (sheet.k) {
+    case "region":
+      return <SheetShell title="지역 선택"><p className="t2 sm" style={{ marginBottom: 12 }}>가맹점 추천과 혜택 안내의 기준이 돼요.</p>
+        <div className="opts" role="radiogroup">{GU.map((g) => <Radio key={g} on={S.region === g} l={`대전 ${g}`} onClick={() => { set((d) => { d.region = g; }); closeSheet(); showToast(g === "유성구" ? "지역을 대전 유성구로 바꿨어요" : `대전 ${g}로 바꿨어요. 시연 가맹점은 유성구에만 있어요`); }} />)}</div></SheetShell>;
+    case "utype":
+      return <SheetShell title="사용자 유형"><p className="t2 sm" style={{ marginBottom: 12 }}>유형에 따라 적용되는 캐시백이 달라질 수 있어요(시연용).</p>
+        <div className="opts" role="radiogroup">{UT.map(([n, d]) => <Radio key={n} on={S.utype === n} l={n} d={d} onClick={() => { set((x) => { x.utype = n; }); closeSheet(); showToast(`사용자 유형을 '${n}'(으)로 바꿨어요`); }} />)}</div></SheetShell>;
+    case "missed":
+      return <SheetShell title={`놓친 캐시백 ${won(t.missed)}`} foot={<button className="btn pri" onClick={() => toTm({ f: "card" })}>비교할 결제 보기</button>}>
+        <p className="t2 sm" style={{ marginBottom: 6 }}>가맹점에서 다른 카드로 냈거나 근처에 같은 업종 가맹점이 있던 결제 {t.candN}건({won(t.candSum)})에 13%를 적용한 예상 금액이에요. 지급된 돈이 아니에요.</p>
+        <div className="kv">{t.cats.filter((c) => c.miss).map((c) => <div key={c.k}><dt style={{ display: "flex", alignItems: "center", gap: 8 }}><Icon n={CAT[c.k].ic} s={18} />{CAT[c.k].n}</dt><dd className="num o">{won(c.miss)}</dd></div>)}
+          <div><dt><b style={{ color: "#191F28" }}>합계</b></dt><dd className="num o" style={{ fontSize: 17 }}>{won(t.missed)}</dd></div></div></SheetShell>;
+    case "cat": {
+      const k = b as CatKey, c = t.cats.find((x) => x.k === k);
+      if (!c) return <SheetShell title={CAT[k].n}><Empty ic="receipt" t="이 카테고리 결제가 없어요" d="다른 카테고리를 골라 보세요." /></SheetShell>;
+      const L = t.tx.filter((x) => x.c === k).sort((a, z) => z.d - a.d || z.h.localeCompare(a.h));
+      return <SheetShell title={<>{CAT[k].n} <span className="num">{won(c.v)}</span></>} foot={<button className="btn pri" onClick={() => toTm({ cat: k })}>결제 내역에서 보기</button>}>
+        <div className="cmp2" style={{ marginBottom: 4 }}><div><small className="t2">결제</small><b className="num">{c.n}건</b><small className="t3">온통대전 {c.onN}건</small></div><div><small className="t2">놓친 예상 캐시백</small><b className="num o">{won(c.miss)}</b><span className="tag o">예상</span></div></div>
+        <div style={{ margin: "0 -22px" }}>{L.map((x) => <TxRow key={x.id} x={x} />)}</div></SheetShell>;
+    }
+    case "month":
+      return <SheetShell title="기간 선택"><div className="opts" role="radiogroup">{[12, 11, 10, 9, 8, 7].map((m) => <Radio key={m} on={S.an.m === m} l={`2026년 ${m}월`} d={m === 12 ? "예시 결제 내역이 있는 달" : "월 합계만 있어요(시연용 가정)"} onClick={() => { set((d) => { d.an.m = m; }); closeSheet(); }} />)}</div></SheetShell>;
+    case "merchant": {
+      const m = merById(S, b), sv = S.saved.includes(m.id), amt = m.amt || 20000;
+      return <SheetShell title={m.n} foot={<>
+        <button className="btn sec" onClick={() => { set((d) => { d.saved = sv ? d.saved.filter((x) => x !== m.id) : [...d.saved, m.id]; }); showToast(sv ? "저장을 해제했어요" : "저장한 가맹점에 담았어요"); }}>{sv ? "저장 해제" : "저장하기"}</button>
+        <button className="btn pri" onClick={() => naver(m.n, true)}><Icon n="route" s={20} />길찾기</button></>}>
+        <div className="md-top"><span className="ico lg"><Icon n={merIc(m)} s={24} /></span><div className="f1"><b>{m.t} · {dist(m.d)}</b><small className="t3">대전 {S.region} · 시연용 위치</small></div></div>
+        <div className="md-rate"><div><small className="t2">캐시백</small><b className="num o">{m.r}%</b>{m.r >= 15 ? <span className="tag o">우대 가맹점</span> : <span className="tag">일반 가맹점</span>}</div>
+          <div><small className="t2">{won(amt)} 결제 시</small><b className="num">{won(Math.round((amt * m.r) / 100))}</b><span className="tag">예상</span></div></div>
+        <dl className="kv"><div><dt>영업시간</dt><dd>{m.hrs} <span className="t3 xs">시연용</span></dd></div><div><dt>결제 수단</dt><dd>온통대전 카드</dd></div></dl>
+        <Note>실제 서비스에서는 공공데이터포털 &apos;대전광역시_온통대전 가맹점 정보&apos;를 기준으로 보여 줘요. 지금 가게 이름과 위치는 시연용이에요.</Note></SheetShell>;
+    }
+    case "saved": {
+      const L = MER.filter((m) => S.saved.includes(m.id));
+      return <SheetShell title={<>저장한 가맹점 <span className="t3 num">{L.length}</span></>}>
+        {L.length ? <div className="lst">{L.map((m) => <MerchantRow key={m.id} m={m} save />)}</div>
+          : <Empty ic="bookmark" t="저장한 가맹점이 없어요" d="AI 비서가 추천한 가게에서 저장 버튼을 눌러 보세요." btn="AI 비서에게 추천받기" onClick={() => ask("내 주변 캐시백 높은 가게 알려줘.")} />}</SheetShell>;
+    }
+    case "rules":
+      return <SheetShell title="혜택 규칙">
+        <Rule t="일반 캐시백 13%">온통대전 가맹점에서 온통대전 카드로 결제하면 결제 금액의 13%를 돌려받아요.</Rule>
+        <Rule t="우대 캐시백 15~16%">전통시장 같은 우대 가맹점에서는 더 높은 비율이 적용돼요.</Rule>
+        <Rule t="월 혜택 적용 한도 700,000원">한 달 동안 캐시백이 붙는 결제 금액의 한도예요. 한도를 넘은 결제에는 캐시백이 붙지 않아요.</Rule>
+        <Rule t="실제 캐시백과 예상 캐시백">실제 캐시백은 이미 받은 돈, 예상 캐시백은 &apos;그때 가맹점에서 온통대전으로 냈다면&apos; 받았을 돈이에요. 예상 금액은 지급되지 않아요.</Rule>
+        <div className="calc">계산 예시: 20,000원 × 13% = <b>2,600원</b></div>
+        <Note>모든 규칙과 비율은 시연용 데이터예요. 실제 온통대전 정책과 다를 수 있어요.</Note></SheetShell>;
+    case "nset":
+      return <SheetShell title="맞춤 알림 설정">
+        <Tgl on={S.ns.missed} l="놓친 캐시백 알림" d="결제 뒤 더 받을 수 있었던 혜택을 알려 줘요" onClick={() => tog("ns", "missed")} />
+        <Tgl on={S.ns.limit} l="한도 알림" d="혜택 적용 한도를 80% 넘게 쓰면 알려 줘요" onClick={() => tog("ns", "limit")} />
+        <Tgl on={S.ns.rec} l="추천 가맹점 알림" d="자주 가는 곳 주변 가맹점을 알려 줘요" onClick={() => tog("ns", "rec")} />
+        <Tgl on={S.ns.report} l="월간 리포트 알림" d="매달 1일에 지난달 리포트를 보내요" onClick={() => tog("ns", "report")} />
+        <Tgl on={S.ns.night} l="밤 9시~아침 8시 알림 받기" onClick={() => tog("ns", "night")} /></SheetShell>;
+    case "tmcat":
+      return <SheetShell title="카테고리 선택"><div className="opts" role="radiogroup">
+        <Radio on={!S.tm.cat} l="전체" onClick={() => { set((d) => { d.tm.cat = ""; }); closeSheet(); }} />
+        {CO.map((k) => <Radio key={k} on={S.tm.cat === k} l={CAT[k].n} onClick={() => { set((d) => { d.tm.cat = k; }); closeSheet(); }} />)}</div></SheetShell>;
+    case "upcat": {
+      const i = +b, r = S.up.rows[i];
+      return <SheetShell title="카테고리 수정"><p className="t2 sm" style={{ marginBottom: 12 }}>{r.n} · {won(r.a)}</p>
+        <div className="opts" role="radiogroup">{CO.map((k) => <Radio key={k} on={r.c === k} l={CAT[k].n} onClick={() => { set((d) => { d.up.rows[i].c = k; }); closeSheet(); }} />)}</div></SheetShell>;
+    }
+    case "dup": {
+      const D = S.up.rows.filter((r) => r.dup);
+      return <SheetShell title="중복된 내역이 있어요" foot={<>
+        <button className="btn sec" onClick={() => { set((d) => registerRows(d, false)); closeSheet(); }}>모두 등록</button>
+        <button className="btn pri" onClick={() => { set((d) => registerRows(d, true)); closeSheet(); }}>중복 빼고 등록</button></>}>
+        <p className="t2" style={{ marginBottom: 8 }}>이미 등록된 결제와 날짜·가게·금액이 같은 내역이 {D.length}건 있어요.</p>
+        <div style={{ margin: "0 -22px" }}>{D.map((r, i) => <div key={i} className="tx"><span className="ico"><Icon n={(CAT[r.c] || CAT.none).ic} s={18} /></span><div className="f1"><b>{r.n}</b><small className="num">{r.m}월 {r.d}일 · {won(r.a)}</small></div><span className="tag">중복</span></div>)}</div></SheetShell>;
+    }
+    case "txon": {
+      const x = S.tx.find((z) => z.id === b)!;
+      return <SheetShell title="이미 캐시백을 받은 결제예요" foot={<button className="btn pri" onClick={closeSheet}>확인</button>}>
+        <div className="paid" style={{ marginTop: 4 }}><div className="paid-r"><span className="ico"><Icon n={CAT[x.c].ic} s={20} /></span><div className="f1"><b>{x.n}</b><small>{x.m}월 {x.d}일 {x.h} · 온통대전</small></div><b className="num">{won(x.a)}</b></div>
+          <div className="paid-b"><span className="t2">받은 캐시백</span><b className="num g">{won(Math.round(x.a * RATE))}</b><span className="tag g">13%</span></div></div>
+        <Note ic="checkc">이 결제는 이미 혜택을 챙겼어요. 비교할 필요가 없어요.</Note></SheetShell>;
+    }
+    case "txna": {
+      const x = S.tx.find((z) => z.id === b)!;
+      return <SheetShell title="비교할 가맹점이 없어요" foot={<button className="btn pri" onClick={closeSheet}>확인</button>}>
+        <div className="paid" style={{ marginTop: 4 }}><div className="paid-r"><span className="ico"><Icon n={(CAT[x.c] || CAT.none).ic} s={20} /></span><div className="f1"><b>{x.n}</b><small>{x.m}월 {x.d}일 {x.h} · 일반 결제</small></div><b className="num">{won(x.a)}</b></div></div>
+        <Empty ic="store" t={x.x || "비교 대상 아님"} d="온라인·앱 결제이거나 근처에 같은 업종 가맹점이 없어 혜택 비교에서 뺐어요." /></SheetShell>;
+    }
+    case "why": {
+      const L = t.tx.filter((x) => x.c === "cafe");
+      return <SheetShell title="답변 근거">
+        <p className="t2 sm" style={{ marginBottom: 6 }}>등록된 12월 결제 내역 중 &apos;카페&apos;로 분류된 {L.length}건을 썼어요.</p>
+        <div style={{ margin: "0 -22px" }}>{L.map((x) => <TxRow key={x.id} x={x} />)}</div>
+        <div className="calc"><span className="num">{L.map((x) => fmt(x.a)).join(" + ")} = {won(sum(L, (x) => x.a))}</span><br />캐시백 없는 결제 {won(sum(L.filter((x) => x.p !== "on"), (x) => x.a))} × 13% = <b>{won(Math.round(sum(L.filter((x) => x.p !== "on" && x.mc), (x) => x.a) * RATE))}</b></div>
+        <Note>캐시백률 13%는 시연용 정책이에요. 이 답변은 규칙으로 만든 시연용 응답이에요.</Note></SheetShell>;
+    }
+    case "history":
+      return <SheetShell title="이전 대화">
+        {[["이번 달 소비 분석해 줘.", "12월 8일"], ["전통시장도 캐시백 돼?", "12월 6일"], ["카페 대신 갈 만한 곳 알려줘.", "12월 3일"]].map(([q, d]) =>
+          <button key={q} className="trow" onClick={() => ask(q)}><Icon n="chat" s={20} /><div className="f1"><b>{q}</b><small>{d}</small></div><Icon n="right" s={16} w={2} /></button>)}
+        <Note ic="clock">대화는 작성 시점부터 7일 동안 보관되고, 그 뒤에는 자동으로 지워져요.</Note></SheetShell>;
+    case "link":
+      return <SheetShell title="연동">
+        <p className="t2 sm" style={{ marginBottom: 10 }}>카드·계좌 연결은 기관마다 따로 동의를 받아요. 지금은 실제 금융정보 대신 예시 결제 내역을 불러와요.</p>
+        {([["on", "온통대전", "card"], ["card", "카드사", "card"], ["bank", "은행", "bank"]] as const).map(([k, n, i]) =>
+          <div key={k} className="trow"><Icon n={i} s={22} /><div className="f1"><b>{n}</b><small>{S.links[k] ? "연결됨 · 예시 데이터" : "연결 안 됨"}</small></div>
+            <button className={`btn sm ${S.links[k] ? "sec" : "o"}`} onClick={() => { const v = !S.links[k]; set((d) => { d.links[k] = v; }); showToast(v ? "연결했어요(시연용 표시)" : k === "on" ? "연결을 해제했어요. 시연에서는 예시 데이터가 남아 있어요" : "연결을 해제했어요"); }}>{S.links[k] ? "해제" : "연결"}</button></div>)}
+        <Note ic="shield">카드번호·계좌번호·인증서 비밀번호는 챙겼슈?가 받거나 저장하지 않아요. 연결을 해제하면 그 기관에서 불러온 내역이 지워져요.</Note></SheetShell>;
+    case "security":
+      return <SheetShell title="개인정보 및 보안">
+        <Tgl on={S.sec.lock} l="앱 잠금" d="앱을 열 때 비밀번호 6자리를 입력해요" onClick={() => tog("sec", "lock")} />
+        <Tgl on={S.sec.bio} l="생체 인증" d="지문이나 얼굴로 잠금을 풀어요" onClick={() => tog("sec", "bio")} /></SheetShell>;
+    case "guide":
+      return <SheetShell title="서비스 이용 안내">
+        <Rule t="챙겼슈?는 무료예요">공공·지역화폐 사업 예산으로 운영하는 것으로 가정했어요.</Rule>
+        <Rule t="예시 데이터로 시연해요">금융정보 연동 허가 전이라 결제 내역·가맹점·캐시백률은 모두 예시예요. 화면의 &apos;예시 데이터&apos; 표시를 확인해 주세요.</Rule>
+        <Rule t="예상 캐시백은 지급되지 않아요">&apos;더 받을 수 있었던 금액&apos;을 보여 줄 뿐, 실제로 돌려받는 돈이 아니에요.</Rule>
+        <Rule t="내 데이터는 나만 봐요">다른 사용자의 결제 내역은 볼 수 없어요. 동의와 철회 기록은 남겨 둬요.</Rule>
+        <Rule t="AI 비서 대화 7일 보관">작성 시점부터 7일이 지나면 자동으로 지워져요.</Rule></SheetShell>;
+    case "cs":
+      return <SheetShell title="고객센터"><Rule t="자주 묻는 질문">캐시백 지급 시기, 한도, 가맹점 찾기</Rule><Rule t="1:1 문의">시연용 화면이라 실제로 연결되지 않아요.</Rule></SheetShell>;
+    case "profile":
+      return <SheetShell title="내 정보">
+        <dl className="kv"><div><dt>이름</dt><dd>한밭 님</dd></div><div><dt>본인인증</dt><dd><span className="tag g">완료</span></dd></div>
+          <div><dt>지역</dt><dd><button onClick={() => openSheet("region")}>대전 {S.region}<Icon n="right" s={16} w={2} /></button></dd></div>
+          <div><dt>사용자 유형</dt><dd><button onClick={() => openSheet("utype")}>{S.utype}<Icon n="right" s={16} w={2} /></button></dd></div></dl>
+        <Note>시연용 화면이라 실제 개인정보는 보여 주거나 저장하지 않아요.</Note></SheetShell>;
+    case "share":
+      return <SheetShell title="리포트 공유">
+        <button className="trow" onClick={async () => { try { await navigator.clipboard.writeText(location.origin + "/report"); showToast("링크를 복사했어요"); } catch { showToast("복사하지 못했어요. 주소창의 링크를 써 주세요"); } }}>
+          <Icon n="link" s={22} /><div className="f1"><b>링크 복사</b><small>시연에서는 이 화면 주소를 복사해요</small></div></button>
+        <button className="trow" onClick={() => showToast("웹앱에서는 이미지 저장을 아직 만들지 않았어요")}><Icon n="upload" s={22} /><div className="f1"><b>이미지로 저장</b><small>준비 중(시연)</small></div></button></SheetShell>;
+  }
+}
+
+/** 시트와 토스트를 화면 위에 띄우는 곳(앱 틀 안에 한 번만 둬요) */
+export function Overlays() {
+  const { sheet, closeSheet, toast } = useApp();
+  const [shown, setShown] = useState(false);
+  useEffect(() => { const r = requestAnimationFrame(() => setShown(!!sheet)); return () => cancelAnimationFrame(r); }, [sheet]);
+  useEffect(() => {
+    const f = (e: KeyboardEvent) => { if (e.key === "Escape") closeSheet(); };
+    addEventListener("keydown", f); return () => removeEventListener("keydown", f);
+  }, [closeSheet]);
+  return (
+    <>
+      <div id="ov" className={sheet && shown ? "show" : ""}>
+        {sheet && <><div className="scrim" onClick={closeSheet} /><div className="sheet" role="dialog" aria-modal="true"><SheetBody /></div></>}
+      </div>
+      <div id="tst" role="status" aria-live="polite" className={`${toast ? "show" : ""}${toast?.naver ? " nv" : ""}`}>
+        {toast?.naver ? <><span className="nvm"><NaverMark /></span><span>네이버 지도에 연결해요 · {toast.naver.name} {toast.naver.route ? "길찾기" : "위치"}<small>시연에서는 실제 지도가 열리지 않아요</small></span></> : toast?.msg}
+      </div>
+    </>
+  );
+}

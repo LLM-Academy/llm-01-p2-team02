@@ -1,118 +1,99 @@
 "use client";
 
+/**
+ * 혜택 비교: /recommend/결제id (예: /recommend/t16).
+ * 내가 결제한 가게와 주변 대체 가맹점의 캐시백을 비교해요.
+ */
 import { useParams } from "next/navigation";
-import { Suspense, useEffect, useMemo, useState } from "react";
-import { AppShell, Button, Card, Loading, useGuard } from "@/components/ui";
-import { DONGS, MERCHANT_BY_ID } from "@/data/merchants";
-import { rateFor, ruleFor } from "@/data/rules";
-import { analyze, defaultMonth, pct, won } from "@/lib/analysis";
-import { distanceKm } from "@/lib/recommend";
-import { useMyData } from "@/lib/useMyData";
+import { Suspense } from "react";
+import { CAT, RATE } from "@/data/mockup";
+import { altsFor, cmpSel, dist, wd, won } from "@/lib/cashback";
+import { useApp } from "@/lib/appState";
+import { Empty, Note, Screen, TopBar } from "@/components/AppFrame";
+import { Icon } from "@/components/Icon";
+import { UpChips } from "@/components/parts";
 
-function MerchantDetailInner() {
+function CompareInner() {
   const { id } = useParams<{ id: string }>();
-  const { ok, account, logEvent } = useGuard({ requireConnected: true });
-  const data = useMyData(account);
-  const m = MERCHANT_BY_ID.get(id);
-  const [msg, setMsg] = useState("");
+  const { S, set, openSheet, naver, go } = useApp();
+  const tx = S.tx.find((t) => t.id === id);
+  const C = tx ? cmpSel(tx, S.cmp.u, S.cmp.sel) : null;
+  const sel = tx && C ? C.sel || altsFor(tx)[0] : undefined;
 
-  const analysis = useMemo(() => {
-    if (!data) return null;
-    const mo = defaultMonth(data.transactions);
-    return mo ? analyze(data.transactions, data.user.userType, mo) : null;
-  }, [data]);
-
-  useEffect(() => {
-    if (ok && m) logEvent("추천 상세 조회", m.id);
-    // 상세 화면 진입 1회만 기록
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ok, m?.id]);
-
-  if (!ok || !account || !data) return <Loading />;
-  if (!m)
+  if (!tx || !C || !sel)
     return (
-      <AppShell title="가맹점" back="/recommend">
-        <Card>가맹점을 찾을 수 없어요.</Card>
-      </AppShell>
+      <Screen label="혜택 비교">
+        <TopBar title="혜택 비교" back />
+        <div className="bd"><Empty ic="store" t="주변에 같은 업종 가맹점이 없어요" d="이 결제는 비교할 가맹점을 찾지 못했어요." btn="결제 내역으로" onClick={() => go("/transactions")} /></div>
+      </Screen>
     );
 
-  const rule = ruleFor(new Date());
-  const rate = rateFor(rule, data.user.userType, m.type);
-  const base = DONGS.find((d) => d.name === account.prefs.baseDong) ?? DONGS[0];
-  const dist = distanceKm(base.lat, base.lng, m.lat, m.lng);
-  const catSpend = analysis?.byCategory.find((c) => c.category === m.category)?.total ?? 0;
-  const expected = Math.round(Math.min(catSpend, analysis?.cashback.monthlyLimit ?? 0) * rate);
-
-  async function share() {
-    const text = `${m!.name} (${m!.address}) — 온통대전 캐시백 ${pct(rate)}`;
-    logEvent("추천 공유", m!.id);
-    if (navigator.share) await navigator.share({ title: m!.name, text }).catch(() => {});
-    else {
-      await navigator.clipboard.writeText(text);
-      setMsg("공유 문구를 복사했어요.");
-    }
-  }
+  const alts = C.L, u = C.u, amt = tx.a, got = tx.p === "on" ? Math.round(amt * RATE) : 0;
+  const ex = (r: number) => Math.round((amt * r) / 100), exp = ex(sel.r);
+  const max = Math.max(...alts.map((a) => ex(a.r)), exp, got, 1);
 
   return (
-    <AppShell title={m.name} back="/recommend">
-      <Card className="space-y-3">
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-lg font-bold">{m.name}</p>
-            <p className="text-sm text-slate-500">
-              {m.category} · {m.industry} · {m.type}
-            </p>
+    <Screen label="혜택 비교">
+      <TopBar title="혜택 비교" back right={<span className="rt"><span className="tag" style={{ marginRight: 12 }}>예시 데이터</span></span>} />
+      <div className="bd">
+        <section className="sec" style={{ paddingTop: 8, paddingBottom: 20 }}>
+          <div className="lbl">내가 결제한 가게</div>
+          <div className="paid">
+            <div className="paid-r"><span className="ico"><Icon n={CAT[tx.c]?.ic || "help"} s={20} /></span><div className="f1"><b>{tx.n}</b><small>{tx.m}월 {tx.d}일 ({wd(tx.y, tx.m, tx.d)}) {tx.h} · {tx.p === "on" ? "온통대전" : "다른 카드"}</small></div><b className="num">{won(amt)}</b></div>
+            <div className="paid-b"><span className="t2">실제 받은 캐시백</span><b className="num">{won(got)}</b>{!got && <span className="tag">온통대전 미사용</span>}</div>
           </div>
-          <span className="rounded-xl bg-sky-50 px-3 py-2 text-lg font-bold text-sky-700">{pct(rate)}</span>
-        </div>
-        <p className="text-sm text-slate-600">{m.address}</p>
-        <p className="text-sm text-slate-600">
-          {account.prefs.baseDong}에서 약 {dist.toFixed(1)}km
-        </p>
-        <div className="rounded-xl bg-slate-50 p-3 text-sm">
-          {analysis ? Number(analysis.month.slice(5)) : ""}월 {m.category} 지출 {won(catSpend)}만큼 여기서 온통대전으로 쓰면
-          <br />
-          예상 캐시백 <b className="text-sky-700">{won(expected)}</b> (월 한도 반영)
-        </div>
-        <p className="text-[11px] text-slate-400">
-          요율은 {rule.from}~{rule.to} 규칙 기준이에요.{" "}
-          <a className="underline" href={rule.source} target="_blank" rel="noreferrer">
-            공식 누리집에서 확인
-          </a>
-        </p>
-      </Card>
-
-      <div className="grid grid-cols-2 gap-2">
-        <a
-          href={`https://map.kakao.com/link/to/${encodeURIComponent(m.name)},${m.lat},${m.lng}`}
-          target="_blank"
-          rel="noreferrer"
-          onClick={() => logEvent("길찾기", m.id)}
-          className="rounded-xl bg-slate-800 py-3 text-center text-sm font-semibold text-white"
-        >
-          길찾기
-        </a>
-        <Button variant="ghost" onClick={share}>
-          공유
-        </Button>
+        </section>
+        <section className="msg" aria-live="polite">
+          <p className="m1">같은 금액으로</p><p className="m2"><b className="num">{won(exp - got)}</b>더</p><p className="m3">챙길 수 있었어요.</p>
+          <p className="t2 sm">{sel.n}에서 {won(amt)}을 결제했을 때의 예상 캐시백이에요.</p>
+        </section>
+        <section className="cbars" aria-label="캐시백 비교 그래프">
+          <div className="cb"><div className="cb-l"><small>기존 방문 가게</small><b>{tx.n}</b></div><div className="cb-t"><i style={{ width: `${((got / max) * 100).toFixed(1)}%` }} /></div><b className="cb-v num t3">{won(got)}</b></div>
+          <div className="cb on"><div className="cb-l"><small>추천 가맹점</small><b>{sel.n}</b></div><div className="cb-t"><i style={{ width: `${((exp / max) * 100).toFixed(1)}%` }} /></div><b className="cb-v num o">{won(exp)}</b></div>
+        </section>
+        <div className="gap" />
+        <section className="sec">
+          <div className="sh"><h3>주변 대체 가맹점</h3><span className="t3 sm">{alts.length}곳</span></div>
+          <p className="sub">결제한 가게 근처의 온통대전 가맹점을 업종별로 볼 수 있어요. 처음에는 결제한 가게와 같은 업종을 보여 줘요. 가게를 누르면 지도 보기가 나와요.</p>
+          <UpChips cur={u} onPick={(k) => set((d) => { d.cmp = { u: k, sel: "" }; })} />
+          <div className="alts" role="radiogroup" aria-label="추천 가맹점 선택">
+            {alts.length ? alts.map((a, i) => {
+              const on = a.id === sel.id;
+              return (
+                <div key={a.id} className={`altw${on ? " on" : ""}`}>
+                  <button className={`alt${on ? " on" : ""}`} role="radio" aria-checked={on} onClick={() => set((d) => { d.cmp.sel = a.id; })}>
+                    <span className="no">{i + 1}</span>
+                    <div className="f1"><b>{a.n}</b><small>{a.t} · {dist(a.d)} · 캐시백 {a.r}%</small></div>
+                    <div className="ae"><small>예상 캐시백</small><b className="num">{won(ex(a.r))}</b></div>
+                  </button>
+                  {on && <button className="mapgo" onClick={() => naver(a.n, false)}><Icon n="map" s={18} /><span>지도 보기</span><small>네이버 지도</small></button>}
+                </div>
+              );
+            }) : <p className="t3 sm" style={{ padding: "8px 0 4px" }}>이 업종은 근처 가맹점이 없어요. 다른 업종을 골라 보세요.</p>}
+          </div>
+          {!u && <p className="t3 xs" style={{ marginTop: 10 }}>전체에서는 가까운 10곳만 보여 줘요.</p>}
+        </section>
+        <div className="gap" />
+        <section className="sec">
+          <div className="sh"><h3>실질 지출 비교</h3></div>
+          <table className="ct">
+            <thead><tr><th /><th scope="col">기존 가게</th><th scope="col" className="o">추천 가맹점</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">결제 금액</th><td>{won(amt)}</td><td className="hl">{won(amt)}</td></tr>
+              <tr><th scope="row">캐시백</th><td>{won(got)}</td><td className="hl o">−{won(exp)} <small>예상</small></td></tr>
+              <tr className="tot"><th scope="row">캐시백 반영<br />실질 지출</th><td>{won(amt - got)}</td><td className="hl"><b>{won(amt - exp)}</b></td></tr>
+            </tbody>
+          </table>
+          <Note>동일 금액 결제 및 혜택 적용 조건 충족 시 예상 금액입니다. 실제 지급 금액과 다를 수 있고, 캐시백률은 시연용 데이터예요.</Note>
+        </section>
+        <div style={{ height: 8 }} />
       </div>
-      <Button
-        onClick={() => {
-          logEvent("이용 의향", m.id);
-          setMsg("저장했어요. 다음에 들러 보세요!");
-        }}
-      >
-        여기 가볼래요
-      </Button>
-      {msg && <p className="text-center text-sm text-sky-700">{msg}</p>}
-    </AppShell>
+      <div className="cta"><button className="btn pri" onClick={() => openSheet("merchant", `a:${tx.id}:${sel.id}`)}>추천 가맹점 자세히 보기</button></div>
+    </Screen>
   );
 }
 
-export default function MerchantDetail() {
-  return (
-    <Suspense>
-      <MerchantDetailInner />
-    </Suspense>
-  );
+/** 주소의 결제 id는 실행할 때만 알 수 있어서 Suspense로 감싸요 */
+export default function ComparePage() {
+  return <Suspense fallback={<section className="screen" />}><CompareInner /></Suspense>;
 }

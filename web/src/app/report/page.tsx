@@ -1,0 +1,46 @@
+"use client";
+
+/** 월간 소비 리포트 */
+import { CAT } from "@/data/mockup";
+import { monthsData, p1, stats, won } from "@/lib/cashback";
+import { useApp } from "@/lib/appState";
+import { Screen, TopBar } from "@/components/AppFrame";
+import { Icon } from "@/components/Icon";
+import { BarChart } from "@/components/parts";
+
+export default function ReportPage() {
+  const { S, openSheet, ask } = useApp();
+  const t = stats(S.tx), ms = monthsData(S.tx), top = t.cats[0], pot = t.got + t.missed;
+  const fm = (t.cats.find((c) => c.k === "food")?.miss ?? 0) + (t.cats.find((c) => c.k === "cafe")?.miss ?? 0);
+  return (
+    <Screen label="월간 소비 리포트">
+      <TopBar title="월간 소비 리포트" back right={<span className="rt"><button className="ib" onClick={() => openSheet("share")} aria-label="공유"><Icon n="share" /></button></span>} />
+      <div className="bd">
+        <section className="rp-h"><span className="t2">2026년 12월</span><h1>이번 달 소비를<br />돌아볼까요?</h1></section>
+        <section className="rp-k">
+          <div><small className="t2">실제 받은<br />캐시백</small><b className="num">{won(t.got)}</b><span className="tag g">받음</span></div>
+          <div><small className="t2">더 받을 수 있었던<br />예상 캐시백</small><b className="num o">{won(t.missed)}</b><span className="tag o">예상</span></div>
+        </section>
+        <section className="sec pt0" style={{ paddingBottom: 22 }}>
+          <div className="ratio" aria-hidden="true"><i className="g" style={{ width: `${((t.got / pot) * 100).toFixed(1)}%` }} /><i className="o" style={{ width: `${((t.missed / pot) * 100).toFixed(1)}%` }} /></div>
+          <p className="t3 sm">받을 수 있었던 {won(pot)} 중 {Math.round((t.got / pot) * 100)}%만 챙겼어요.</p>
+        </section>
+        <div className="gap" />
+        <section className="sec"><div className="sh"><h3>월별 소비 추이</h3><span className="t3 sm">최근 6개월</span></div><BarChart ms={ms} sel={12} /><p className="t3 xs" style={{ marginTop: 10 }}>7~11월은 시연용 가정 금액이에요.</p></section>
+        <div className="gap" />
+        <section className="sec"><div className="sh"><h3>소비 요약</h3><span className="tag">예시 데이터</span></div>
+          <dl className="kv"><div><dt>총 지출</dt><dd className="num">{won(t.total)}</dd></div><div><dt>가장 많이 소비한 업종</dt><dd>{CAT[top.k].n} <span className="t3 num">{won(top.v)}</span></dd></div><div><dt>온통대전 사용 비율</dt><dd className="num">{p1(t.on, t.total)}%</dd></div></dl>
+        </section>
+        <div className="gap" />
+        <section className="sec"><div className="sh"><h3>다음 달 소비 개선 제안</h3></div>
+          <ul className="tips">
+            <li><Icon n="checkc" s={22} /><div><b>자주 방문하는 음식점과 카페 주변의 온통대전 가맹점을 이용해 보세요.</b><small>음식·카페 결제를 가맹점으로 바꾸면 최대 {won(fm)}을 더 받을 수 있어요(예상).</small></div></li>
+            <li><Icon n="checkc" s={22} /><div><b>남은 혜택 적용 한도를 활용해 보세요.</b><small>이번 달 {won(t.left)}이 남았어요.</small></div></li>
+          </ul>
+        </section>
+        <p className="foot">예상 캐시백은 지급된 금액이 아니에요. 금액은 시연용 예시 데이터예요.</p>
+      </div>
+      <div className="cta"><button className="btn sec" onClick={() => openSheet("share")}>리포트 공유하기</button><button className="btn pri" onClick={() => ask("음식점이랑 카페 가맹점 추천해 줘")}>맞춤 가맹점 추천받기</button></div>
+    </Screen>
+  );
+}
