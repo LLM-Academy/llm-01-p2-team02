@@ -68,10 +68,11 @@ function SheetBody() {
         <div className="kv">{t.cats.filter((c) => c.miss).map((c) => <div key={c.k}><dt style={{ display: "flex", alignItems: "center", gap: 8 }}><Icon n={CAT[c.k].ic} s={18} />{CAT[c.k].n}</dt><dd className="num o">{won(c.miss)}</dd></div>)}
           <div><dt><b style={{ color: "#191F28" }}>합계</b></dt><dd className="num o" style={{ fontSize: 17 }}>{won(t.missed)}</dd></div></div></SheetShell>;
     case "cat": {
+      const t = stats(S.tx, 2026, S.an.m);
       const k = b as CatKey, c = t.cats.find((x) => x.k === k);
       if (!c) return <SheetShell title={CAT[k].n}><Empty ic="receipt" t="이 카테고리 결제가 없어요" d="다른 카테고리를 골라 보세요." /></SheetShell>;
       const L = t.tx.filter((x) => x.c === k).sort((a, z) => z.d - a.d || z.h.localeCompare(a.h));
-      return <SheetShell title={<>{CAT[k].n} <span className="num">{won(c.v)}</span></>} foot={<button className="btn pri" onClick={() => toTm({ cat: k })}>결제 내역에서 보기</button>}>
+      return <SheetShell title={<>{CAT[k].n} <span className="num">{won(c.v)}</span></>} foot={<button className="btn pri" onClick={() => toTm({ cat: k, ym: 202600 + S.an.m })}>결제 내역에서 보기</button>}>
         <div className="cmp2" style={{ marginBottom: 4 }}><div><small className="t2">결제</small><b className="num">{c.n}건</b><small className="t3">온통대전 {c.onN}건</small></div><div><small className="t2">놓친 예상 캐시백</small><b className="num o">{won(c.miss)}</b><span className="tag o">예상</span></div></div>
         <div style={{ margin: "0 -22px" }}>{L.map((x) => <TxRow key={x.id} x={x} />)}</div></SheetShell>;
     }

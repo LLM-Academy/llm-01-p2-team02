@@ -517,3 +517,7 @@ a.mapgo,a.btn{text-decoration:none}
 .kpin.alt.on{background:#FF6B00;transform:scale(1.15)}
 .kpin.paid{background:#191F28;cursor:default}
 .kmap .kpin{display:inline-flex!important;width:auto!important;height:28px!important;min-height:0!important;max-height:28px;box-sizing:border-box;margin:0;line-height:1;flex:none}
+.screen[aria-busy=true]>*:not(.dload):not(nav){opacity:.35;pointer-events:none;transition:opacity .2s}
+.dload{position:absolute;left:50%;top:96px;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:20px;background:#191F28;color:#fff;font-size:13px;font-weight:600;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.dload i{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:dspin .8s linear infinite}
+@keyframes dspin{to{transform:rotate(360deg)}}

@@ -6,6 +6,7 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { fetchDemoTx } from "@/lib/demoData";
+import { hasSupabase } from "@/lib/supabase";
 import { useRouter } from "next/navigation";
 import { TX0, type CatKey, type Tx, type UpKey } from "@/data/mockup";
 import { classifyU, route as routeQ, type AnswerKind, type TmFilter, type UpRow } from "@/lib/cashback";
@@ -13,7 +14,7 @@ import { classifyU, route as routeQ, type AnswerKind, type TmFilter, type UpRow 
 export type ChatMsg = { r: "u"; t: string } | { r: "a"; k: AnswerKind; q?: string };
 export interface UpState { stage: "idle" | "parsing" | "review" | "done" | "error"; rows: UpRow[]; file: string; err: string; added: number; dup: number; prog: number; months: string }
 export interface AppState {
-  tx: Tx[]; demo?: "supabase"; saved: string[]; region: string; utype: string;
+  tx: Tx[]; demo?: "supabase"; /** 더미를 불러오는 중 */ loading?: boolean; saved: string[]; region: string; utype: string;
   an: { tab: "month" | "cat" | "on"; m: number; onv: "cat" | "month" };
   cmp: { u?: UpKey | ""; sel: string };
   chat: ChatMsg[]; typing: boolean;
@@ -71,11 +72,11 @@ const AppCtx = createContext<Ctx | null>(null);
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
-  const [S, setS] = useState<AppState>(fresh);
+  const [S, setS] = useState<AppState>(() => ({ ...fresh(), loading: hasSupabase }));
   /** Supabase 더미 결제(hangyeol_transactions)가 있으면 시연용 18건 대신 써요 */
   useEffect(() => {
     let off = false;
-    fetchDemoTx().then((L) => { if (!off && L) setS((s) => ({ ...s, tx: L, demo: "supabase" })); });
+    fetchDemoTx().then((L) => { if (!off) setS((s) => (L ? { ...s, tx: L, demo: "supabase", loading: false } : { ...s, loading: false })); });
     return () => { off = true; };
   }, []);
   const [sheet, setSheet] = useState<Ctx["sheet"]>(null);

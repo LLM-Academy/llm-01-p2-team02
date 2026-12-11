@@ -11,17 +11,17 @@ import { BarChart, Donut } from "@/components/parts";
 type Set = ReturnType<typeof useApp>["set"];
 
 function NoMonth({ set }: { set: Set }) {
-  return <Empty ic="chart" t="이 달의 상세 데이터가 없어요" d="시연 데이터에는 12월 결제 내역만 들어 있어요." btn="12월 보기" onClick={() => set((d) => { d.an.m = 12; })} />;
+  return <Empty ic="chart" t="이 달의 상세 데이터가 없어요" d="이 달에는 결제 내역이 없어요. 다른 달을 골라 보세요." btn="12월 보기" onClick={() => set((d) => { d.an.m = 12; })} />;
 }
 
 function Month({ S, t }: { S: AppState; t: Stats }) {
   const { set, openSheet, ask, go } = useApp();
-  const ms = monthsData(S.tx), cur = ms.find((x) => x.m === S.an.m)!, prev = ms.find((x) => x.m === S.an.m - 1), has = S.an.m === 12;
+  const ms = monthsData(S.tx), cur = ms.find((x) => x.m === S.an.m)!, prev = ms.find((x) => x.m === S.an.m - 1), has = t.tx.length > 0;
   const diff = prev ? cur.v - prev.v : 0, rate = prev ? (Math.abs(diff) / prev.v) * 100 : 0, top = t.cats[0];
   return (
     <>
       <section className="sec kf" style={{ paddingTop: 18 }}>
-        <div className="t2">{S.an.m}월 총 지출<span className="tag">{has ? "예시 데이터" : "시연용 가정"}</span></div>
+        <div className="t2">{S.an.m}월 총 지출<span className="tag">{has ? (S.demo === "supabase" ? "더미 데이터" : "예시 데이터") : "시연용 가정"}</span></div>
         <div className="amt-l num">{won(cur.v)}</div>
         {prev ? <div className={`chg ${diff > 0 ? "up" : "dn"}`}><Icon n={diff > 0 ? "up" : "dn"} s={16} w={2.2} />전월 대비 {rate.toFixed(1)}% {diff > 0 ? "증가" : "감소"}<span className="t3 num">· {won(Math.abs(diff))}</span></div>
           : <div className="chg t3">전월 데이터가 없어요</div>}
@@ -45,15 +45,15 @@ function Month({ S, t }: { S: AppState; t: Stats }) {
           <button className="btn sm" onClick={() => ask(`${CAT[top.k].n} 가맹점 추천해 줘`)}>AI 비서에게 가맹점 추천받기</button>
         </div></section>
       )}
-      <button className="linkrow" onClick={() => go("/report")}><Icon n="doc" s={20} /><span>12월 월간 소비 리포트 보기</span><Icon n="right" s={18} w={2} /></button>
+      <button className="linkrow" onClick={() => go("/report")}><Icon n="doc" s={20} /><span>{S.an.m}월 월간 소비 리포트 보기</span><Icon n="right" s={18} w={2} /></button>
       <div style={{ height: 28 }} />
     </>
   );
 }
 
-function Cat({ S, t }: { S: AppState; t: Stats }) {
+function Cat({ t }: { t: Stats }) {
   const { set, openSheet } = useApp();
-  if (S.an.m !== 12) return <NoMonth set={set} />;
+  if (!t.tx.length) return <NoMonth set={set} />;
   return (
     <section className="sec" style={{ paddingTop: 18 }}>
       <div className="sh"><h3>카테고리별 지출</h3><span className="tag">예시 데이터</span></div>
@@ -74,8 +74,8 @@ function Cat({ S, t }: { S: AppState; t: Stats }) {
 
 function On({ S, t }: { S: AppState; t: Stats }) {
   const { set, go } = useApp();
-  if (S.an.m !== 12) return <NoMonth set={set} />;
-  const ms = [...MONTHS_ON, { m: 12, v: t.on }], tot = monthsData(S.tx);
+  if (!t.tx.length) return <NoMonth set={set} />;
+  const ms = [...MONTHS_ON.map((x) => { const s = stats(S.tx, 2026, x.m); return s.tx.length ? { m: x.m, v: s.on } : x; }), { m: 12, v: stats(S.tx).on }], tot = monthsData(S.tx);
   return (
     <>
       <section className="sec kf" style={{ paddingTop: 18 }}>
@@ -90,7 +90,7 @@ function On({ S, t }: { S: AppState; t: Stats }) {
         <div className="sh"><h3>온통대전으로 결제했다면</h3></div>
         <div className="cmp2"><div><small className="t2">실제 받은 캐시백</small><b className="num">{won(t.got)}</b><span className="tag g">받음</span></div><div><small className="t2">놓친 예상 캐시백</small><b className="num o">{won(t.missed)}</b><span className="tag o">예상</span></div></div>
         <p className="t3 sm">가맹점에서 다른 카드로 냈거나 근처에 같은 업종 가맹점이 있던 결제 {t.candN}건, {won(t.candSum)}에 일반 캐시백률 13%를 적용한 예상 금액이에요.</p>
-        <button className="btn sec" style={{ marginTop: 14, width: "100%" }} onClick={() => { set((d) => { Object.assign(d.tm, { tab: "list", f: "card", cat: "", u: "", q: "" }); }); go("/transactions"); }}>혜택 비교할 결제 보기</button>
+        <button className="btn sec" style={{ marginTop: 14, width: "100%" }} onClick={() => { set((d) => { Object.assign(d.tm, { tab: "list", f: "card", cat: "", u: "", q: "", ym: 202600 + d.an.m }); }); go("/transactions"); }}>혜택 비교할 결제 보기</button>
       </section>
       <div className="gap" />
       <section className="sec">
@@ -101,8 +101,8 @@ function On({ S, t }: { S: AppState; t: Stats }) {
         {S.an.onv === "month" ? (
           <>
             <p className="sub">최근 6개월 동안 온통대전으로 결제한 금액이에요.</p>
-            <BarChart ms={ms} sel={12} extra={<div className="bc-x bc-r">{ms.map((x) => { const T = tot.find((y) => y.m === x.m); return <span key={x.m} className="num">{p1(x.v, T ? T.v : 0)}%</span>; })}</div>} />
-            <p className="t3 xs" style={{ marginTop: 6 }}>아랫줄 %는 그달 총 지출 중 온통대전 비율이에요. 7~11월은 시연용 가정 금액이에요.</p>
+            <BarChart ms={ms} sel={S.an.m} extra={<div className="bc-x bc-r">{ms.map((x) => { const T = tot.find((y) => y.m === x.m); return <span key={x.m} className="num">{p1(x.v, T ? T.v : 0)}%</span>; })}</div>} />
+            <p className="t3 xs" style={{ marginTop: 6 }}>아랫줄 %는 그달 총 지출 중 온통대전 비율이에요. {S.demo === "supabase" ? "금액은 더미 데이터 기준이에요." : "7~11월은 시연용 가정 금액이에요."}</p>
           </>
         ) : (
           <>
@@ -118,7 +118,7 @@ function On({ S, t }: { S: AppState; t: Stats }) {
 
 export default function AnalysisPage() {
   const { S, set, openSheet, go } = useApp();
-  const t = stats(S.tx), a = S.an;
+  const a = S.an, t = stats(S.tx, 2026, a.m);
   return (
     <Screen label="소비 분석">
       <TopBar title="소비 분석" right={<button className="ib" onClick={() => go("/report")} aria-label="월간 소비 리포트"><Icon n="doc" /></button>} />
@@ -129,7 +129,7 @@ export default function AnalysisPage() {
       </div>
       <div className="tabs" role="tablist">{([["month", "월별"], ["cat", "카테고리별"], ["on", "온통대전"]] as const).map(([k, l]) =>
         <button key={k} role="tab" aria-selected={a.tab === k} className={a.tab === k ? "on" : ""} onClick={() => set((d) => { d.an.tab = k; })}>{l}</button>)}</div>
-      <div className="bd">{a.tab === "month" ? <Month S={S} t={t} /> : a.tab === "cat" ? <Cat S={S} t={t} /> : <On S={S} t={t} />}</div>
+      <div className="bd">{a.tab === "month" ? <Month S={S} t={t} /> : a.tab === "cat" ? <Cat t={t} /> : <On S={S} t={t} />}</div>
       <TabBar active="/analysis" />
     </Screen>
   );

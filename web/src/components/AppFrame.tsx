@@ -21,9 +21,11 @@ export function StatusBar() {
 
 /** 한 화면. 상태 표시줄과 아래 홈 표시줄을 붙여 줘요 */
 export function Screen({ label, children }: { label: string; children: ReactNode }) {
+  const { S } = useApp();
   return (
-    <section className="screen" aria-label={label}>
+    <section className="screen" aria-label={label} aria-busy={!!S.loading}>
       <StatusBar />
+      {S.loading && <div className="dload" role="status"><i />결제 데이터를 불러오는 중이에요</div>}
       {children}
       <i className="hi" />
     </section>
