@@ -6,7 +6,7 @@
  */
 import { useParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
-import { CAT, RATE, txPlace, type Place } from "@/data/mockup";
+import { CAT, RATE, txPlace, type Place, type Tx } from "@/data/mockup";
 import { cmpSel, distLabel, wd, won } from "@/lib/cashback";
 import { fetchAlternatives } from "@/lib/merchantsApi";
 import { placeLink } from "@/lib/mapLink";
@@ -40,6 +40,8 @@ function CompareInner() {
   const loading = hasSupabase && !!tx && (!live || live.key !== key);
   const C = tx ? cmpSel(tx, S.cmp.u, S.cmp.sel, liveL) : null;
   const sel = tx && C ? C.sel : undefined;
+
+  if (tx && tx.app && tx.p !== "on") return <Delivery tx={tx} />;
 
   if (!tx || !C || !sel)
     return (
@@ -134,4 +136,48 @@ function CompareInner() {
 /** 주소의 결제 id는 실행할 때만 알 수 있어서 Suspense로 감싸요 */
 export default function ComparePage() {
   return <Suspense fallback={<section className="screen" />}><CompareInner /></Suspense>;
+}
+
+/** 배달 결제: 근처 식당 대신 땡겨요(대전 공공 배달앱)에서 온통대전으로 주문하는 방법을 안내해요 */
+function Delivery({ tx }: { tx: Tx }) {
+  const { S, set, go } = useApp();
+  const miss = tx.cbm ?? Math.round(tx.a * RATE);
+  const dd = S.tx.filter((t) => t.app === "땡겨요" && t.p === "on");
+  const ddCb = dd.reduce((s, t) => s + (t.cbr ?? 0), 0);
+  return (
+    <Screen label="혜택 비교">
+      <TopBar title="혜택 비교" back />
+      <div className="bd">
+        <section className="sec" style={{ paddingTop: 8, paddingBottom: 20 }}>
+          <div className="lbl">내가 주문한 배달</div>
+          <div className="paid">
+            <div className="paid-r"><span className="ico"><Icon n="bag" s={20} /></span><div className="f1"><b>{tx.n}</b><small>{tx.m}월 {tx.d}일 ({wd(tx.y, tx.m, tx.d)}) {tx.h} · {tx.app} 배달 · 일반 결제</small></div><b className="num">{won(tx.a)}</b></div>
+            <div className="paid-b"><span className="t2">실제 받은 캐시백</span><b className="num">{won(tx.cbr ?? 0)}</b><span className="tag">온통대전 미사용</span></div>
+          </div>
+        </section>
+        <section className="msg" aria-live="polite">
+          {miss > 0 ? <>
+            <p className="m1">땡겨요에서 온통대전으로 주문했다면</p><p className="m2"><b className="num">{won(miss)}</b>더</p><p className="m3">챙길 수 있었어요.</p>
+          </> : <>
+            <p className="m1">이 가게는 캐시백 대상이 아니에요.</p>
+            <p className="t2 sm">땡겨요에 있는 온통대전 가맹점에서 주문하면 캐시백을 받을 수 있어요.</p>
+          </>}
+        </section>
+        <div className="gap" />
+        <section className="sec">
+          <div className="sh"><h3>배달도 캐시백 받는 방법</h3></div>
+          <ol className="dsteps">
+            <li><b>땡겨요 앱에서 주문해요</b><small>대전시 공공 배달앱이에요. 같은 가게가 있는지 먼저 찾아보세요.</small></li>
+            <li><b>결제 수단을 온통대전 카드로 골라요</b><small>다른 카드로 내면 캐시백이 붙지 않아요.</small></li>
+            <li><b>캐시백이 자동으로 쌓여요</b><small>월 혜택 적용 한도 안에서 적용돼요.</small></li>
+          </ol>
+          {dd.length > 0 && <p className="t2 sm" style={{ marginTop: 12 }}>한결 님은 땡겨요에서 온통대전으로 {dd.length}번 주문해서 캐시백 {won(ddCb)}을 받았어요.</p>}
+        </section>
+      </div>
+      <div className="cta" style={{ display: "flex", gap: 8 }}>
+        <button className="btn sec" onClick={() => { set((d) => { Object.assign(d.tm, { tab: "list", f: "all", cat: "", u: "", q: "배달", ym: tx.y * 100 + tx.m, search: true }); }); go("/transactions"); }}>배달 결제 보기</button>
+        <a className="btn pri" href="https://www.ddangyo.com" target="_blank" rel="noopener noreferrer">땡겨요 열기</a>
+      </div>
+    </Screen>
+  );
 }

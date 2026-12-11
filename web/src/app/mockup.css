@@ -531,3 +531,6 @@ button.mchip{border:0;cursor:pointer;gap:2px}
 .basesw{display:flex;gap:6px;padding:4px;margin:0 0 12px;border-radius:12px;background:#F2F4F6}
 .basesw button{flex:1;height:38px;border:0;border-radius:9px;background:none;font-size:14px;font-weight:600;color:#6B7684;cursor:pointer}
 .basesw button.on{background:#fff;color:#191F28;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.dsteps{margin:0;padding:0 0 0 20px;display:flex;flex-direction:column;gap:12px}
+.dsteps li b{display:block;font-size:15px}
+.dsteps li small{color:#6B7684;font-size:13px}

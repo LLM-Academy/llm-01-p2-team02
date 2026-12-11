@@ -58,14 +58,14 @@ export function MerchantRow({ m, why, save, sel }: { m: Place; why?: boolean; sa
 
 /** 결제 한 줄 */
 export function TxRow({ x, onClick }: { x: Tx; onClick?: () => void }) {
-  const miss = x.p !== "on" && x.mc, cb = x.p === "on" ? Math.round(x.a * RATE) : 0, c = CAT[x.c] || CAT.none;
+  const miss = x.p !== "on" && x.mc, cb = x.p === "on" ? (x.cbr ?? Math.round(x.a * RATE)) : 0, c = CAT[x.c] || CAT.none;
   return (
     <button className="tx" onClick={onClick}>
       <span className="ico"><Icon n={c.ic} s={20} /></span>
-      <div className="f1"><b>{x.n}</b><small>{UPN[x.u] || c.n} · {x.h || "시간 없음"} · {x.p === "on" ? "온통대전" : "일반 결제"}</small></div>
+      <div className="f1"><b>{x.n}</b><small>{UPN[x.u] || c.n} · {x.h || "시간 없음"} · {x.app ? `${x.app} 배달 · ` : ""}{x.p === "on" ? "온통대전" : "일반 결제"}</small></div>
       <div className="ta">
         <b className="num">{won(x.a)}</b>
-        {miss ? <span className="o xs">혜택 비교하기</span>
+        {miss ? <span className="o xs">{x.app ? "땡겨요로 챙기기" : "혜택 비교하기"}</span>
           : x.p === "on" ? <span className="g xs">캐시백 {won(cb)} 적용</span>
             : <span className="t3 xs">{x.x || "비교 대상 아님"}</span>}
       </div>

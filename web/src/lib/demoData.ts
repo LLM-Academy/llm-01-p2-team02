@@ -13,7 +13,7 @@ import { getSupabase } from "@/lib/supabase";
 interface GeoRow {
   tx_id: string; approved_at: string; merchant_id: number | null; merchant_name: string; amount: number;
   pay_method: string; cashback_received: number | null; cashback_missed: number | null;
-  store_address: string | null; store_dong: string | null; lat: number | null; lng: number | null;
+  store_address: string | null; store_dong: string | null; lat: number | null; lng: number | null; order_app: string | null;
 }
 
 /** '대전 서구 대덕대로 189' → '서구' */
@@ -24,7 +24,7 @@ export async function fetchDemoTx(): Promise<Tx[] | null> {
   if (!sb) return null;
   const [geo, cat] = await Promise.all([
     sb.from("hangyeol_transactions_geo")
-      .select("tx_id,approved_at,merchant_id,merchant_name,amount,pay_method,cashback_received,cashback_missed,store_address,store_dong,lat,lng")
+      .select("tx_id,approved_at,merchant_id,merchant_name,amount,pay_method,cashback_received,cashback_missed,store_address,store_dong,lat,lng,order_app")
       .order("approved_at", { ascending: false })
       .limit(2000),
     sb.from("hangyeol_transactions_categorized").select("tx_id,category_key").limit(2000),
@@ -45,7 +45,7 @@ export async function fetchDemoTx(): Promise<Tx[] | null> {
       h: `${String(k.getUTCHours()).padStart(2, "0")}:${String(k.getUTCMinutes()).padStart(2, "0")}`,
       n: r.merchant_name, u, c: U2C[u] ?? "life", a: r.amount, p: on ? "on" : "card", mc: !on, x: "",
       gu: guOf(r.store_address), dong: r.store_dong ?? null, lat: r.lat ?? undefined, lng: r.lng ?? undefined,
-      addr: r.store_address ?? undefined,
+      addr: r.store_address ?? undefined, app: r.order_app ?? undefined,
       mid: r.merchant_id ?? undefined, cbr: r.cashback_received ?? undefined, cbm: r.cashback_missed ?? undefined,
     };
   });

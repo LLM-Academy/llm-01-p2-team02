@@ -59,7 +59,7 @@ export function tmFilter(txs: Tx[], m: TmFilter, noU = false) {
   const q = m.q.trim();
   return txs
     .filter((t) => t.y * 100 + t.m === (m.ym ?? 202612) && (m.f === "all" || (m.f === "on" ? t.p === "on" : t.p !== "on")) &&
-      (!m.cat || t.c === m.cat) && (noU || !m.u || t.u === m.u) && (!q || t.n.includes(q)))
+      (!m.cat || t.c === m.cat) && (noU || !m.u || t.u === m.u) && (!q || t.n.includes(q) || (!!t.app && `${t.app} 배달`.includes(q))))
     .sort((a, b) => b.d - a.d || (b.h || "").localeCompare(a.h || ""));
 }
 export function upCount(txs: Tx[], m: TmFilter) {
