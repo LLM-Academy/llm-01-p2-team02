@@ -3,13 +3,15 @@
 // 환경변수(Supabase secrets)
 //   RULE_WATCH_SECRET       필수. cron 이 x-watch-secret 헤더로 같은 값을 보낸다(아무나 부르지 못하게)
 //   ANTHROPIC_API_KEY       선택. 있으면 찾은 글에서 요율을 뽑아 cashback_rules 에 후보(pending)로 넣는다
-//   RULE_WATCH_WEBHOOK_URL  선택. 알릴 것이 있으면 이 주소로 {text, content} 를 보낸다(슬랙·디스코드 웹훅 등)
+//   RULE_WATCH_WEBHOOK_URL  선택. 알릴 것이 있으면 이 슬랙 웹훅으로 보낸다. 후보 규칙에는 [적용][거절] 버튼이 붙는다
+//                           (버튼 클릭은 rule-review 함수가 받는다)
 //   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY  (Supabase 가 자동으로 넣어 줌)
 //
 // 배포: supabase functions deploy rule-watch --no-verify-jwt   (로그인 토큰 대신 RULE_WATCH_SECRET 으로 확인)
 import Anthropic from "@anthropic-ai/sdk";
 import { createClient } from "@supabase/supabase-js";
 
+import { watchMessage } from "../_shared/slack.ts";
 import { formatReport, runWatch, type Finding, type PendingRule, type RuleRow, type WatchStore } from "./watch.ts";
 
 const db = createClient(
@@ -94,7 +96,7 @@ Deno.serve(async (req) => {
         const res = await fetch(webhook, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text, content: text.slice(0, 1900) }),
+          body: JSON.stringify(watchMessage(text, report.candidate_rules.map((r) => ({ ...r, changes: report.changes[r.id] })))),
           signal: AbortSignal.timeout(10_000),
         });
         notified = res.ok;

@@ -37,6 +37,8 @@ create table if not exists public.cashback_rules (
   note              text,
   status            text not null default 'active' check (status in ('active', 'pending', 'retired')),
   verified_at       date not null,
+  reviewed_by       text,                                   -- 후보를 적용·거절한 사람(슬랙 이름 등)
+  reviewed_at       timestamptz,
   created_at        timestamptz not null default now(),
   check (valid_from <= valid_to)
 );
@@ -60,9 +62,12 @@ values
   ('2026-10-01', '2026-10-01', '2026-10-19', 10, 10, 13, 15, 300000, 'official',
    '{https://www.daejeon.go.kr/drh/drhStoryDaejeonView.do?boardId=blog_0001&menuSeq=1479&ntatcSeq=1524207925,https://www.daejeon.go.kr/drh/drhStoryDaejeonView.do?boardId=blog_0001&menuSeq=1479&ntatcSeq=1523074468}',
    '대전시 2026-10-08 글: 일반 10%, 복지대상자·청년소상공인 가맹점·전통시장·상점가·골목형상점가 최대 13%, 착한가격업소 최대 15%', '2026-12-11'),
-  ('2026-10-20', '2026-10-20', '2026-10-31', 10, 10, 13, 15, 500000, 'official',
+  ('2026-10-20', '2026-10-20', '2026-10-28', 10, 10, 13, 15, 500000, 'official',
    '{https://www.daejeon.go.kr/drh/drhStoryDaejeonView.do?boardId=blog_0001&menuSeq=1479&ntatcSeq=1524952642,https://www.daejeon.go.kr/drh/drhStoryDaejeonView.do?boardId=blog_0001&menuSeq=1479&ntatcSeq=1524207925}',
-   '대전시 2026-10-20 글: 10월 20일~31일 월 충전한도 50만 원, 캐시백 10%', '2026-12-11'),
+   '대전시 2026-10-20 글: 10월 20일~31일 월 충전한도 50만 원, 캐시백 10%. 10월 29일부터는 15%로 올라감(11-02 글 그림)', '2026-12-11'),
+  ('2026-10-29', '2026-10-29', '2026-10-31', 15, 15, 18, 15, 500000, 'official',
+   '{https://www.daejeon.go.kr/drh/drhStoryDaejeonView.do?boardId=blog_0001&menuSeq=1479&ntatcSeq=1525737698,https://www.daejeon.go.kr/drh/drhStoryDaejeonView.do?boardId=blog_0001&menuSeq=1479&ntatcSeq=1524952642}',
+   '대전시 2026-11-02 글 그림: 10월 29일~11월 15일 캐시백 15%. 복지대상자 18%는 같은 글의 ''11월 15일까지 최대 18%''로 판단. 10월 충전한도 50만 원(10-20 글)', '2026-12-11'),
   ('2026-11-01', '2026-11-01', '2026-11-15', 15, 15, 18, 15, 700000, 'official',
    '{https://www.daejeon.go.kr/drh/drhStoryDaejeonView.do?boardId=blog_0001&menuSeq=1479&ntatcSeq=1525737698}',
    '대전시 2026-11-02 글: 11월 15일까지 15%, 복지대상자 최대 18%, 11~12월 월 충전한도 70만 원. 착한가격업소 요율은 언급 없음(15% 유지로 둠)', '2026-12-11'),
@@ -84,7 +89,8 @@ as $$
   from public.cashback_rules r
   where r.status = 'active'
   order by ((p_at at time zone 'Asia/Seoul')::date between r.valid_from and r.valid_to) desc,
-           r.valid_from desc
+           r.valid_from desc,     -- 기간이 겹치면 늦게 시작한 규칙이 이긴다
+           r.reviewed_at desc nulls last, r.created_at desc
   limit 1
 $$;
 

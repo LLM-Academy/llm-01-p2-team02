@@ -37,6 +37,35 @@ async function get(url: string, init: RequestInit = {}): Promise<Response> {
   return res;
 }
 
+export interface ImageData {
+  media_type: "image/jpeg" | "image/png" | "image/gif" | "image/webp";
+  data: string; // base64
+}
+
+const IMAGE_TYPES = ["image/jpeg", "image/png", "image/gif", "image/webp"] as const;
+const MAX_IMAGE_BYTES = 3_500_000; // base64 로 늘어나도 Claude 한도(5MB) 안에 들도록
+
+/**
+ * 공식 글의 그림을 우리가 직접 내려받는다.
+ * (Claude 에 주소만 주면 대전시 서버에서 그림을 못 받아 오는 경우가 있어서)
+ * 못 받거나 그림이 아니거나 너무 크면 null.
+ */
+export async function fetchImage(url: string): Promise<ImageData | null> {
+  try {
+    const res = await get(url);
+    const type = (res.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
+    const media = IMAGE_TYPES.find((t) => t === (type === "image/jpg" ? "image/jpeg" : type));
+    if (!media) return null;
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    if (bytes.length === 0 || bytes.length > MAX_IMAGE_BYTES) return null;
+    let bin = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return { media_type: media, data: btoa(bin) };
+  } catch {
+    return null;
+  }
+}
+
 const decode = (s: string) =>
   s.replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"')
     .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))

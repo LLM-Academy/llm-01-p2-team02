@@ -4,7 +4,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
 
-import type { SourceDetail, SourceItem } from "../_shared/rule_sources.ts";
+import { fetchImage, type ImageData, type SourceDetail, type SourceItem } from "../_shared/rule_sources.ts";
 
 const Pct = z.number().min(0).max(50).nullable();
 
@@ -36,10 +36,13 @@ export async function extractRules(
   item: SourceItem,
   detail: SourceDetail,
 ): Promise<{ result: ExtractedRules | null; error?: string; usage?: unknown }> {
+  // 그림은 직접 내려받아 넣는다(주소만 주면 Claude 가 대전시 서버에서 못 받아 올 때가 있음)
+  const images = (await Promise.all(detail.imageUrls.slice(0, 3).map(fetchImage)))
+    .filter((x): x is ImageData => x !== null);
   const content: Anthropic.Beta.Messages.BetaContentBlockParam[] = [
-    ...detail.imageUrls.slice(0, 3).map((url) => ({
+    ...images.map((img) => ({
       type: "image" as const,
-      source: { type: "url" as const, url },
+      source: { type: "base64" as const, media_type: img.media_type, data: img.data },
     })),
     {
       type: "text",
