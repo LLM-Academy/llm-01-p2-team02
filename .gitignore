@@ -49,3 +49,6 @@ example
 supabase/seed/geocode_cache.csv
 supabase/seed/keyword_matches.csv
 supabase/seed/merchants_seed.local*.csv
+
+# Supabase CLI 로컬 상태
+supabase/.temp/
