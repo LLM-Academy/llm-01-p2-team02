@@ -80,7 +80,7 @@ function SheetBody() {
       const m = merById(S, b), sv = S.saved.includes(m.id), amt = m.amt || 20000;
       return <SheetShell title={m.n} foot={<>
         <button className="btn sec" onClick={() => { set((d) => { d.saved = sv ? d.saved.filter((x) => x !== m.id) : [...d.saved, m.id]; }); showToast(sv ? "저장을 해제했어요" : "저장한 가맹점에 담았어요"); }}>{sv ? "저장 해제" : "저장하기"}</button>
-        <button className="btn pri" onClick={() => naver(m.n, true)}><Icon n="route" s={20} />길찾기</button></>}>
+        <button className="btn pri" onClick={() => naver(m.n, true, m.addr)}><Icon n="route" s={20} />길찾기</button></>}>
         <div className="md-top"><span className="ico lg"><Icon n={merIc(m)} s={24} /></span><div className="f1"><b>{m.sub ? `${m.t}·${m.sub}` : m.t} · {distLabel(m)}</b><small className="t3">{m.addr ?? `대전 ${S.region} · 시연용 위치`}</small></div></div>
         <div className="md-rate"><div><small className="t2">캐시백</small><b className="num o">{m.r}%</b>{m.good ? <span className="tag o">착한가격업소</span> : m.r >= 15 ? <span className="tag o">우대 가맹점</span> : <span className="tag">일반 가맹점</span>}</div>
           <div><small className="t2">{won(amt)} 결제 시</small><b className="num">{won(Math.round((amt * m.r) / 100))}</b><span className="tag">예상</span></div></div>
@@ -200,7 +200,7 @@ export function Overlays() {
         {sheet && <><div className="scrim" onClick={closeSheet} /><div className="sheet" role="dialog" aria-modal="true"><SheetBody /></div></>}
       </div>
       <div id="tst" role="status" aria-live="polite" className={`${toast ? "show" : ""}${toast?.naver ? " nv" : ""}`}>
-        {toast?.naver ? <><span className="nvm"><MapMark /></span><span>카카오맵에 연결해요 · {toast.naver.name} {toast.naver.route ? "길찾기" : "위치"}<small>시연에서는 실제 지도가 열리지 않아요</small></span></> : toast?.msg}
+        {toast?.naver ? <><span className="nvm"><MapMark /></span><span>카카오맵에 연결해요 · {toast.naver.name} {toast.naver.route ? "길찾기" : "위치"}<small>새 창에서 카카오맵이 열려요</small></span></> : toast?.msg}
       </div>
     </>
   );

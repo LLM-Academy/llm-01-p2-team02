@@ -5,6 +5,7 @@
  * 새로 고치면 처음 상태로 돌아가요(시연용).
  */
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
+import { openKakaoMap } from "@/lib/mapLink";
 import { useRouter } from "next/navigation";
 import { TX0, type CatKey, type Tx, type UpKey } from "@/data/mockup";
 import { classifyU, route as routeQ, type AnswerKind, type TmFilter, type UpRow } from "@/lib/cashback";
@@ -61,7 +62,7 @@ interface Ctx {
   closeSheet: () => void;
   toast: Toast | null;
   showToast: (msg: string) => void;
-  naver: (name: string, route: boolean) => void;
+  naver: (name: string, route: boolean, addr?: string) => void;
   ask: (q: string) => void;
   go: (path: string) => void;
   back: () => void;
@@ -79,7 +80,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const set = useCallback((fn: (d: AppState) => void) => setS((s) => { const d = structuredClone(s); fn(d); return d; }), []);
   const pop = useCallback((t: Toast, ms: number) => { setToast(t); clearTimeout(tRef.current); tRef.current = setTimeout(() => setToast(null), ms); }, []);
   const showToast = useCallback((msg: string) => pop({ msg }, 2300), [pop]);
-  const naver = useCallback((name: string, r: boolean) => pop({ msg: "", naver: { name, route: r } }, 2800), [pop]);
+  const naver = useCallback((name: string, r: boolean, addr?: string) => { openKakaoMap(name, addr); pop({ msg: "", naver: { name, route: r } }, 2800); }, [pop]);
   const go = useCallback((p: string) => { setSheet(null); router.push(p); }, [router]);
   const back = useCallback(() => { setSheet(null); if (window.history.length > 1) router.back(); else router.push("/"); }, [router]);
   const ask = useCallback((raw: string) => {
