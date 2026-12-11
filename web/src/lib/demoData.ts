@@ -37,7 +37,7 @@ export async function fetchDemoTx(): Promise<Tx[] | null> {
     if (error) console.warn("[supabase] 더미 결제 불러오기 실패 → 시연용 결제:", error.message);
     return null;
   }
-  return (data as unknown as Row[]).map((r) => {
+  const L: Tx[] = (data as unknown as Row[]).map((r) => {
     const k = new Date(new Date(r.approved_at).getTime() + 9 * 3600e3); // 한국 시간
     const u: UpKey = r.merchants?.category_key ?? "etc";
     const pt = point(r.merchants?.location ?? null);
@@ -50,4 +50,8 @@ export async function fetchDemoTx(): Promise<Tx[] | null> {
       mid: r.merchant_id ?? undefined, cbr: r.cashback_received ?? undefined, cbm: r.cashback_missed ?? undefined,
     };
   });
+  // 시연용: 12월에 일반 결제 1건을 더해, 혜택 비교(가맹점 추천)를 바로 볼 수 있게 함(가정: DB에는 넣지 않음)
+  const src = L.find((t) => t.id === "H0002") ?? L.find((t) => t.p === "card" && t.lat);
+  if (src) L.push({ ...src, id: "DEMO-CARD-1", y: 2026, m: 12, d: 10, h: "12:30", a: 12000, cbr: 0, cbm: Math.round(12000 * 0.13) });
+  return L;
 }
