@@ -1,35 +1,27 @@
-import 'react-native-url-polyfill/auto';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createClient } from '@supabase/supabase-js';
-import { AppState, Platform } from 'react-native';
+let client: SupabaseClient | null = null;
 
-const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL;
-const supabaseKey = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-
-if (!supabaseUrl || !supabaseKey) {
-  throw new Error(
-    'Supabase 설정이 없습니다. .env.local 파일에 EXPO_PUBLIC_SUPABASE_URL과 EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY를 넣고 앱을 다시 실행하세요.'
-  );
+/** 브라우저·서버 어디서든 쓰는 Supabase 연결. 처음 부를 때 한 번만 만든다(설정이 없으면 그때 알려 준다). */
+export function getSupabase(): SupabaseClient {
+  if (client) return client;
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (!url || !key) {
+    throw new Error(
+      'Supabase 설정이 없습니다. .env.local 파일에 NEXT_PUBLIC_SUPABASE_URL과 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY를 넣고 개발 서버를 다시 실행하세요.',
+    );
+  }
+  client = createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true } });
+  return client;
 }
 
-export const supabase = createClient(supabaseUrl, supabaseKey, {
-  auth: {
-    // 폰에서는 로그인 상태를 AsyncStorage에 저장, 웹에서는 브라우저 기본 저장소 사용
-    ...(Platform.OS !== 'web' ? { storage: AsyncStorage } : {}),
-    autoRefreshToken: true,
-    persistSession: true,
-    detectSessionInUrl: false,
-  },
-});
-
-// 앱이 화면에 떠 있을 때만 로그인 토큰을 자동 갱신
-if (Platform.OS !== 'web') {
-  AppState.addEventListener('change', (state) => {
-    if (state === 'active') {
-      supabase.auth.startAutoRefresh();
-    } else {
-      supabase.auth.stopAutoRefresh();
-    }
-  });
+/** 앱이 처음 열릴 때 로그인 정보가 없으면 '익명 로그인'으로 들어간다(시연용).
+ *  Supabase 대시보드에서 Anonymous sign-ins 가 켜져 있어야 한다. 실제 구글·카카오 로그인이 붙으면 이 함수는 없앤다. */
+export async function ensureAnonymousSession(): Promise<void> {
+  const supabase = getSupabase();
+  const { data } = await supabase.auth.getSession();
+  if (data.session) return;
+  const { error } = await supabase.auth.signInAnonymously();
+  if (error) console.error('익명 로그인 실패 - Supabase 에서 Anonymous sign-ins 가 켜져 있는지 확인하세요:', error.message);
 }

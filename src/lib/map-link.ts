@@ -1,5 +1,3 @@
-import * as Linking from 'expo-linking';
-
 export type MapProvider = 'naver' | 'kakao';
 
 /** 가맹점 주소에서 지도 검색에 방해되는 동·호수 꼬리를 떼고, 도로명과 번지 사이에 공백을 넣는다.
@@ -24,18 +22,4 @@ export function buildMapUrl(provider: MapProvider, query: string): string {
   return provider === 'naver'
     ? `https://map.naver.com/p/search/${q}`
     : `https://map.kakao.com/link/search/${q}`;
-}
-
-/** 네이버 지도로 열고, 실패하면 카카오맵으로 대신 연다. 둘 다 실패하면 false. */
-export async function openInMap(name: string, address: string): Promise<boolean> {
-  const query = buildMapQuery(name, address);
-  for (const provider of ['naver', 'kakao'] as const) {
-    try {
-      await Linking.openURL(buildMapUrl(provider, query));
-      return true;
-    } catch {
-      // 다음 지도로 시도
-    }
-  }
-  return false;
 }

@@ -1,4 +1,4 @@
-/** 챙겼슈? 앱 시안(챙겼슈_ 앱 시안.html)의 색상 토큰. 흰 바탕 + 주황 포인트. */
+/** 챙겼슈? 앱 시안(챙겼슈_ 앱 시안.html)의 색상 토큰. 흰 바탕 + 주황 포인트. 같은 값이 globals.css 의 CSS 변수에도 있다. */
 export const Brand = {
   primary: '#FF6B00',
   primaryDark: '#E85D00',

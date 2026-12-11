@@ -128,6 +128,10 @@ def fix_cafe(name, industry, cat):
     return 'leisure' if PLAY_CAFE.search(name) else 'cafe'
 
 
+CLINIC_NAME = re.compile(r'(의원|내과|치과|한의원|약국|소아과|외과|안과|피부과|이비인후과|정형외과|산부인과|한약방|동물병원)(\(.*\))?$')
+GAS_NAME = re.compile(r'주유소$')
+
+
 def classify(name, industry):
     """-> (category_key | None, reason). None이면 제외."""
     u = ns(industry)
@@ -159,6 +163,10 @@ def classify(name, industry):
         raise SystemExit(f'매핑되지 않은 업종: {industry!r}')
     if cat in SNACK_FROM and SNACK.search(name):
         cat = 'snack'
+    if cat in ('mart', 'beauty', 'etc', 'car') and CLINIC_NAME.search(name.strip()):   # 업종이 건강보조식품·화장품 등으로 잘못 들어온 병원·약국
+        return 'hospital', '업종→이름으로 병원 재분류'
+    if cat in ('car', 'etc') and GAS_NAME.search(name.strip()):                       # 업종이 세차장·차량부품으로 들어온 주유소
+        return 'gas', '업종→이름으로 주유소 재분류'
     new = fix_cafe(name, industry, cat)
     if cat == 'cafe' and re.search(r'사주|타로', name):       # 업종이 커피전문점이어도 사주·타로카페는 레저 (사용자 확정)
         new = 'leisure'
@@ -303,6 +311,43 @@ def franchise_of(name):
     return bool(FRANCHISE.search(name))
 
 
+# 지점명이 붙은 체인 찾기: '감성커피 대전관평점', '더리터(유성온천점)' 처럼 '브랜드 + 지점명점' 꼴이 서로 다른 주소에서 3곳 이상 나오면 그 브랜드는 프랜차이즈.
+# 브랜드 목록(FRANCHISE)에 없어도 잡힌다. 지점명 없이 브랜드명만 쓴 곳('감성커피')과 띄어쓰기 없는 '감성커피대전괴정점'도 같은 브랜드로 본다.
+BRANCH = re.compile(r'^(.+?)[\s(]+(?:대전)?[가-힣0-9]{1,8}(?:지점|점)\)?$')
+BRAND_MIN_SITES = 3
+BRAND_MIN_LEN = 3
+
+
+def brand_key(s):
+    return re.sub(r'[^0-9a-z가-힣]', '', re.sub(r'\(주\)|주식회사|\(유\)', '', s).lower())
+
+
+def find_chain_brands(items):
+    """items: (name, address) 목록 -> 체인으로 볼 브랜드 키 집합"""
+    sites = collections.defaultdict(set)
+    for name, addr in items:
+        m = BRANCH.match(name.strip())
+        if m:
+            b = brand_key(m.group(1))
+            if len(b) >= BRAND_MIN_LEN:
+                sites[b].add(ns(addr))
+    return {b for b, a in sites.items() if len(a) >= BRAND_MIN_SITES}
+
+
+def is_chain(name, brands):
+    k = brand_key(name)
+    if k in brands:                                     # 지점명 없이 브랜드명만
+        return True
+    m = BRANCH.match(name.strip())
+    if m and brand_key(m.group(1)) in brands:
+        return True
+    # 띄어쓰기 없는 '감성커피대전괴정점': 브랜드로 시작하고 나머지가 짧은 지점명
+    for b in brands:
+        if k.startswith(b) and k.endswith('점') and 2 <= len(k) - len(b) <= 10:
+            return True
+    return False
+
+
 # ---------------------------------------------------------------- 로드
 def find(pattern):
     c = [p for p in glob.glob(os.path.join(ROOT, pattern)) if not os.path.basename(p).startswith('~')]
@@ -349,7 +394,26 @@ if os.path.exists(_df):
         DONG_FILL[_r['address']] = _r['dong']
 
 
+# 카카오가 엉뚱한 곳(같은 동 중심에서 7km 넘게)으로 찍은 주소: 좌표를 버리고 같은 동 평균 위치로 대신한다
+BAD_COORD = {'대전 중구 산성동5비21호', '대전 유성구 상대동대전도안택지개발사업지구내근생8-3'}
+
+
+# enrich_kakao.py 가 만든 보충 결과 (있으면 합친다)
+_extra = os.path.join(OUT_DIR, 'kakao_extra_coords.csv')
+if os.path.exists(_extra):
+    for _r in csv.DictReader(open(_extra, encoding='utf-8')):
+        COORD.setdefault(_r['address'], (_r['lng'], _r['lat']))
+KCAT, KNAME = {}, {}
+for _fn, _dst, _k, _v in (('kakao_category.csv', KCAT, 'source_key', 'new_category'), ('kakao_names.csv', KNAME, 'source_key', 'new_name')):
+    _p = os.path.join(OUT_DIR, _fn)
+    if os.path.exists(_p):
+        for _r in csv.DictReader(open(_p, encoding='utf-8')):
+            _dst[_r[_k]] = _r[_v]
+
+
 def location_of(addr):  # Postgres geography(point)가 읽는 EWKT. 좌표 없으면 빈 값(NULL)
+    if clean_address(addr) in BAD_COORD:
+        return ''
     c = COORD.get(clean_address(addr))
     return f'SRID=4326;POINT({c[0]} {c[1]})' if c else ''
 
@@ -389,6 +453,11 @@ for x in rows:
         stat['제외:이름+주소 중복'] += 1
         continue
     key = base
+    if cat == 'etc' and key in KCAT:                 # 업종이 '기타'인데 카카오 분류로 알 수 있는 곳
+        cat = KCAT[key]
+        why = '기타→카카오 분류'
+    if key in KNAME:                                 # 한 글자 상호를 카카오 상호로 보충 (키는 원래 이름 기준이라 그대로)
+        name = KNAME[key]
     out.append({'source': 'public_data', 'source_key': key, 'name': name, 'industry_raw': industry,
                 'category_key': cat, 'address': addr, 'gu': gu, 'dong': dong_of(addr, gu) or DONG_FILL.get(addr, ''),
                 'sub_type': sub_of(cat, name, industry), 'is_franchise': 'true' if franchise_of(name) else 'false',
@@ -396,6 +465,93 @@ for x in rows:
     stat[why] += 1
     cat_cnt[cat] += 1
     gu_cnt[gu] += 1
+
+# 같은 건물(구+도로명+번호)에 이름이 같은 가게는 층·호수 표기만 다른 같은 가게로 보고 1건만 남긴다 (사용자 확정 2026-12-11)
+_groups = collections.defaultdict(list)
+for i, o in enumerate(out):
+    k = road_key(o['address'])
+    if k:
+        _groups[(k, nname(o['name']))].append(i)
+_drop = set()
+for idxs in _groups.values():
+    if len(idxs) > 1:
+        keep = next((i for i in idxs if out[i]['is_good_price'] == 'true'), idxs[0])
+        _drop.update(i for i in idxs if i != keep)
+if _drop:
+    out = [o for i, o in enumerate(out) if i not in _drop]
+cat_cnt = collections.Counter(o['category_key'] for o in out)
+gu_cnt = collections.Counter(o['gu'] for o in out)
+stat['제외:같은 건물·같은 이름(호수만 다름)'] = len(_drop)
+
+# 같은 주소(층 포함)·같은 업종에서 이름이 거의 같은 가게(샤인헤어 / 샤인프로헤어 / 샤인헤어조이)도 한 가게로 본다 (사용자 확인 2026-12-11).
+# 한쪽이 다른 쪽에 포함되거나 글자 유사도 0.7 이상이고, 이름 속 숫자가 같을 때만 (중도매인304번 / 중도매인176번 같은 서로 다른 점포는 합치지 않는다).
+_ALIAS = (('gs25', '지에스25'), ('cj', '씨제이'), ('cu', '씨유'), ('bhc', '비에이치씨'), ('kfc', '케이에프씨'))
+
+
+def _shop_key(n):
+    n = nname(n)
+    for a, b in _ALIAS:
+        n = n.replace(a, b)
+    return n
+
+
+SAME_SHOP_MANUAL = [{'샤인헤어', '샤인프로헤어', '샤인헤어조이'}]   # 사용자가 같은 업체라고 확인한 이름 묶음 (같은 주소·업종일 때만 적용됨)
+
+
+def _same_shop(a, b):
+    if any(nname(a) in g and nname(b) in g for g in SAME_SHOP_MANUAL):
+        return True
+    a, b = _shop_key(a), _shop_key(b)
+    if ('남성' in a) != ('남성' in b) or ('여성' in a) != ('여성' in b):      # 같은 이름의 남성·여성 매장은 다른 가게
+        return False
+    if not a or not b or re.findall(r'\d+', a) != re.findall(r'\d+', b):
+        return False
+    if a == b:
+        return True
+    short, long_ = (a, b) if len(a) <= len(b) else (b, a)
+    if len(short) >= 2 and short in long_ and len(short) / len(long_) >= 0.6:
+        return True
+    return difflib.SequenceMatcher(None, a, b).ratio() >= 0.85
+
+
+_bld = collections.defaultdict(list)
+for i, o in enumerate(out):
+    _bld[(re.sub(r'\s+', '', re.sub(r'\(.*?\)', '', o['address'])), o['industry_raw'])].append(i)
+_drop2 = set()
+_merge_log = []   # (남긴 이름, 합친 이름, 주소) -> merge_report.csv 로 저장해 사람이 확인할 수 있게 한다
+for idxs in _bld.values():
+    if len(idxs) < 2:
+        continue
+    for pos, i in enumerate(idxs):
+        if i in _drop2:
+            continue
+        for j in idxs[pos + 1:]:
+            if j not in _drop2 and _same_shop(out[i]['name'], out[j]['name']):
+                if out[j]['is_good_price'] == 'true':
+                    out[i]['is_good_price'] = 'true'
+                _drop2.add(j)
+                _merge_log.append((out[i]['name'], out[j]['name'], out[i]['address']))
+with open(os.path.join(OUT_DIR, 'merge_report.csv'), 'w', encoding='utf-8', newline='') as _fh:
+    _w = csv.writer(_fh); _w.writerow(['남긴 이름', '합친 이름', '주소']); _w.writerows(_merge_log)
+if _drop2:
+    out = [o for i, o in enumerate(out) if i not in _drop2]
+cat_cnt = collections.Counter(o['category_key'] for o in out)
+gu_cnt = collections.Counter(o['gu'] for o in out)
+stat['제외:같은 주소·같은 업종·이름 거의 같음'] = len(_drop2)
+
+# 지점명이 붙은 체인(프랜차이즈) 보충
+_brands = find_chain_brands([(o['name'], o['address']) for o in out])
+_by_first = collections.defaultdict(list)
+for _b in _brands:
+    _by_first[_b[:2]].append(_b)
+chain_added = 0
+for o in out:
+    if o['is_franchise'] == 'false':
+        k = brand_key(o['name'])
+        cand = set(_by_first.get(k[:2], []))
+        if is_chain(o['name'], cand):
+            o['is_franchise'] = 'true'
+            chain_added += 1
 
 # 방법 3: 좌표를 못 찾은 가맹점은 '같은 구·동 가맹점들의 좌표 평균'으로 대신하고, 대략 위치(is_location_approx)로 표시한다.
 _pt = re.compile(r'POINT\(([\d.]+) ([\d.]+)\)')
@@ -446,7 +602,7 @@ sub_filled = collections.Counter(o['category_key'] for o in out if o['sub_type']
 with_loc = sum(1 for o in out if o['location'])
 L.append(f'\n[좌표] 정확한 좌표 {with_loc - approx:,}건 / 대략 위치(같은 동 평균) {approx:,}건 / 좌표 없음 {len(out) - with_loc:,}건 (캐시 주소 {len(COORD):,}개)')
 L.append(f'\n[동] 추출 성공 {len(out) - no_dong:,}건 / 실패 {no_dong:,}건, 동 종류 {len({(o["gu"], o["dong"]) for o in out if o["dong"]})}개')
-L.append(f'\n[프랜차이즈] 총 {sum(fr.values()):,}건')
+L.append(f'\n[프랜차이즈] 총 {sum(fr.values()):,}건 (이 중 지점명 체인 규칙으로 보충 {chain_added:,}건, 체인 브랜드 {len(_brands):,}개)')
 L += [f'  {v:5,d}  {CATS[k]}' for k, v in fr.most_common()]
 L.append('\n[세부 종류] 카테고리별 세부 종류가 채워진 건수 / 전체')
 L += [f'  {sub_filled[k]:6,d} / {cat_cnt[k]:6,d}  {v}' for k, v in CATS.items()]

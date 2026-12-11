@@ -9,8 +9,8 @@
        python -I scripts/upload_merchants.py --prune      # 올린 뒤, 새 시드에 없는 옛 줄(중복·제외된 가맹점)을 DB 에서 지움
 
 필요: 프로젝트 루트 .env.local 에
-  EXPO_PUBLIC_SUPABASE_URL=...            (이미 있음)
-  SUPABASE_SERVICE_ROLE_KEY=...           (관리자 열쇠: 올린 뒤에는 이 줄을 지우고 키를 재설정할 것)
+  NEXT_PUBLIC_SUPABASE_URL=...            (이미 있음)
+  SUPABASE_SECRET_KEY=...  (또는 SUPABASE_SERVICE_ROLE_KEY)  (관리자 열쇠: 올린 뒤에는 이 줄을 지우고 키를 재설정할 것)
 열쇠 값은 화면에 출력하지 않는다.
 """
 import argparse, csv, json, os, sys, time, urllib.error, urllib.request
@@ -80,12 +80,12 @@ def main():
     args = ap.parse_args()
 
     env = read_env()
-    url = (env.get('EXPO_PUBLIC_SUPABASE_URL') or '').rstrip('/')
-    key = env.get('SUPABASE_SERVICE_ROLE_KEY') or ''
+    url = ((env.get('NEXT_PUBLIC_SUPABASE_URL') or env.get('EXPO_PUBLIC_SUPABASE_URL')) or '').rstrip('/')
+    key = env.get('SUPABASE_SERVICE_ROLE_KEY') or env.get('SUPABASE_SECRET_KEY') or ''
     if not url:
-        raise SystemExit('.env.local 에 EXPO_PUBLIC_SUPABASE_URL 이 없습니다.')
+        raise SystemExit('.env.local 에 NEXT_PUBLIC_SUPABASE_URL 이 없습니다.')
     if not key:
-        raise SystemExit('.env.local 에 SUPABASE_SERVICE_ROLE_KEY 줄이 없습니다. (키 값은 화면에 나오지 않습니다)')
+        raise SystemExit('.env.local 에 SUPABASE_SECRET_KEY(또는 SUPABASE_SERVICE_ROLE_KEY) 줄이 없습니다. (키 값은 화면에 나오지 않습니다)')
     endpoint = f'{url}/rest/v1/merchants'
 
     try:
