@@ -2,7 +2,7 @@
 
 /**
  * Supabase 연결 (백엔드 브랜치 backend/merchant-data 의 DB를 그대로 씀).
- * - 주소와 공개 키는 web/.env.local 에만 넣어요(.env.example 참고). 키가 없으면 시연용 데이터로 동작해요.
+ * - 주소와 공개 키는 web/.env.local 에만 넣어요(.env.example 참고). 키가 없으면 데이터 없이 동작해요.
  * - merchants 테이블은 로그인한 사용자(authenticated)만 읽을 수 있어요(백엔드 RLS).
  *   그래서 로그인 화면 없이 쓰려고 '익명 로그인'을 해요. Supabase 대시보드에서 익명 로그인을 켜 둬야 해요.
  */
@@ -26,7 +26,7 @@ export function getSupabase(): Promise<SupabaseClient | null> {
     if (!data.session) {
       const { error } = await client.auth.signInAnonymously();
       if (error) {
-        console.warn("[supabase] 익명 로그인 실패 → 시연용 데이터로 보여 줘요:", error.message);
+        console.warn("[supabase] 익명 로그인 실패 → 데이터를 못 불러와요:", error.message);
         return null;
       }
     }

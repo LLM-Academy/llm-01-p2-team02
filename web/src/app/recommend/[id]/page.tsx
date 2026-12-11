@@ -1,13 +1,13 @@
 "use client";
 
 /**
- * 혜택 비교: /recommend/결제id (예: /recommend/t16).
+ * 혜택 비교: /recommend/결제id (예: /recommend/H0002).
  * 내가 결제한 가게와 주변 대체 가맹점의 캐시백을 비교해요.
  */
 import { useParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { CAT, RATE, txPlace, type Place } from "@/data/mockup";
-import { altsFor, cmpSel, distLabel, wd, won } from "@/lib/cashback";
+import { cmpSel, distLabel, wd, won } from "@/lib/cashback";
 import { fetchAlternatives } from "@/lib/merchantsApi";
 import { placeLink } from "@/lib/mapLink";
 import { hasSupabase } from "@/lib/supabase";
@@ -36,13 +36,16 @@ function CompareInner() {
   const liveL = live && live.key === key ? live.L : null;
   const loading = hasSupabase && !!tx && (!live || live.key !== key);
   const C = tx ? cmpSel(tx, S.cmp.u, S.cmp.sel, liveL) : null;
-  const sel = tx && C ? C.sel || altsFor(tx)[0] : undefined;
+  const sel = tx && C ? C.sel : undefined;
 
   if (!tx || !C || !sel)
     return (
       <Screen label="혜택 비교">
         <TopBar title="혜택 비교" back />
-        <div className="bd"><Empty ic="store" t="주변에 같은 업종 가맹점이 없어요" d="이 결제는 비교할 가맹점을 찾지 못했어요." btn="결제 내역으로" onClick={() => go("/transactions")} /></div>
+        <div className="bd">{S.loading || loading ? <Empty ic="store" t="주변 가맹점을 불러오는 중이에요" d="잠시만 기다려 주세요." />
+          : !tx ? <Empty ic="receipt" t="결제를 찾을 수 없어요" d="결제 내역에서 다시 골라 주세요." btn="결제 내역으로" onClick={() => go("/transactions")} />
+          : C?.u ? <Empty ic="store" t="주변에 같은 업종 가맹점이 없어요" d="다른 업종까지 넓혀서 찾아볼까요?" btn="전체 업종 보기" onClick={() => set((d) => { d.cmp = { u: "", sel: "" }; })} />
+          : <Empty ic="store" t="주변 가맹점을 찾지 못했어요" d="이 결제는 비교할 가맹점이 없어요." btn="결제 내역으로" onClick={() => go("/transactions")} />}</div>
       </Screen>
     );
 

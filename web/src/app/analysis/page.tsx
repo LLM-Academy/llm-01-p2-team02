@@ -1,7 +1,7 @@
 "use client";
 
 /** 소비 분석: 월별 / 카테고리별 / 온통대전 탭 */
-import { CAT, MONTHS_ON } from "@/data/mockup";
+import { CAT } from "@/data/mockup";
 import { man, monthsData, p1, stats, won, type Stats } from "@/lib/cashback";
 import { useApp, type AppState } from "@/lib/appState";
 import { Empty, Screen, TabBar, TopBar } from "@/components/AppFrame";
@@ -16,7 +16,7 @@ function NoMonth({ set }: { set: Set }) {
 
 function Month({ S, t }: { S: AppState; t: Stats }) {
   const { set, openSheet, ask, go } = useApp();
-  const ms = monthsData(S.tx), cur = ms.find((x) => x.m === S.an.m)!, prev = ms.find((x) => x.m === S.an.m - 1), has = t.tx.length > 0;
+  const ms = monthsData(S.tx), cur = ms.find((x) => x.m === S.an.m) ?? { m: S.an.m, v: 0 }, prev = ms.find((x) => x.m === S.an.m - 1), has = t.tx.length > 0;
   const diff = prev ? cur.v - prev.v : 0, rate = prev ? (Math.abs(diff) / prev.v) * 100 : 0, top = t.cats[0];
   return (
     <>
@@ -75,7 +75,7 @@ function Cat({ t }: { t: Stats }) {
 function On({ S, t }: { S: AppState; t: Stats }) {
   const { set, go } = useApp();
   if (!t.tx.length) return <NoMonth set={set} />;
-  const ms = [...MONTHS_ON.map((x) => { const s = stats(S.tx, 2026, x.m); return s.tx.length ? { m: x.m, v: s.on } : x; }), { m: 12, v: stats(S.tx).on }], tot = monthsData(S.tx);
+  const ms = monthsData(S.tx, (s) => s.on), tot = monthsData(S.tx);
   return (
     <>
       <section className="sec kf" style={{ paddingTop: 18 }}>
@@ -100,7 +100,7 @@ function On({ S, t }: { S: AppState; t: Stats }) {
         </div>
         {S.an.onv === "month" ? (
           <>
-            <p className="sub">최근 6개월 동안 온통대전으로 결제한 금액이에요.</p>
+            <p className="sub">결제 내역이 있는 달의 온통대전 결제 금액이에요.</p>
             <BarChart ms={ms} sel={S.an.m} extra={<div className="bc-x bc-r">{ms.map((x) => { const T = tot.find((y) => y.m === x.m); return <span key={x.m} className="num">{p1(x.v, T ? T.v : 0)}%</span>; })}</div>} />
             <p className="t3 xs" style={{ marginTop: 6 }}>아랫줄 %는 그달 총 지출 중 온통대전 비율이에요.</p>
           </>

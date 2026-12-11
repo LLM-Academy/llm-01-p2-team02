@@ -4,12 +4,13 @@
  * 대체 가맹점을 백엔드(Supabase)에서 가져와요.
  * - 업종을 고르면: recommend_alternatives 함수(같은 업종 → 가까운 곳/같은 동/같은 구, 프랜차이즈는 뒤로, 착한가격업소 먼저)
  * - '전체'면: 같은 동(없으면 같은 구) 가맹점 10곳 (거리 계산 없이 프랜차이즈 뒤로)
- * - Supabase 설정이 없거나 실패하면 null → 화면은 시연용 데이터를 써요.
+ * - Supabase 설정이 없거나 실패하면 null → 화면은 빈 목록과 안내를 보여 줘요.
  * 캐시백 %는 백엔드에 없어서 앱 규칙(rules.ts)으로 계산해요: 일반 13%, 착한가격업소 15% 중 높은 값.
  */
 import { CASHBACK_RULES } from "@/data/rules";
 import { U2C, UPN, txPlace, type Place, type Tx, type UpKey } from "@/data/mockup";
 import { getSupabase } from "@/lib/supabase";
+import { useEffect, useState } from "react";
 
 const RULE = CASHBACK_RULES[0];
 const rateOf = (good: boolean) =>
@@ -57,7 +58,34 @@ export async function fetchAlternatives(tx: Tx, u: UpKey | "", limit = 10): Prom
     if (error) throw error;
     return (data as Row[]).filter((r) => r.name !== tx.n).map(toPlace);
   } catch (e) {
-    console.warn("[supabase] 대체 가맹점 불러오기 실패 → 시연용 데이터:", e);
+    console.warn("[supabase] 대체 가맹점 불러오기 실패 → 빈 목록:", e);
     return null;
   }
+}
+
+/**
+ * 내 결제를 기준으로 주변 가맹점을 Supabase에서 가져와요(홈·AI 비서용).
+ * - 기준 결제: 위치가 있는 가장 최근 결제(업종 u를 주면 그 업종 결제를 먼저)
+ * - u가 없으면 그 달에 가장 많이 쓴 업종
+ */
+export function pickAnchor(txs: Tx[], u?: UpKey): Tx | undefined {
+  const withPt = txs.filter((t) => t.lat != null).sort((a, b) => b.y - a.y || b.m - a.m || b.d - a.d || b.h.localeCompare(a.h));
+  return (u && withPt.find((t) => t.u === u)) || withPt[0];
+}
+export function topUp(txs: Tx[]): UpKey | undefined {
+  const c: Partial<Record<UpKey, number>> = {};
+  txs.forEach((t) => { if (t.u !== "etc") c[t.u] = (c[t.u] ?? 0) + 1; });
+  return (Object.entries(c).sort((a, b) => b[1]! - a[1]!)[0]?.[0]) as UpKey | undefined;
+}
+export function useNearMerchants(txs: Tx[], u: UpKey | undefined, limit = 3) {
+  const anchor = pickAnchor(txs, u);
+  const key = `${anchor?.id}|${u ?? ""}|${limit}`;
+  const [res, setRes] = useState<{ key: string; L: Place[] } | null>(null);
+  useEffect(() => {
+    if (!anchor) return;
+    let off = false;
+    fetchAlternatives({ ...anchor, n: "" }, u ?? anchor.u, limit).then((L) => { if (!off) setRes({ key, L: L ?? [] }); });
+    return () => { off = true; };
+  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  return { anchor, L: res && res.key === key ? res.L : null };
 }

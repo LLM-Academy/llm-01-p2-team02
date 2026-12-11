@@ -1,8 +1,9 @@
 "use client";
 
-/** AI 비서(챗봇). 실제 AI가 아니라 질문 낱말로 고른 시연용 답이에요. */
+/** AI 비서(챗봇). 질문 낱말로 답을 고르고, 숫자와 가맹점은 Supabase 데이터에서 가져와요. */
 import { useEffect, useRef, useState } from "react";
-import { CAT, KWU, PL, SUG, UPN } from "@/data/mockup";
+import { CAT, KWU, SUG, UPN, type UpKey } from "@/data/mockup";
+import { useNearMerchants } from "@/lib/merchantsApi";
 import { dist, p1, stats, UP_KEYS, won, type AnswerKind } from "@/lib/cashback";
 import { useApp, type AppState } from "@/lib/appState";
 import { Screen, TabBar, TopBar } from "@/components/AppFrame";
@@ -22,7 +23,7 @@ function Answer({ k, q, S }: { k: AnswerKind; q?: string; S: AppState }) {
         <p className="xs t3">캐시백을 받지 못한 결제 금액에 일반 캐시백률 13%가 모두 적용된다는 가정의 예시입니다.</p>
         <div className="acts">
           <Go onClick={() => { set((d) => { Object.assign(d.tm, { tab: "list", f: "all", cat: "cafe", u: "", q: "" }); }); go("/transactions"); }}>분석한 결제 내역 보기</Go>
-          <Go onClick={() => { set((d) => { d.cmp = { sel: "" }; }); go("/recommend/t16"); }}>주변 대체 가맹점 확인하기</Go>
+          <Go onClick={() => { set((d) => { d.cmp = { sel: "" }; }); const c = S.tx.filter((x) => x.u === "cafe" && x.p !== "on").sort((a, b) => b.m - a.m || b.d - a.d)[0]; if (c) go(`/recommend/${c.id}`); }}>주변 대체 가맹점 확인하기</Go>
           <Go onClick={() => openSheet("why")}>답변 근거 확인</Go>
         </div>
       </>;
@@ -34,19 +35,13 @@ function Answer({ k, q, S }: { k: AnswerKind; q?: string; S: AppState }) {
         <p className="xs t3">혜택 적용 한도는 캐시백이 붙는 결제 금액의 한도예요. 받은 캐시백 금액이 아니에요.</p>
         <div className="acts"><Go onClick={() => go("/benefit")}>혜택·한도 관리 보기</Go></div>
       </>;
-    case "near": {
-      const ks = UP_KEYS.filter((x) => KWU[x].test(q || ""));
-      const a = PL.filter((x) => !ks.length || ks.includes(x.u)).sort((x, y) => y.r - x.r || x.d - y.d).slice(0, 3);
-      return <>
-        <p>대전 {S.region}에서 캐시백을 받을 수 있는 {ks.length ? ks.map((x) => UPN[x]).join("·") + " " : ""}가맹점이에요.</p>
-        <div className="acts mer">{a.map((x) => <button key={x.id} onClick={() => openSheet("merchant", x.id)}><span><b>{x.n}</b><small>{x.t} · {dist(x.d)}</small></span><em className="num">캐시백 {x.r}%</em></button>)}</div>
-        <p className="xs t3">가게를 누르면 가게 정보와 길찾기를 볼 수 있어요.</p>
-      </>;
-    }
+    case "near":
+      return <Near q={q} S={S} />;
     case "analysis": {
       const top = t.cats[0];
+      if (!top) return <p>{S.an.m}월 결제 내역이 없어요.</p>;
       return <>
-        <p>12월 소비를 요약했어요.</p>
+        <p>{S.an.m}월 소비를 요약했어요.</p>
         <div className="dc"><div className="rowb"><span className="t2">총 지출</span><b className="num">{won(t.total)}</b></div><div className="rowb"><span className="t2">가장 많이 쓴 곳</span><b>{CAT[top.k].n} <span className="num">{p1(top.v, t.total)}%</span></b></div><div className="rowb"><span className="t2">온통대전 사용 비율</span><b className="num">{p1(t.on, t.total)}%</b></div><div className="rowb"><span className="t2">놓친 예상 캐시백</span><b className="num o">{won(t.missed)}</b></div></div>
         <div className="acts"><Go onClick={() => go("/analysis")}>소비 분석 보기</Go><Go onClick={() => go("/report")}>월간 리포트 보기</Go></div>
       </>;
@@ -60,7 +55,7 @@ function Answer({ k, q, S }: { k: AnswerKind; q?: string; S: AppState }) {
     case "policy":
       return <><p>정책지원금 개인별 추천은 거주 지역·연령대 정보 활용에 동의한 경우에만 드려요.</p><p className="xs t3">지금은 동의하지 않은 상태라 일반 안내만 할 수 있어요. 최신 지원 조건은 대전광역시 공식 누리집에서 확인해 주세요.</p></>;
     default:
-      return <><p>시연에서는 소비 내역, 혜택 적용 한도, 주변 가맹점, 캐시백, 정책지원금 질문에 답할 수 있어요.</p><p className="xs t3">예: &quot;이번 달 카페에서 놓친 캐시백이 얼마야?&quot;</p></>;
+      return <><p>소비 내역, 혜택 적용 한도, 주변 가맹점, 캐시백, 정책지원금 질문에 답할 수 있어요.</p><p className="xs t3">예: &quot;이번 달 카페에서 놓친 캐시백이 얼마야?&quot;</p></>;
   }
 }
 
@@ -93,4 +88,17 @@ export default function AssistantPage() {
       <TabBar active="/assistant" />
     </Screen>
   );
+}
+
+/** 주변 가맹점 답: 최근 결제 위치 기준으로 Supabase에서 가져와요 */
+function Near({ q, S }: { q?: string; S: AppState }) {
+  const { openSheet } = useApp();
+  const ks = UP_KEYS.filter((x) => KWU[x].test(q || "")) as UpKey[];
+  const { anchor, L } = useNearMerchants(S.tx, ks[0], 3);
+  if (!anchor) return <p>결제 내역이 없어서 기준 위치를 정할 수 없어요.</p>;
+  return <>
+    <p>최근 결제한 {anchor.dong ?? anchor.gu ?? "곳"} 근처에서 캐시백을 받을 수 있는 {ks.length ? ks.map((x) => UPN[x]).join("·") + " " : `${UPN[anchor.u]} `}가맹점이에요.</p>
+    {L === null ? <p className="xs t3">가맹점을 불러오는 중이에요.</p> : L.length ? <div className="acts mer">{L.map((x) => <button key={x.id} onClick={() => openSheet("merchant", x.id)}><span><b>{x.n}</b><small>{x.t} · {dist(x.d)}</small></span><em className="num">캐시백 {x.r}%</em></button>)}</div> : <p className="xs t3">근처에 맞는 가맹점이 없어요.</p>}
+    <p className="xs t3">가게를 누르면 가게 정보와 길찾기를 볼 수 있어요.</p>
+  </>;
 }

@@ -2,10 +2,11 @@
 
 /**
  * 홈(요약 대시보드). 시안처럼 앱을 열면 로그인 없이 바로 이 화면이 나와요(가정).
- * 팀원이 만든 /login, /signup, /lock, /connect 화면은 그대로 두었어요.
  */
 import Link from "next/link";
-import { CAT, MER, NT } from "@/data/mockup";
+import { CAT, UPN } from "@/data/mockup";
+import { topUp, useNearMerchants } from "@/lib/merchantsApi";
+import { buildNotices } from "@/lib/notices";
 import { p1, stats, won } from "@/lib/cashback";
 import { useApp } from "@/lib/appState";
 import { ChatFab, Logo, Screen, TabBar } from "@/components/AppFrame";
@@ -15,8 +16,9 @@ import { MerchantRow } from "@/components/parts";
 export default function HomePage() {
   const { S, openSheet, go } = useApp();
   const M = S.an.m, t = stats(S.tx, 2026, M);
-  const top = MER.slice().sort((a, b) => b.fit - a.fit).slice(0, 3);
-  const unread = NT.some((n) => !S.nt.read[n.id]);
+  const fav = topUp(t.tx);
+  const near = useNearMerchants(t.tx.length ? t.tx : S.tx, fav, 3);
+  const unread = buildNotices(S.tx).some((n) => !S.nt.read[n.id]);
   return (
     <Screen label="홈">
       <header className="hd">
@@ -43,8 +45,8 @@ export default function HomePage() {
         <div className="gap" />
         <section className="sec">
           <div className="sh"><h3>내 소비 패턴에 맞는 가맹점</h3></div>
-          <p className="sub">자주 가는 음식점·카페 근처예요</p>
-          <div className="lst">{top.map((m) => <MerchantRow key={m.id} m={m} />)}</div>
+          <p className="sub">{near.anchor ? `${M}월에 가장 많이 쓴 ${fav ? UPN[fav] : "업종"}, 최근 결제한 ${near.anchor.dong ?? near.anchor.gu ?? "동네"} 근처 온통대전 가맹점이에요` : "결제 내역이 생기면 근처 가맹점을 추천해 드려요"}</p>
+          <div className="lst">{near.L === null && near.anchor ? <p className="t3 sm">가맹점을 불러오는 중이에요.</p> : (near.L ?? []).map((m) => <MerchantRow key={m.id} m={m} />)}</div>
         </section>
       </div>
       <ChatFab />

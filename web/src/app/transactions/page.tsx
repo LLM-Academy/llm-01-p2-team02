@@ -2,8 +2,8 @@
 
 /** 결제 내역: 내역 관리(거르기·업종 칩·검색) / 파일 업로드(CSV·엑셀, 규칙 분류) */
 import { useEffect, useRef } from "react";
-import { CAT, SAMPLE_CSV, UPN } from "@/data/mockup";
-import { altsFor, decode, parseCSV, stats, tmFilter, toItems, txMonths, upCount, wd, won } from "@/lib/cashback";
+import { CAT, UPN } from "@/data/mockup";
+import { decode, parseCSV, stats, tmFilter, toItems, txMonths, upCount, wd, won } from "@/lib/cashback";
 import { freshUp, registerRows, useApp, type AppState } from "@/lib/appState";
 import { Empty, Note, Screen, TabBar, TopBar } from "@/components/AppFrame";
 import { Icon } from "@/components/Icon";
@@ -34,7 +34,7 @@ function List({ S }: { S: AppState }) {
       <UpChips cur={m.u} cnt={upCount(S.tx, m)} onPick={(k) => set((d) => { d.tm.u = k; d.tm.cat = ""; })} />
       <div className="tmres">
         <div className="tmh"><span className="t3 sm">{m.u ? UPN[m.u] + " " : ""}{a.length}건</span></div>
-        {a.length ? g.map((k) => <div key={k.d}><div className="dh">{M}월 {k.d}일 {wd(Y, M, k.d)}요일</div>{k.it.map((x) => <TxRow key={x.id} x={x} onClick={() => openTx(x, altsFor(x).length > 0)} />)}</div>)
+        {a.length ? g.map((k) => <div key={k.d}><div className="dh">{M}월 {k.d}일 {wd(Y, M, k.d)}요일</div>{k.it.map((x) => <TxRow key={x.id} x={x} onClick={() => openTx(x, true)} />)}</div>)
           : m.q ? <Empty ic="search" t="검색 결과가 없어요" d={`'${m.q}'와 맞는 결제가 없어요.`} btn="검색어 지우기" onClick={() => set((d) => { d.tm.q = ""; })} />
             : m.u ? <Empty ic="receipt" t={`${UPN[m.u]} 결제가 없어요`} d={`${M}월 결제 중 이 업종은 없어요. 다른 업종을 골라 보세요.`} btn="전체 업종 보기" onClick={() => set((d) => { d.tm.u = ""; })} />
               : <Empty ic="receipt" t="결제 내역이 없어요" d="다른 조건을 골라 보거나 파일을 올려 주세요." btn="전체 보기" onClick={() => set((d) => { d.tm.f = "all"; })} />}
@@ -80,7 +80,6 @@ function Upload({ S }: { S: AppState }) {
       else throw new Error("CSV(.csv) 또는 엑셀(.xlsx, .xls) 파일만 올릴 수 있어요.");
     } catch (e) { set((d) => { d.up = { ...d.up, stage: "error", file: nm, err: (e as Error).message || "알 수 없는 오류가 났어요." }; }); }
   };
-  const sample = () => runParse("11월_결제내역_예시.csv", parseCSV(SAMPLE_CSV));
   const restart = () => set((d) => { d.up = freshUp(); });
 
   let body: React.ReactNode;
@@ -91,7 +90,6 @@ function Upload({ S }: { S: AppState }) {
         <span className="dr-i"><Icon n="upload" s={26} /></span><b>CSV 또는 엑셀 파일을 올려 주세요</b><small className="t3">카드사·은행 앱에서 내려받은 결제 내역 파일</small>
         <label className="btn pri sm" htmlFor="tm-file" tabIndex={0}>파일 선택</label>
         <input id="tm-file" type="file" accept=".csv,.xlsx,.xls,text/csv" hidden onChange={(e) => { readFile(e.target.files?.[0]); e.target.value = ""; }} />
-        <button className="lnk sm" onClick={sample}>예시 파일로 해 보기</button>
       </div>
       <div className="spec"><b>지원 파일 형식</b><ul><li><span>.csv</span>쉼표로 나눈 파일 (UTF-8·EUC-KR)</li><li><span>.xlsx · .xls</span>첫 번째 시트를 읽어요</li><li><span>꼭 필요한 열</span>결제일, 가맹점명, 금액</li><li><span>있으면 쓰는 열</span>결제수단, 업종</li></ul></div>
       <Note ic="shield">파일은 이 기기 안에서만 읽고 서버로 보내지 않아요. 분류는 가게 이름 낱말 규칙으로 하며 AI 분석이 아니에요.</Note>
@@ -127,7 +125,7 @@ function Upload({ S }: { S: AppState }) {
   else
     body = <>
       <div className="upst"><span className="big er"><Icon n="alert" s={32} /></span><b>파일을 읽지 못했어요</b><p>{u.err}</p></div>
-      <div style={{ display: "flex", gap: 8, marginTop: 22 }}><button className="btn sec" onClick={sample}>예시 파일로 해 보기</button><button className="btn pri" onClick={restart}><Icon n="refresh" s={18} w={2} />다시 시도</button></div>
+      <div style={{ display: "flex", gap: 8, marginTop: 22 }}><button className="btn pri" onClick={restart}><Icon n="refresh" s={18} w={2} />다시 시도</button></div>
     </>;
 
   return (

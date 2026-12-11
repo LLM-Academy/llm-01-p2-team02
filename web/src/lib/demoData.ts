@@ -4,7 +4,7 @@
  * 시연용 결제 내역을 Supabase 더미 테이블(hangyeol_transactions, 가명 사용자 '한결')에서 가져와요.
  * - 업종은 업종 뷰(hangyeol_transactions_categorized)에서, 동·좌표는 merchants 테이블과 이어서(merchant_id) 가져와요.
  * - 받은·놓친 캐시백은 더미에 적힌 값을 그대로 써요.
- * - 실패하거나 설정이 없으면 null → 앱은 기존 시연용 결제 18건을 써요.
+ * - 실패하거나 설정이 없으면 null → 앱은 빈 결제 내역과 안내를 보여 줘요(앱 안 가상 결제는 쓰지 않아요).
  */
 import { U2C, type Tx, type UpKey } from "@/data/mockup";
 import { getSupabase } from "@/lib/supabase";
@@ -46,7 +46,7 @@ export async function fetchDemoTx(): Promise<Tx[] | null> {
       .limit(1000));
   }
   if (error || !data?.length) {
-    if (error) console.warn("[supabase] 더미 결제 불러오기 실패 → 시연용 결제:", error.message);
+    if (error) console.warn("[supabase] 결제 불러오기 실패 → 빈 결제 내역:", error.message);
     return null;
   }
   const L: Tx[] = (data as unknown as Row[]).map((r) => {
@@ -62,8 +62,5 @@ export async function fetchDemoTx(): Promise<Tx[] | null> {
       mid: r.merchant_id ?? undefined, cbr: r.cashback_received ?? undefined, cbm: r.cashback_missed ?? undefined,
     };
   });
-  // 시연용: 12월에 일반 결제 1건을 더해, 혜택 비교(가맹점 추천)를 바로 볼 수 있게 함(가정: DB에는 넣지 않음)
-  const src = L.find((t) => t.id === "H0002") ?? L.find((t) => t.p === "card" && t.lat);
-  if (src) L.push({ ...src, id: "DEMO-CARD-1", y: 2026, m: 12, d: 10, h: "12:30", a: 12000, cbr: 0, cbm: Math.round(12000 * 0.13) });
   return L;
 }

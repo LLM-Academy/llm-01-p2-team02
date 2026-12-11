@@ -4,7 +4,7 @@
 import { CAT } from "@/data/mockup";
 import { monthsData, p1, stats, won } from "@/lib/cashback";
 import { useApp } from "@/lib/appState";
-import { Screen, TopBar } from "@/components/AppFrame";
+import { Empty, Screen, TopBar } from "@/components/AppFrame";
 import { Icon } from "@/components/Icon";
 import { BarChart } from "@/components/parts";
 
@@ -12,6 +12,7 @@ export default function ReportPage() {
   const { S, openSheet, ask } = useApp();
   const M = S.an.m, t = stats(S.tx, 2026, M), ms = monthsData(S.tx), top = t.cats[0], pot = t.got + t.missed;
   const fm = (t.cats.find((c) => c.k === "food")?.miss ?? 0) + (t.cats.find((c) => c.k === "cafe")?.miss ?? 0);
+  if (!top) return <Screen label="월간 소비 리포트"><TopBar title="월간 소비 리포트" back /><div className="bd"><Empty ic="doc" t={S.loading ? "결제 내역을 불러오는 중이에요" : `${M}월 결제 내역이 없어요`} d="결제 내역이 있는 달을 골라 주세요." btn="달 바꾸기" onClick={() => openSheet("month")} /></div></Screen>;
   return (
     <Screen label="월간 소비 리포트">
       <TopBar title="월간 소비 리포트" back right={<span className="rt"><button className="ib" onClick={() => openSheet("share")} aria-label="공유"><Icon n="share" /></button></span>} />

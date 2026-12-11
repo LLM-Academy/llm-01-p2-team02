@@ -2,7 +2,7 @@
 
 /** 아래에서 올라오는 시트(시안의 SH)와 알림 토스트 */
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { CAT, CO, GU, MER, PL, RATE, UT, type CatKey, type Place } from "@/data/mockup";
+import { CAT, CO, GU, RATE, UT, type CatKey, type Place } from "@/data/mockup";
 import { dist, distLabel, fmt, merIc, stats, sum, won } from "@/lib/cashback";
 import { LIVE } from "@/lib/merchantsApi";
 import { placeLink } from "@/lib/mapLink";
@@ -39,12 +39,12 @@ const Radio = ({ on, l, d, onClick }: { on: boolean; l: string; d?: string; onCl
 const Rule = ({ t, children }: { t: string; children: ReactNode }) => <div className="rule"><b>{t}</b><p>{children}</p></div>;
 
 /** "a:결제id:가게id"면 그 결제 금액으로 예상 캐시백을 보여 줘요 */
-function merById(S: AppState, id: string): Place {
-  const p = PL.find((m) => m.id === id);
+function merById(S: AppState, id: string): Place | null {
+  const p = LIVE.get(id);
   if (p) return p;
   const [, tid, mid] = String(id).split(":");
-  const tx = S.tx.find((t) => t.id === tid), a = tx && (LIVE.get(mid) ?? PL.find((m) => m.id === mid));
-  return a && tx ? { ...a, id, why: a.live ? `${a.t} 업종 · ${distLabel(a)}` : `${tx.n}에서 ${dist(a.d)} 거리, ${a.t} 업종`, amt: tx.a } : MER[0];
+  const tx = S.tx.find((t) => t.id === tid), a = tx && LIVE.get(mid);
+  return a && tx ? { ...a, id, why: a.live ? `${a.t} 업종 · ${distLabel(a)}` : `${tx.n}에서 ${dist(a.d)} 거리, ${a.t} 업종`, amt: tx.a } : null;
 }
 
 function SheetBody() {
@@ -52,7 +52,7 @@ function SheetBody() {
   const { S, set, sheet, closeSheet, openSheet, showToast, naver, ask, go } = app;
   if (!sheet) return null;
   const b = sheet.b ?? "";
-  const t = stats(S.tx);
+  const t = stats(S.tx, 2026, S.an.m);
   const tog = <K extends "ns" | "sec">(g: K, k: keyof AppState[K]) => set((d) => { (d[g] as Record<string, boolean>)[k as string] = !(d[g] as Record<string, boolean>)[k as string]; });
   const toTm = (patch: Partial<AppState["tm"]>) => { set((d) => { Object.assign(d.tm, { tab: "list", f: "all", cat: "", u: "", q: "" }, patch); }); go("/transactions"); };
 
@@ -80,7 +80,9 @@ function SheetBody() {
     case "month":
       return <SheetShell title="기간 선택"><div className="opts" role="radiogroup">{[12, 11, 10, 9, 8, 7].map((m) => <Radio key={m} on={S.an.m === m} l={`2026년 ${m}월`} d={(() => { const n = S.tx.filter((x) => x.y === 2026 && x.m === m).length; return n ? `결제 ${n}건` : "결제 내역이 없어요"; })()} onClick={() => { set((d) => { d.an.m = m; }); closeSheet(); }} />)}</div></SheetShell>;
     case "merchant": {
-      const m = merById(S, b), sv = S.saved.includes(m.id), amt = m.amt || 20000;
+      const m0 = merById(S, b);
+      if (!m0) return <SheetShell title="가게 정보"><Empty ic="store" t="가게 정보를 찾을 수 없어요" d="추천 목록을 다시 불러온 뒤 눌러 주세요." /></SheetShell>;
+      const m = m0, sv = S.saved.includes(m.id), amt = m.amt || 20000;
       return <SheetShell title={m.n} foot={<>
         <button className="btn sec" onClick={() => { set((d) => { d.saved = sv ? d.saved.filter((x) => x !== m.id) : [...d.saved, m.id]; }); showToast(sv ? "저장을 해제했어요" : "저장한 가맹점에 담았어요"); }}>{sv ? "저장 해제" : "저장하기"}</button>
         <a className="btn pri" href={placeLink(m.n, m.addr, { lat: m.lat, lng: m.lng, dong: m.dong })} target="_blank" rel="noopener noreferrer" onClick={() => naver(m.n, false)}><Icon n="map" s={20} />지도 보기</a></>}>
@@ -92,7 +94,7 @@ function SheetBody() {
         <Note>{m.live ? "공공데이터포털 '대전광역시_온통대전 가맹점 정보' 기준이에요. 영업시간은 가게에 확인해 주세요." : "실제 서비스에서는 공공데이터포털 '대전광역시_온통대전 가맹점 정보'를 기준으로 보여 줘요."}</Note></SheetShell>;
     }
     case "saved": {
-      const L = MER.filter((m) => S.saved.includes(m.id));
+      const L = S.saved.map((id) => LIVE.get(id)).filter((m): m is Place => !!m);
       return <SheetShell title={<>저장한 가맹점 <span className="t3 num">{L.length}</span></>}>
         {L.length ? <div className="lst">{L.map((m) => <MerchantRow key={m.id} m={m} save />)}</div>
           : <Empty ic="bookmark" t="저장한 가맹점이 없어요" d="AI 비서가 추천한 가게에서 저장 버튼을 눌러 보세요." btn="AI 비서에게 추천받기" onClick={() => ask("내 주변 캐시백 높은 가게 알려줘.")} />}</SheetShell>;
@@ -144,19 +146,19 @@ function SheetBody() {
     case "why": {
       const L = t.tx.filter((x) => x.c === "cafe");
       return <SheetShell title="답변 근거">
-        <p className="t2 sm" style={{ marginBottom: 6 }}>등록된 12월 결제 내역 중 &apos;카페&apos;로 분류된 {L.length}건을 썼어요.</p>
+        <p className="t2 sm" style={{ marginBottom: 6 }}>등록된 {S.an.m}월 결제 내역 중 &apos;카페&apos;로 분류된 {L.length}건을 썼어요.</p>
         <div style={{ margin: "0 -22px" }}>{L.map((x) => <TxRow key={x.id} x={x} />)}</div>
         <div className="calc"><span className="num">{L.map((x) => fmt(x.a)).join(" + ")} = {won(sum(L, (x) => x.a))}</span><br />캐시백 없는 결제 {won(sum(L.filter((x) => x.p !== "on"), (x) => x.a))} × 13% = <b>{won(Math.round(sum(L.filter((x) => x.p !== "on" && x.mc), (x) => x.a) * RATE))}</b></div>
         <Note>캐시백률 13% 기준이에요.</Note></SheetShell>;
     }
     case "history":
       return <SheetShell title="이전 대화">
-        {[["이번 달 소비 분석해 줘.", "12월 8일"], ["전통시장도 캐시백 돼?", "12월 6일"], ["카페 대신 갈 만한 곳 알려줘.", "12월 3일"]].map(([q, d]) =>
-          <button key={q} className="trow" onClick={() => ask(q)}><Icon n="chat" s={20} /><div className="f1"><b>{q}</b><small>{d}</small></div><Icon n="right" s={16} w={2} /></button>)}
+        {(() => { const qs = [...new Set(S.chat.filter((c) => c.r === "u").map((c) => c.t))].reverse(); return qs.length ? qs : null; })()?.map((q) =>
+          <button key={q} className="trow" onClick={() => ask(q)}><Icon n="chat" s={20} /><div className="f1"><b>{q}</b><small>이번 대화</small></div><Icon n="right" s={16} w={2} /></button>)}
         <Note ic="clock">대화는 작성 시점부터 7일 동안 보관되고, 그 뒤에는 자동으로 지워져요.</Note></SheetShell>;
     case "link":
       return <SheetShell title="연동">
-        <p className="t2 sm" style={{ marginBottom: 10 }}>카드·계좌 연결은 기관마다 따로 동의를 받아요. 지금은 실제 금융정보 대신 예시 결제 내역을 불러와요.</p>
+        <p className="t2 sm" style={{ marginBottom: 10 }}>카드·계좌 연결은 기관마다 따로 동의를 받아요. 연결된 결제 내역을 불러와요.</p>
         {([["on", "온통대전", "card"], ["card", "카드사", "card"], ["bank", "은행", "bank"]] as const).map(([k, n, i]) =>
           <div key={k} className="trow"><Icon n={i} s={22} /><div className="f1"><b>{n}</b><small>{S.links[k] ? "연결됨" : "연결 안 됨"}</small></div>
             <button className={`btn sm ${S.links[k] ? "sec" : "o"}`} onClick={() => { const v = !S.links[k]; set((d) => { d.links[k] = v; }); showToast(v ? "연결했어요" : k === "on" ? "연결을 해제했어요." : "연결을 해제했어요"); }}>{S.links[k] ? "해제" : "연결"}</button></div>)}

@@ -2,7 +2,7 @@
  * 시안의 계산을 옮긴 곳: 숫자 모으기, 대체 가맹점 찾기, 결제 거르기, 업종 분류, 파일 읽기, 챗봇 질문 나누기.
  * 화면 코드와 떨어져 있어 테스트하기 쉬워요.
  */
-import { CAT, CO, LIMIT, MONTHS, PL, RATE, UP, type CatKey, type Place, type Tx, type UpKey } from "@/data/mockup";
+import { CAT, CO, LIMIT, RATE, UP, type CatKey, type Place, type Tx, type UpKey } from "@/data/mockup";
 
 /* ---------- 글자 모양 ---------- */
 export const fmt = (n: number) => Math.round(n).toLocaleString("ko-KR");
@@ -34,23 +34,18 @@ export function stats(txs: Tx[], y = 2026, m = 12) {
   return { tx, total, on, got: sum(tx.filter((t) => t.p === "on"), (t) => t.cbr ?? Math.round(t.a * RATE)), candSum, candN: cand.length, missed: sum(cand, (t) => t.cbm ?? Math.round(t.a * RATE)), cats, limit: LIMIT, left: LIMIT - on };
 }
 export type Stats = ReturnType<typeof stats>;
-/** 7~12월. 결제 내역에 그 달 결제가 있으면 실제 합계, 없으면 시연용 값 */
-export const monthsData = (txs: Tx[]) => [...MONTHS.map((x) => { const v = stats(txs, 2026, x.m).total; return v ? { m: x.m, v } : x; }), { m: 12, v: stats(txs).total }];
+/** 결제가 있는 달의 월 합계(오래된 달 → 최신 달, 최근 6개월). 모두 Supabase 결제에서 계산 */
+export const monthsData = (txs: Tx[], pick: (s: Stats) => number = (s) => s.total) =>
+  [...new Set(txs.filter((t) => t.y === 2026).map((t) => t.m))].sort((a, b) => a - b).slice(-6).map((m) => ({ m, v: pick(stats(txs, 2026, m)) }));
 
 /* ---------- 대체 가맹점 ---------- */
 /** 정렬 규칙은 백엔드 recommend_alternatives와 같아요: 프랜차이즈는 뒤로 → 가까운 순 → 착한가격업소 먼저 */
 export const altOrder = (a: Place, b: Place) =>
   Number(!!a.fr) - Number(!!b.fr) || (a.d < 0 ? 1e9 : a.d) - (b.d < 0 ? 1e9 : b.d) || Number(!!b.good) - Number(!!a.good);
-/** 결제한 가게를 뺀, 같은 업종(u)의 가맹점(시연용). u가 ""이면 전체에서 10곳 */
-export function altsFor(tx: Tx, u?: UpKey | ""): Place[] {
-  const k = u === undefined ? tx.u : u;
-  const L = PL.filter((m) => m.n !== tx.n && (!k || m.u === k)).sort(altOrder);
-  return k ? L : L.slice(0, 10);
-}
 /** 혜택 비교 화면에서 고른 업종·가게 */
 export function cmpSel(tx: Tx, cmpU: UpKey | "" | undefined, selId: string, live?: Place[] | null) {
   const u = cmpU === undefined ? tx.u : cmpU;
-  const L = live ?? altsFor(tx, u);
+  const L = live ?? []; // 대체 가맹점은 Supabase(fetchAlternatives)에서만 와요
   return { u: u || ("" as const), L, sel: L.find((a) => a.id === selId) || L[0] };
 }
 export const merIc = (m: Place) => (/전통시장/.test(m.n) ? "market" : (CAT[m.c] || CAT.none).ic);

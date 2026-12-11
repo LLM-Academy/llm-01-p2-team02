@@ -8,7 +8,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { fetchDemoTx } from "@/lib/demoData";
 import { hasSupabase } from "@/lib/supabase";
 import { useRouter } from "next/navigation";
-import { TX0, type CatKey, type Tx, type UpKey } from "@/data/mockup";
+import { type CatKey, type Tx, type UpKey } from "@/data/mockup";
 import { classifyU, route as routeQ, type AnswerKind, type TmFilter, type UpRow } from "@/lib/cashback";
 
 export type ChatMsg = { r: "u"; t: string } | { r: "a"; k: AnswerKind; q?: string };
@@ -27,7 +27,7 @@ export interface AppState {
 }
 export const freshUp = (): UpState => ({ stage: "idle", rows: [], file: "", err: "", added: 0, dup: 0, prog: 0, months: "" });
 export const fresh = (): AppState => ({
-  tx: TX0.map((t) => ({ ...t })), saved: ["m1", "m2", "m3"], region: "유성구", utype: "일반 사용자",
+  tx: [], saved: [], region: "유성구", utype: "일반 사용자",
   an: { tab: "month", m: 12, onv: "cat" }, cmp: { sel: "" },
   chat: [{ r: "u", t: "이번 달 카페에서 놓친 캐시백이 얼마야?" }, { r: "a", k: "cafe" }], typing: false,
   tm: { tab: "list", f: "all", cat: "", u: "", q: "", search: false }, up: freshUp(),

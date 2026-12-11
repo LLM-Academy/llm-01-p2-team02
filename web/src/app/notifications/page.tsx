@@ -1,18 +1,19 @@
 "use client";
 
 /** 맞춤 알림 */
-import { NK, NT, type Notice } from "@/data/mockup";
+import { NK, type Notice } from "@/data/mockup";
+import { buildNotices } from "@/lib/notices";
 import { useApp, type AppState } from "@/lib/appState";
 import { Empty, Screen, TopBar } from "@/components/AppFrame";
 import { Icon } from "@/components/Icon";
 
 export default function NotificationsPage() {
   const { S, set, go, ask, openSheet, showToast } = useApp();
-  const f = S.nt.f, L = NT.filter((n) => f === "all" || n.k === f);
+  const NT = buildNotices(S.tx), f = S.nt.f, L = NT.filter((n) => f === "all" || n.k === f);
   const open = (n: Notice) => {
-    set((d) => { d.nt.read[n.id] = true; if (n.id === "n1") d.cmp = { sel: "" }; });
-    if (n.id === "n3") return ask("최근 간 카페 주변 가맹점 추천해 줘");
-    go(n.go);
+    set((d) => { d.nt.read[n.id] = true; if (n.k === "benefit") d.cmp = { sel: "" }; if (n.k === "report") d.an.m = Number(n.go.split("m=")[1]) || d.an.m; });
+    if (n.go.startsWith("ask:")) return ask(n.go.slice(4));
+    go(n.go.split("?")[0]);
   };
   const Row = ({ n }: { n: Notice }) => {
     const un = !S.nt.read[n.id];
