@@ -124,14 +124,15 @@ as $$
 $$;
 
 
--- 로그인한 사용자 본인 결제 한 건씩(분석용으로 기관·가맹점 정보를 붙인 것). 취소(음수)는 뺀다
--- 결제내역의 19개 업종 열(팀 DB에는 이미 있음). 새 DB에서도 돌도록 없으면 만든다.
+-- 결제내역의 19개 업종 열(팀원이 팀 DB에 만든 열). 새 DB에서도 돌도록 없으면 만든다.
 alter table public.transactions add column if not exists category_key text;
 
+-- 로그인한 사용자 본인 결제 한 건씩(분석용으로 기관·가맹점 정보를 붙인 것). 취소(음수)는 뺀다
+-- 업종은 팀원이 정한 19개 업종을 그대로 읽기만 한다: 가맹점이면 merchants.category_key, 아니면 내역의 category_key
 create or replace function public.spending_rows()
 returns table (
-  paid_at timestamptz, month date, amount int, category text,
-  merchant_name text, merchant_key text, detail_key text,
+  paid_at timestamptz, month date, amount int,
+  merchant_name text, merchant_key text, category_key text,
   is_ontong boolean, is_member boolean, is_good_price boolean, is_sample boolean
 )
 language sql stable
@@ -142,10 +143,9 @@ as $$
     t.paid_at,
     date_trunc('month', t.paid_at at time zone 'Asia/Seoul')::date,
     t.amount_krw,
-    t.category::text,
     t.merchant_name,
     coalesce(t.merchant_id::text, regexp_replace(t.merchant_name, '[[:space:],]', '', 'g')),
-    coalesce(m.category_key, t.category_key),   -- 비가맹점은 내역에 적힌 업종(category_key 열, 팀 DB에 있음)
+    coalesce(m.category_key, t.category_key),
     coalesce(i.type = 'onnuri_daejeon', false),
     coalesce(m.is_onnuri, false),
     coalesce(m.is_good_price, false),
@@ -229,31 +229,19 @@ begin
   ),
   prev_tot as (select coalesce(sum(amount), 0)::bigint as total, count(*) as cnt from prev),
 
-  -- 카테고리(음식·카페·문화·쇼핑·생활·기타)
-  cat_labels(key, label, ord) as (
-    values ('food','음식',1), ('cafe','카페',2), ('culture','문화',3),
-           ('shopping','쇼핑',4), ('living','생활',5), ('other','기타',6)
-  ),
+  -- 업종별(팀원의 19개 업종 그대로. 업종이 없는 결제는 '업종 정보 없음')
   by_cat as (
-    select l.key, l.label, l.ord,
-           coalesce((select sum(c.amount) from cur c where c.category = l.key), 0)::bigint as total,
-           (select count(*) from cur c where c.category = l.key) as cnt,
-           coalesce((select sum(p.amount) from prev p where p.category = l.key), 0)::bigint as prev_total
-    from cat_labels l
-  ),
-
-  -- 가맹점 세부 업종(19개). 가맹점과 연결된 결제만
-  by_detail as (
-    select c.detail_key as key, mc.label_ko as label, sum(c.amount)::bigint as total, count(*) as cnt
-    from cur c
-    join public.merchant_categories mc on mc.key = c.detail_key
-    group by c.detail_key, mc.label_ko
+    select k.key, coalesce(mc.label_ko, '업종 정보 없음') as label, coalesce(mc.sort_order, 999) as ord,
+           k.total, k.cnt,
+           coalesce((select sum(p.amount) from prev p where p.category_key is not distinct from k.key), 0)::bigint as prev_total
+    from (select category_key as key, sum(amount)::bigint as total, count(*) as cnt from cur group by category_key) k
+    left join public.merchant_categories mc on mc.key = k.key
   ),
 
   -- 반복 소비: 같은 가게 3번 이상
   repeats as (
     select max(merchant_name) as merchant_name,
-           mode() within group (order by category) as category,
+           mode() within group (order by category_key) as category_key,
            count(*) as cnt, sum(amount)::bigint as total,
            bool_or(is_member) as is_member,
            bool_and(is_ontong) as always_ontong
@@ -337,15 +325,11 @@ begin
       from by_cat where total > 0
     ),
     'top_category', (select label from by_cat where total > 0 order by total desc, ord limit 1),
-    'by_detail', (
-      select coalesce(jsonb_agg(jsonb_build_object(
-        'key', key, 'label', label, 'total_krw', total, 'count', cnt
-      ) order by total desc), '[]'::jsonb)
-      from by_detail
-    ),
     'repeats', (
       select coalesce(jsonb_agg(jsonb_build_object(
-        'merchant_name', merchant_name, 'category', category, 'count', cnt, 'total_krw', total,
+        'merchant_name', merchant_name, 'category_key', category_key,
+        'category_label', (select mc.label_ko from public.merchant_categories mc where mc.key = r.category_key),
+        'count', cnt, 'total_krw', total,
         'is_ontong_merchant', is_member, 'always_paid_with_ontong', always_ontong
       ) order by cnt desc, total desc), '[]'::jsonb)
       from (select * from repeats order by cnt desc, total desc limit 5) r
@@ -393,7 +377,7 @@ end
 $$;
 
 comment on function public.spending_analysis is
-  '로그인한 사용자 본인의 월별 소비 분석(카테고리·반복 소비·시간대·온통대전 비율·받은/놓친 캐시백·6개월 추이). jsonb 반환.';
+  '로그인한 사용자 본인의 월별 소비 분석(받은/놓친 캐시백·한도·온통대전 비율·업종별·반복 소비·시간대·6개월 추이). 업종은 팀의 19개 업종을 그대로 씀. jsonb 반환.';
 
 revoke all on function public.spending_analysis(date, public.user_segment) from public, anon;
 grant execute on function public.spending_analysis(date, public.user_segment) to authenticated, service_role;

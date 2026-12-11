@@ -2,7 +2,7 @@
 // Claude 를 부르지 않는 규칙이라 빠르고 비용이 들지 않는다. 버튼을 누르면 message 를 그대로 비서에게 보낸다.
 
 import type { UserType } from "../_shared/cashback.ts";
-import type { SpendingSummary } from "../_shared/spending.ts";
+import type { SpendingAnalysis } from "../_shared/spending.ts";
 
 export interface Suggestion {
   label: string; // 버튼에 보이는 글
@@ -12,15 +12,15 @@ export interface Suggestion {
 export interface SuggestionInput {
   userType: UserType;
   hasLocation: boolean;
-  spending: SpendingSummary | null; // 결제 내역이 없으면 null
+  spending: SpendingAnalysis | null; // 소비 분석(spending_analysis). 못 불러오면 null
   hourKst: number; // 0~23
 }
 
 const MAX = 6;
 
-/** 자주 간 가게 중 대체 가맹점을 물어볼 만한 곳(온라인 결제 제외). */
-function frequentPlace(s: SpendingSummary | null) {
-  return s?.frequent_merchants.find((m) => m.category !== "온라인·앱 결제" && m.count >= 2) ?? null;
+/** 자주 간 가게(3번 이상) 중 아직 온통대전으로 다 내지 않은 곳: 대체 가맹점을 물어볼 만한 곳 */
+function frequentPlace(s: SpendingAnalysis | null) {
+  return s?.repeats?.find((m) => !m.always_paid_with_ontong) ?? null;
 }
 
 export function buildSuggestions(input: SuggestionInput): { greeting: string; suggestions: Suggestion[] } {
@@ -28,18 +28,18 @@ export function buildSuggestions(input: SuggestionInput): { greeting: string; su
   const add = (label: string, message = label) => {
     if (out.length < MAX && !out.some((s) => s.label === label)) out.push({ label, message });
   };
-  const hasSpending = Boolean(input.spending && input.spending.payment_count > 0);
+  const hasSpending = Boolean(input.spending?.has_data && (input.spending.payment_count ?? 0) > 0);
   const fav = frequentPlace(input.spending);
 
   // 1. 내 소비: 결제 내역이 있으면 분석·대체 가게, 없으면 연결 방법
   if (hasSpending) {
     add("내 소비 패턴 분석", "이번 달 내 소비 패턴 분석해 줘");
     if (fav) {
-      const word = fav.category === "카페/베이커리" ? "카페" : fav.name;
-      add(`자주 가던 ${word}는 어디로 대체해?`, `자주 가던 ${fav.name} 대신 갈 만한 온통대전 가맹점 알려줘`);
+      const word = fav.category_key === "cafe" ? "카페" : fav.merchant_name;
+      add(`자주 가던 ${word}는 어디로 대체해?`, `자주 가던 ${fav.merchant_name} 대신 갈 만한 온통대전 가맹점 알려줘`);
     }
   } else {
-    add("결제 내역은 어떻게 연결해?", "내 결제 내역은 어떻게 연결하거나 올려?");
+    add("결제 내역은 어떻게 연결해?", "내 결제 내역은 어떻게 연결해?");
   }
 
   // 2. 퍼소나별 질문
@@ -60,7 +60,7 @@ export function buildSuggestions(input: SuggestionInput): { greeting: string; su
   // 4. 누구에게나 필요한 기본 질문
   add("이 앱은 어떻게 쓰나요?");
   add("온통대전 충전 방법", "온통대전 충전은 어떻게 해?");
-  if (hasSpending && input.spending?.missed_cashback_estimate_krw) {
+  if (hasSpending && (input.spending?.cashback?.missed_krw ?? 0) > 0) {
     add("놓친 캐시백이 얼마야?", "이번 달 놓친 캐시백이 얼마인지 알려줘");
   }
   add("캐시백 계산해 줘", "2만 원 결제하면 캐시백 얼마 받아?");

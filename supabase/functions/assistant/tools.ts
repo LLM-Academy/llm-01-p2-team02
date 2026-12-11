@@ -15,7 +15,7 @@ import {
   type LatLng,
   type Merchant,
 } from "../_shared/merchants.ts";
-import type { SpendingSummary } from "../_shared/spending.ts";
+import type { SpendingAnalysis } from "../_shared/spending.ts";
 
 /** 앱 화면의 가게 카드에 쓰는 정보. */
 export interface PlaceCard {
@@ -46,8 +46,8 @@ export interface ToolContext {
   userType: UserType;
   places: Map<number, PlaceCard>;
   evidence: Evidence[];
-  /** 사용자 결제 내역 요약. 내역이 없으면 null. (DB → 앱이 보낸 예시 내역 순서로 찾는다) */
-  loadSpending: () => Promise<SpendingSummary | null>;
+  /** 사용자 소비 분석(DB 함수 spending_analysis). month 는 YYYY-MM, 없으면 기본 달. 못 불러오면 null */
+  loadSpending: (month?: string | null) => Promise<SpendingAnalysis | null>;
 }
 
 const categoryEnum = z.enum(CATEGORY_KEYS);
@@ -209,25 +209,33 @@ export function createTools(ctx: ToolContext) {
   const spending = betaZodTool({
     name: "get_my_spending_summary",
     description:
-      "사용자의 결제 내역을 요약한다: 기간, 총 지출, 업종별 지출·비중, 자주 간 가게, 온통대전 결제 비율, 놓친 예상 캐시백. " +
-      "소비 패턴 분석, 놓친 캐시백, '자주 가던 가게 대신 갈 곳' 질문에 쓴다. 자주 간 가게의 대체 가맹점을 찾을 때는 " +
-      "이 결과의 가게 이름으로 search_merchants_by_name 을 부른 뒤 recommend_alternative_merchants 를 쓴다.",
-    inputSchema: z.object({}),
-    run: async () => {
-      const summary = await ctx.loadSpending();
-      if (!summary) {
-        ctx.evidence.push({ tool: "내 소비 요약", summary: "결제 내역 없음" });
+      "사용자의 한 달 소비 분석을 가져온다(소비 분석 화면과 같은 숫자): 총 지출, 업종별 지출·비중, 자주 간 가게(3번 이상), " +
+      "온통대전 결제 비율, 받은 캐시백, 놓친 캐시백(다른 카드로 온통대전 가맹점에서 낸 돈, 남은 월 한도 안에서), 남은 한도, 비가맹점 지출. " +
+      "캐시백 금액은 결제 날짜의 공식 요율과 월 충전한도로 계산된 값이니 그대로 말하고 다시 계산하지 않는다. " +
+      "소비 패턴, 놓친 캐시백, '자주 가던 가게 대신 갈 곳' 질문에 쓴다. 자주 간 가게의 대체 가맹점을 찾을 때는 " +
+      "repeats 의 가게 이름으로 search_merchants_by_name 을 부른 뒤 recommend_alternative_merchants 를 쓴다.",
+    inputSchema: z.object({
+      month: z.string().regex(/^\d{4}-\d{2}$/).nullish().describe("YYYY-MM. 사용자가 특정 달을 물을 때만. 없으면 결제가 충분한 최근 달"),
+    }),
+    run: async ({ month }) => {
+      const a = await ctx.loadSpending(month);
+      if (!a) {
+        ctx.evidence.push({ tool: "내 소비 분석", summary: "불러오지 못함" });
+        return json({ error: "LOAD_FAILED", message: "소비 분석을 불러오지 못함. 잠시 후 다시 물어봐 달라고 안내할 것." });
+      }
+      if (!a.has_data) {
+        ctx.evidence.push({ tool: "내 소비 분석", summary: "결제 내역 없음" });
         return json({
           error: "NO_TRANSACTIONS",
-          message: "결제 내역이 없음. 마이페이지에서 카드·계좌를 연결하거나 결제 내역 화면에서 파일을 올리면 분석할 수 있다고 안내할 것.",
+          message: "결제 내역이 없음. 소비 분석 화면에서 '예시 데이터로 체험하기'를 누르거나 카드·계좌를 연결하면 분석할 수 있다고 안내할 것.",
         });
       }
       ctx.evidence.push({
-        tool: "내 소비 요약",
-        summary: `${summary.source}, ${summary.period ? `${summary.period.from}~${summary.period.to}` : "기간 없음"}, ` +
-          `${summary.payment_count}건 · ${summary.total_krw.toLocaleString("ko-KR")}원`,
+        tool: "내 소비 분석",
+        summary: `${a.month}${a.is_sample ? "(예시 데이터)" : ""}, ${a.payment_count}건 · ${(a.total_krw ?? 0).toLocaleString("ko-KR")}원, ` +
+          `놓친 캐시백 ${(a.cashback?.missed_krw ?? 0).toLocaleString("ko-KR")}원`,
       });
-      return json(summary);
+      return json(a);
     },
   });
 

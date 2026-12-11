@@ -14,12 +14,12 @@
 | `../_shared/merchants.ts` | 가맹점 조회 (DB 함수 `nearby_merchants`, `recommend_alternatives`, 이름 검색), 중복 합치기, 지도 링크 |
 | `../_shared/cashback.ts` | 캐시백 규칙과 계산 (프론트 `web/src/data/rules.ts`와 같은 값) |
 | `../_shared/categories.ts` | 업종 19개, 구 5개 |
-| `../_shared/spending.ts` | 결제 내역 요약 (업종 분류, 자주 간 가게, 온통대전 비율, 놓친 예상 캐시백) |
+| `../_shared/spending.ts` | DB 함수 `spending_analysis`를 사용자 권한으로 불러요 (소비 분석 화면과 같은 숫자) |
 
 ## 첫 화면 추천 질문 (AI 비서 화면을 열 때)
 ```ts
 const { data } = await supabase.functions.invoke("assistant", {
-  body: { mode: "suggestions", user_type: "복지대상자", location, transactions },
+  body: { mode: "suggestions", user_type: "복지대상자", location },
 });
 // data = { greeting: "무엇을 챙겨드릴까요? ...", suggestions: [{ label: "온통대전 충전 방법", message: "온통대전 충전은 어떻게 해?" }, ...] }
 ```
@@ -38,9 +38,6 @@ const { data, error } = await supabase.functions.invoke("assistant", {
     location: { lat: 36.3628, lng: 127.3466 },   // 선택. 위치 허용 시에만. 서버에 저장하지 않음
     user_type: "일반 시민",                       // 선택: "일반 시민" | "청년" | "복지대상자" (기본 일반 시민)
     region_gu: "유성구",                          // 선택: 마이페이지 지역 설정
-    transactions: [                               // 선택: 금융 연동 전 시연용 예시 결제 내역 (최대 500건)
-      { date: "2026-12-05", merchant: "메가커피 궁동점", amount: 2000, category: "카페/베이커리", paid_with_ontong: false },
-    ],                                            // DB(transactions)에 내역이 있으면 DB 를 먼저 써요
   },
 });
 ```
@@ -94,5 +91,5 @@ const { data, error } = await supabase.functions.invoke("assistant", {
 - 모델: `claude-opus-5-5`, effort `medium`. 안전 분류기 거절 시 서버 쪽 대체 모델 시도(`fallbacks: "default"`)를 켜 두었어요.
 - 지침(스킬)은 프롬프트 캐시를 써서 두 번째 질문부터 입력 비용이 줄어요.
 - 대화는 `chat_messages`에 저장되고 7일 뒤 자동으로 지워져요(DB 예약 작업). 위치는 저장하지 않아요.
-- 소비 분석은 DB `transactions` 최근 31일을 먼저 보고, 없으면 앱이 보낸 `transactions`(예시 데이터)를 써요. 답에 "예시 데이터 기준"이라고 밝혀요.
+- 소비 분석은 DB 함수 `spending_analysis` 결과를 그대로 써요. 받은·놓친 캐시백, 월 한도, 업종(팀의 19개 업종)이 소비 분석 화면과 같아요. 예시 데이터는 앱이 `supabase.rpc('load_sample_transactions')`로 넣고, 답에는 "예시 데이터 기준"이라고 밝혀요.
 - 온통대전 충전·발급·고객센터 안내는 `skills/chaenggyeosyu/ontong-guide.md`(공식 누리집 2026-12-11 확인분)에 있는 내용만 답해요. 충전 한도·지급 시점처럼 확인하지 못한 것은 고객센터·누리집으로 안내해요.

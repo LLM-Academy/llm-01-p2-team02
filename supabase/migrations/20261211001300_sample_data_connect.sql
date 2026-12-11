@@ -6,64 +6,20 @@
 --     소비 분석(spending_analysis)은 이 기관 종류로 온통대전 결제인지 판단한다.
 --   * 오늘 이후 날짜의 행은 넣지 않는다. 날이 지나 다시 부르면 그만큼 더 들어간다.
 --   * 다시 불러도 안전하다: 이 사용자의 예시 내역(is_sample)을 지우고 새로 넣는다.
+--   * 업종은 팀원 뷰 hangyeol_transactions_categorized 의 category_key(19개 업종)를 그대로 옮긴다.
+--     여기서 업종을 새로 정하지 않는다. 6분류 열(category)은 필수 열이라 'other' 로만 채우고 쓰지 않는다.
 --
 -- 화면에서 부르는 법 (supabase-js):
 --   await supabase.rpc('load_sample_transactions')   // 예시 내역 넣기 → 결과 요약 jsonb
 --   await supabase.rpc('clear_sample_transactions')  // 예시 내역과 예시 연결 지우기
 --
--- 실행 순서: init_schema → merchant_taxonomy → spending_analysis → 이 파일
+-- 실행 순서: init_schema → merchant_taxonomy → hangyeol_category(팀원 뷰) → spending_analysis → 이 파일
 -- =====================================================================
 
 insert into public.institutions (name, type) values
   ('온통대전', 'onnuri_daejeon'),
   ('신용카드(예시)', 'card')
 on conflict (name) do nothing;
-
--- 가맹점 표에 없는 가게(백화점·대형마트·영화관 등)의 19개 업종.
--- 팀 뷰 hangyeol_transactions_categorized(20261211000200_hangyeol_category.sql)와 같은 규칙
-create or replace function public.sample_category_key(p_sub_type text, p_group text)
-returns text
-language sql immutable
-set search_path = ''
-as $$
-  select case
-    when p_sub_type like '%백화점%'   then 'fashion'
-    when p_sub_type like '%대형마트%' then 'mart'
-    when p_sub_type like '%영화관%'   then 'culture'
-    when p_sub_type like '%커피%' or p_sub_type like '%베이커리%' then 'cafe'
-    else case p_group
-      when '카페'        then 'cafe'
-      when '식사'        then 'restaurant'
-      when '데이트 외식' then 'restaurant'
-      when '장보기'      then 'mart'
-      when '미용'        then 'beauty'
-      when '세탁'        then 'beauty'
-      when '영화'        then 'culture'
-      when '쇼핑'        then 'fashion'
-      else 'etc'
-    end
-  end
-$$;
-
--- 예시 내역의 업종 묶음 → 결제내역 6분류
-create or replace function public.sample_group_category(p_group text)
-returns public.spend_category
-language sql immutable
-set search_path = ''
-as $$
-  select case p_group
-    when '카페'        then 'cafe'
-    when '식사'        then 'food'
-    when '배달'        then 'food'
-    when '데이트 외식' then 'food'
-    when '장보기'      then 'living'
-    when '세탁'        then 'living'
-    when '미용'        then 'living'
-    when '영화'        then 'culture'
-    when '쇼핑'        then 'shopping'
-    else 'other'
-  end::public.spend_category
-$$;
 
 create or replace function public.load_sample_transactions()
 returns jsonb
@@ -107,12 +63,12 @@ begin
     m.id,                                         -- 가맹점 표에 없는 가게(비가맹점)는 null
     h.merchant_name,
     coalesce(nullif(h.sub_type, ''), h."group", '기타'),
-    public.sample_group_category(h."group"),
-    coalesce(m.category_key, public.sample_category_key(h.sub_type, h."group")),
+    'other',                                      -- 6분류는 쓰지 않음
+    h.category_key,                               -- 팀원 뷰의 19개 업종 그대로
     h.amount,
     h.approved_at,
     true
-  from public.hangyeol_transactions h
+  from public.hangyeol_transactions_categorized h
   left join public.merchants m on m.id = h.merchant_id
   where h.approved_at <= now()
     and h.amount > 0;

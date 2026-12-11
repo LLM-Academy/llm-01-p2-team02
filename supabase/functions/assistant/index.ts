@@ -2,7 +2,9 @@
 //
 // POST /functions/v1/assistant
 //   헤더: Authorization: Bearer <로그인(익명 포함) 사용자의 access token>
-//   본문: { mode?: "chat" | "suggestions", message, location?: { lat, lng }, user_type?, region_gu?, transactions? }
+//   본문: { mode?: "chat" | "suggestions", message, location?: { lat, lng }, user_type?, region_gu? }
+//   소비 분석은 DB 함수 spending_analysis 결과를 그대로 쓴다(소비 분석 화면과 같은 숫자).
+//   예시 데이터는 앱이 rpc('load_sample_transactions') 로 사용자 결제 내역에 넣는다.
 //   응답(chat): { answer, places: PlaceCard[], evidence: Evidence[] }
 //   응답(suggestions): { greeting, suggestions: { label, message }[] }
 //
@@ -15,7 +17,7 @@ import { z } from "zod";
 
 import { kstDate, loadCashbackRules, USER_TYPES, type UserType } from "../_shared/cashback.ts";
 import { GU_LIST } from "../_shared/categories.ts";
-import { summarizeSpending, type Payment, type SpendingSummary } from "../_shared/spending.ts";
+import { loadSpendingAnalysis, type SpendingAnalysis } from "../_shared/spending.ts";
 import { SKILL_TEXT } from "./skill_text.ts";
 import { buildSuggestions } from "./suggestions.ts";
 import { createTools, type Evidence, type PlaceCard } from "./tools.ts";
@@ -30,14 +32,6 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-const PaymentSchema = z.object({
-  date: z.string().min(8).max(30),
-  merchant: z.string().trim().min(1).max(60),
-  amount: z.number().int().min(1).max(100_000_000),
-  category: z.string().max(30).nullish(),
-  paid_with_ontong: z.boolean().nullish(),
-});
-
 const RequestBody = z.object({
   // chat: 질문에 답하기 / suggestions: 첫 화면 추천 질문 (Claude 를 부르지 않음)
   mode: z.enum(["chat", "suggestions"]).default("chat"),
@@ -47,44 +41,7 @@ const RequestBody = z.object({
     .nullish(),
   user_type: z.enum(USER_TYPES).nullish(),
   region_gu: z.enum(GU_LIST).nullish(),
-  // 금융 연동 전 시연용: 앱이 가진 예시 결제 내역. DB(transactions)에 내역이 있으면 DB 를 먼저 쓴다.
-  transactions: z.array(PaymentSchema).max(500).nullish(),
 });
-
-/** 사용자 결제 내역 요약: DB 최근 31일 → 없으면 앱이 보낸 예시 내역. 둘 다 없으면 null. */
-async function loadSpending(
-  userId: string,
-  userType: UserType,
-  fromApp: Payment[] | null | undefined,
-): Promise<SpendingSummary | null> {
-  const since = new Date(Date.now() - 31 * 24 * 60 * 60 * 1000).toISOString();
-  const { data, error } = await db
-    .from("transactions")
-    .select("merchant_name, category, amount_krw, paid_at, is_sample")
-    .eq("user_id", userId)
-    .gte("paid_at", since)
-    .order("paid_at", { ascending: false })
-    .limit(500);
-  if (error) console.error("결제 내역 조회 실패", error.message);
-  if (data && data.length > 0) {
-    const payments: Payment[] = data.map((r) => ({
-      date: String(r.paid_at),
-      merchant: String(r.merchant_name),
-      amount: Number(r.amount_krw),
-      // DB 의 category 는 예전 6분류라 가게 이름으로 다시 분류한다.
-      category: null,
-      paid_with_ontong: null,
-    }));
-    return summarizeSpending(payments, userType, {
-      source: "연결한 결제 내역(최근 31일)",
-      isSample: data.some((r) => r.is_sample),
-    });
-  }
-  if (fromApp && fromApp.length > 0) {
-    return summarizeSpending(fromApp, userType, { source: "앱의 예시 결제 내역", isSample: true });
-  }
-  return null;
-}
 
 function reply(status: number, body: unknown) {
   return new Response(JSON.stringify(body), {
@@ -122,8 +79,12 @@ Deno.serve(async (req) => {
   // 캐시백 규칙은 DB 표(cashback_rules)에서 읽는다. 못 읽으면 코드의 예비 값
   await loadCashbackRules(db);
   const location = body.location ?? null;
-  let spendingCache: Promise<SpendingSummary | null> | null = null;
-  const getSpending = () => (spendingCache ??= loadSpending(userId, userType, body.transactions));
+  const spendingCache = new Map<string, Promise<SpendingAnalysis | null>>();
+  const getSpending = (month?: string | null) => {
+    const key = month ?? "";
+    if (!spendingCache.has(key)) spendingCache.set(key, loadSpendingAnalysis(token, userType, month));
+    return spendingCache.get(key)!;
+  };
 
   // 첫 화면 추천 질문: 퍼소나와 상태로 고르고 바로 돌려준다
   if (body.mode === "suggestions") {
