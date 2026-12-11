@@ -190,13 +190,17 @@ export function createTools(ctx: ToolContext) {
   const cashback = betaZodTool({
     name: "estimate_cashback",
     description:
-      "결제 금액의 예상 캐시백을 계산한다. 사용자 유형은 앱 설정값을 쓰므로 넣지 않는다. 착한가격업소면 is_good_price_store=true.",
+      "결제 금액의 예상 캐시백을 계산한다. 사용자 유형은 앱 설정값을 쓰므로 넣지 않는다. 착한가격업소면 is_good_price_store=true, " +
+      "배달앱(배달의민족·땡겨요 등) 주문이면 is_delivery_app=true.",
     inputSchema: z.object({
       amount_krw: z.number().int().min(1).max(100_000_000).describe("결제 금액(원)"),
       is_good_price_store: z.boolean().optional().describe("착한가격업소 여부. 모르면 false"),
+      is_delivery_app: z.boolean().optional().describe("배달앱 주문 여부. 모르면 false"),
     }),
     run: (input) => {
-      const result = estimateCashback(input.amount_krw, ctx.userType, input.is_good_price_store ?? false);
+      const result = estimateCashback(
+        input.amount_krw, ctx.userType, input.is_good_price_store ?? false, new Date(), input.is_delivery_app ?? false,
+      );
       ctx.evidence.push({
         tool: "캐시백 계산",
         summary: `${input.amount_krw.toLocaleString("ko-KR")}원 × ${result.rate_percent}% (${result.applied}) = ` +
@@ -259,13 +263,14 @@ export function createTools(ctx: ToolContext) {
           period: `${x.from} ~ ${x.to}`,
           rate_percent: Object.fromEntries(Object.entries(x.baseRate).map(([k, v]) => [k, Math.round(v * 1000) / 10])),
           good_price_store_percent: Math.round(x.goodPriceRate * 1000) / 10,
+          delivery_app_percent: Math.round(x.deliveryAppRate * 1000) / 10,
           monthly_limit_krw: x.monthlyLimit,
           limit_basis: x.limitBasis === "charge" ? "충전 한도" : "결제 금액 한도",
           confidence: { official: "공식 글 확인", news: "기사로만 확인", plan: "팀 기획서만(원문 미확인)" }[x.confidence],
           note: x.note,
         })),
         notes: [
-          "우대 요율이 겹치면 가장 높은 요율 하나만 적용한다고 가정함(대전시 확인 전)",
+          "추가 캐시백은 겹쳐 받을 수 없어 가장 높은 요율 하나만 적용함(기사로 확인)",
           "공식 확인이 안 된 기간은 그렇다고 밝히고, 정확한 조건은 온통대전 앱·고객센터(1661-9645)로 안내",
         ],
       });

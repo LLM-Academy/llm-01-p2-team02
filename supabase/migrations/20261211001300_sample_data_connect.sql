@@ -56,7 +56,7 @@ begin
   delete from public.transactions where user_id = v_uid and is_sample;
 
   insert into public.transactions
-    (user_id, connection_id, merchant_id, merchant_name, industry, category, category_key, amount_krw, paid_at, is_sample)
+    (user_id, connection_id, merchant_id, merchant_name, industry, category, category_key, order_app, amount_krw, paid_at, is_sample)
   select
     v_uid,
     case when h.pay_method = '온통대전' then v_ontong else v_card end,
@@ -65,6 +65,7 @@ begin
     coalesce(nullif(h.sub_type, ''), h."group", '기타'),
     'other',                                      -- 6분류는 쓰지 않음
     h.category_key,                               -- 팀원 뷰의 19개 업종 그대로
+    h.order_app,                                  -- 배달 주문 앱(팀 데이터 그대로)
     h.amount,
     h.approved_at,
     true

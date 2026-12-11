@@ -1,7 +1,7 @@
 // 온통대전 캐시백 규칙.
 // 원본은 DB 표 public.cashback_rules (supabase/migrations/20261211000000_spending_analysis.sql).
 // 요청마다 loadCashbackRules(db)로 DB에서 읽고, 읽지 못하면 아래 FALLBACK_RULES(같은 값)를 쓴다.
-// 우대 요율이 겹치면 가장 높은 요율 하나만 적용한다(대전시 확인 전 가정).
+// 우대 요율이 겹치면 가장 높은 요율 하나만 적용한다(추가 캐시백 중복 불가: 헤럴드경제 2026-09-29 보도).
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export const USER_TYPES = ["일반 시민", "청년", "복지대상자"] as const;
@@ -17,6 +17,7 @@ export interface CashbackRule {
   limitBasis: "charge" | "payment";
   baseRate: Record<UserType, number>; // 0.13 = 13%
   goodPriceRate: number; // 착한가격업소
+  deliveryAppRate: number; // 배달앱 주문(배달의민족·땡겨요 등). 팀 더미 데이터 규칙: 9월부터 7%
   confidence: RuleConfidence; // official: 공식 글, news: 기사, plan: 팀 기획서만
   note: string;
   sources: string[];
@@ -27,10 +28,11 @@ const CITY = "https://www.daejeon.go.kr/drh/drhStoryDaejeonView.do?boardId=blog_
 const r = (
   id: string, to: string, citizen: number, youth: number, welfare: number, goodPrice: number,
   monthlyLimit: number, confidence: RuleConfidence, note: string, sources: string[],
+  deliveryApp = 7,
 ): CashbackRule => ({
   id, from: id, to, monthlyLimit, limitBasis: "charge",
   baseRate: { "일반 시민": citizen / 100, 청년: youth / 100, 복지대상자: welfare / 100 },
-  goodPriceRate: goodPrice / 100, confidence, note, sources,
+  goodPriceRate: goodPrice / 100, deliveryAppRate: deliveryApp / 100, confidence, note, sources,
 });
 
 /** DB를 읽지 못할 때 쓰는 예비 값. DB 표와 같은 값이어야 한다(최신 기간이 맨 앞). */
@@ -48,7 +50,7 @@ export const FALLBACK_RULES: CashbackRule[] = [
   r("2026-09-01", "2026-09-30", 15, 15, 15, 15, 300_000, "official",
     "대전시 2026-09-21 글: 기본 월 충전한도 30만 원 10%, 9월 한 달 15%", [`${CITY}1523074468`]),
   r("2026-07-01", "2026-08-31", 0, 0, 0, 0, 300_000, "plan",
-    "재정 문제로 캐시백 일시 중단(팀 기획서 기준, 공식 글 미확인)", ["docs/ontong-assistant/02_planning_doc.md"]),
+    "재정 문제로 캐시백 일시 중단(팀 기획서 기준, 공식 글 미확인)", ["docs/ontong-assistant/02_planning_doc.md"], 0),
 ];
 
 let activeRules: CashbackRule[] = FALLBACK_RULES;
@@ -58,7 +60,7 @@ const CACHE_MS = 10 * 60 * 1000;
 interface RuleRow {
   id: string; valid_from: string; valid_to: string;
   rate_citizen: number | string; rate_youth: number | string; rate_welfare: number | string;
-  rate_good_price: number | string; monthly_limit_krw: number; limit_basis: "charge" | "payment";
+  rate_good_price: number | string; rate_delivery_app: number | string | null; monthly_limit_krw: number; limit_basis: "charge" | "payment";
   confidence: RuleConfidence; note: string | null; sources: string[] | null;
 }
 
@@ -67,7 +69,7 @@ export async function loadCashbackRules(db: SupabaseClient): Promise<"db" | "fal
   if (Date.now() - loadedAt < CACHE_MS && activeRules !== FALLBACK_RULES) return "db";
   const { data, error } = await db
     .from("cashback_rules")
-    .select("id, valid_from, valid_to, rate_citizen, rate_youth, rate_welfare, rate_good_price, monthly_limit_krw, limit_basis, confidence, note, sources")
+    .select("id, valid_from, valid_to, rate_citizen, rate_youth, rate_welfare, rate_good_price, rate_delivery_app, monthly_limit_krw, limit_basis, confidence, note, sources")
     .eq("status", "active")
     .order("valid_from", { ascending: false });
   if (error || !data?.length) {
@@ -87,6 +89,7 @@ export async function loadCashbackRules(db: SupabaseClient): Promise<"db" | "fal
       복지대상자: Number(row.rate_welfare) / 100,
     },
     goodPriceRate: Number(row.rate_good_price) / 100,
+    deliveryAppRate: Number(row.rate_delivery_app ?? 7) / 100,
     confidence: row.confidence,
     note: row.note ?? "",
     sources: row.sources ?? [],
@@ -113,7 +116,9 @@ export function ruleFor(date: Date = new Date()): { rule: CashbackRule; isKnownP
   return { rule: found ?? latest, isKnownPeriod: Boolean(found) };
 }
 
-export function rateFor(rule: CashbackRule, userType: UserType, isGoodPrice: boolean): number {
+/** 배달앱 주문은 배달앱 요율 하나(팀 규칙). 그 밖에는 우대가 겹치면 높은 쪽 하나 */
+export function rateFor(rule: CashbackRule, userType: UserType, isGoodPrice: boolean, isDeliveryApp = false): number {
+  if (isDeliveryApp) return rule.deliveryAppRate;
   return Math.max(rule.baseRate[userType], isGoodPrice ? rule.goodPriceRate : 0);
 }
 
@@ -134,9 +139,10 @@ export function estimateCashback(
   userType: UserType,
   isGoodPrice: boolean,
   date: Date = new Date(),
+  isDeliveryApp = false,
 ): CashbackEstimate {
   const { rule, isKnownPeriod } = ruleFor(date);
-  const rate = rateFor(rule, userType, isGoodPrice);
+  const rate = rateFor(rule, userType, isGoodPrice, isDeliveryApp);
   const capped = Math.min(amountKrw, rule.monthlyLimit);
   const notes = [
     "예상 금액이며 실제 지급액과 다를 수 있음",
@@ -149,7 +155,9 @@ export function estimateCashback(
   }
   if (!isKnownPeriod) notes.push("오늘 날짜의 정책이 등록되지 않아 가장 최근 규칙으로 계산함");
   if (rate === 0) notes.push("이 기간은 캐시백이 중단된 기간");
-  const applied = isGoodPrice && rule.goodPriceRate >= rule.baseRate[userType]
+  const applied = isDeliveryApp
+    ? "배달앱 주문"
+    : isGoodPrice && rule.goodPriceRate >= rule.baseRate[userType]
     ? "착한가격업소 우대"
     : `${userType} 기본`;
   return {

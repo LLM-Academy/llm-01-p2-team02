@@ -11,7 +11,9 @@
 -- * '온통대전으로 결제' = 연결 기관 종류가 onnuri_daejeon 인 결제.
 -- * '가맹점 결제' = merchants.is_onnuri 인 가게에서의 결제. merchant_id 가 없으면 비가맹점으로 본다.
 -- * 캐시백 규칙은 public.cashback_rules 표 하나에서 읽는다(아래). 규칙이 바뀌면 표에 행을 추가한다.
---   우대 요율이 겹치면 가장 높은 요율 하나만 적용(대전시 확인 전 가정).
+--   우대 요율이 겹치면 가장 높은 요율 하나만 적용(추가 캐시백 중복 불가: 헤럴드경제 2026-09-29 보도).
+-- * 배달앱 주문(transactions.order_app 이 있는 결제)은 팀 규칙대로 배달앱 요율(rate_delivery_app, 9월부터 7%)을 쓰고,
+--   매장 결제와 같은 월 한도 안에서 결제 순서대로 계산한다.
 -- * 모든 금액은 '예상'이다. 예시 데이터(is_sample)면 화면에 '예시 데이터'를 표시한다.
 -- =====================================================================
 
@@ -30,6 +32,7 @@ create table if not exists public.cashback_rules (
   rate_youth        numeric(4,1) not null,
   rate_welfare      numeric(4,1) not null,
   rate_good_price   numeric(4,1) not null default 0,        -- 착한가격업소
+  rate_delivery_app numeric(4,1) not null default 7,        -- 배달앱 주문(배달의민족·땡겨요 등). 팀 더미 데이터 규칙
   monthly_limit_krw int not null,
   limit_basis       text not null default 'charge' check (limit_basis in ('charge', 'payment')),
   confidence        text not null check (confidence in ('official', 'news', 'plan')),
@@ -53,6 +56,7 @@ create policy "read active cashback rules" on public.cashback_rules
 insert into public.cashback_rules
   (id, valid_from, valid_to, rate_citizen, rate_youth, rate_welfare, rate_good_price, monthly_limit_krw, confidence, sources, note, verified_at)
 values
+  -- 배달앱 요율(rate_delivery_app)은 따로 적지 않으면 기본값 7%. 캐시백이 중단된 7~8월만 아래 update 로 0%
   ('2026-07-01', '2026-07-01', '2026-08-31', 0, 0, 0, 0, 300000, 'plan',
    '{docs/ontong-assistant/02_planning_doc.md}',
    '재정 문제로 캐시백 일시 중단(팀 기획서 기준, 공식 글 미확인)', '2026-12-11'),
@@ -70,14 +74,15 @@ values
    '대전시 2026-11-02 글 그림: 10월 29일~11월 15일 캐시백 15%. 복지대상자 18%는 같은 글의 ''11월 15일까지 최대 18%''로 판단. 10월 충전한도 50만 원(10-20 글)', '2026-12-11'),
   ('2026-11-01', '2026-11-01', '2026-11-15', 15, 15, 18, 15, 700000, 'official',
    '{https://www.daejeon.go.kr/drh/drhStoryDaejeonView.do?boardId=blog_0001&menuSeq=1479&ntatcSeq=1525737698}',
-   '대전시 2026-11-02 글: 11월 15일까지 15%, 복지대상자 최대 18%, 11~12월 월 충전한도 70만 원. 착한가격업소 요율은 언급 없음(15% 유지로 둠)', '2026-12-11'),
+   '대전시 2026-11-02 글: 11월 15일까지 15%, 복지대상자 최대 18%, 11~12월 월 충전한도 70만 원. 착한가격업소는 언급 없음(15%는 12/31까지 운영: 헤럴드경제 9/29 보도)', '2026-12-11'),
   ('2026-11-16', '2026-11-16', '2026-12-31', 13, 13, 16, 15, 700000, 'official',
    '{https://www.daejeon.go.kr/drh/drhStoryDaejeonView.do?boardId=blog_0001&menuSeq=1479&ntatcSeq=1525737698,https://www.daejeon.go.kr/drh/drhStoryDaejeonView.do?boardId=blog_0001&menuSeq=1479&ntatcSeq=1524952642}',
-   '대전시 2026-11-02 글: 11월 16일부터 일반 13%, 복지대상자 16%. 착한가격업소 요율은 언급 없음(15% 유지로 둠)', '2026-12-11')
+   '대전시 2026-11-02 글: 11월 16일부터 일반 13%, 복지대상자 16%. 착한가격업소는 언급 없음(15%는 12/31까지 운영: 헤럴드경제 9/29 보도)', '2026-12-11')
 on conflict (id) do nothing;
+update public.cashback_rules set rate_delivery_app = 0 where id = '2026-07-01';
 
 comment on table public.cashback_rules is
-  '온통대전 캐시백 규칙(기간별 요율·월 한도). 우대가 겹치면 가장 높은 요율 하나만 적용(대전시 확인 전 가정). 복지대상자 우대는 추가 캐시백을 신청해야 받음(온통대전 누리집, 12/31까지 신청).';
+  '온통대전 캐시백 규칙(기간별 요율·월 한도). 우대가 겹치면 가장 높은 요율 하나만 적용(추가 캐시백 중복 불가, 헤럴드경제 2026-09-29 보도). 복지대상자 우대는 추가 캐시백을 신청해야 받음(온통대전 누리집, 12/31까지 신청). 배달앱 주문은 rate_delivery_app(팀 더미 데이터 규칙: 9월부터 7%).';
 
 -- 그 시점에 적용되는 규칙. 표에 없는 날짜면 가장 최근 규칙을 돌려준다(cashback_rule_known 으로 구분)
 create or replace function public.cashback_rule_at(p_at timestamptz)
@@ -107,32 +112,37 @@ as $$
   )
 $$;
 
--- 결제 시점·사용자 유형·착한가격업소 여부에 맞는 캐시백 요율(%). 우대가 겹치면 높은 쪽 하나
+-- 결제 시점·사용자 유형·착한가격업소·배달앱 주문 여부에 맞는 캐시백 요율(%).
+-- 배달앱 주문은 배달앱 요율 하나(팀 규칙). 그 밖에는 우대가 겹치면 높은 쪽 하나
 create or replace function public.cashback_rate_percent(
-  p_at         timestamptz,
-  p_segment    public.user_segment,
-  p_good_price boolean default false
+  p_at           timestamptz,
+  p_segment      public.user_segment,
+  p_good_price   boolean default false,
+  p_delivery_app boolean default false
 ) returns numeric
 language sql stable
 set search_path = ''
 as $$
-  select greatest(
-    case p_segment when 'welfare' then r.rate_welfare when 'youth' then r.rate_youth else r.rate_citizen end,
-    case when coalesce(p_good_price, false) then r.rate_good_price else 0 end
-  )
+  select case when coalesce(p_delivery_app, false) then r.rate_delivery_app
+    else greatest(
+      case p_segment when 'welfare' then r.rate_welfare when 'youth' then r.rate_youth else r.rate_citizen end,
+      case when coalesce(p_good_price, false) then r.rate_good_price else 0 end
+    ) end
   from public.cashback_rule_at(p_at) r
 $$;
 
 
 -- 결제내역의 19개 업종 열(팀원이 팀 DB에 만든 열). 새 DB에서도 돌도록 없으면 만든다.
 alter table public.transactions add column if not exists category_key text;
+-- 배달 주문 앱(예: 배달의민족, 땡겨요). 없으면 매장 결제. 팀 더미 데이터의 order_app 과 같은 뜻
+alter table public.transactions add column if not exists order_app text;
 
 -- 로그인한 사용자 본인 결제 한 건씩(분석용으로 기관·가맹점 정보를 붙인 것). 취소(음수)는 뺀다
 -- 업종은 팀원이 정한 19개 업종을 그대로 읽기만 한다: 가맹점이면 merchants.category_key, 아니면 내역의 category_key
 create or replace function public.spending_rows()
 returns table (
   paid_at timestamptz, month date, amount int,
-  merchant_name text, merchant_key text, category_key text,
+  merchant_name text, merchant_key text, category_key text, is_delivery_app boolean,
   is_ontong boolean, is_member boolean, is_good_price boolean, is_sample boolean
 )
 language sql stable
@@ -146,6 +156,7 @@ as $$
     t.merchant_name,
     coalesce(t.merchant_id::text, regexp_replace(t.merchant_name, '[[:space:],]', '', 'g')),
     coalesce(m.category_key, t.category_key),
+    t.order_app is not null,
     coalesce(i.type = 'onnuri_daejeon', false),
     coalesce(m.is_onnuri, false),
     coalesce(m.is_good_price, false),
@@ -157,6 +168,57 @@ as $$
   where t.user_id = (select auth.uid())
     and t.amount_krw > 0
 $$;
+
+-- 한 달 캐시백 계산(받은·놓친). 결제 순서대로, 결제한 날의 요율과 결제한 날의 월 한도를 쓴다.
+--   (예: 10/19까지는 한도 30만 원, 10/20부터 50만 원. 팀 더미 데이터 계산과 같은 방식)
+--   받은 캐시백 = 실제 온통대전 결제만 차례로 한도를 채워 계산
+--   가능했던 캐시백 = 가맹점 결제 전부를 온통대전으로 냈다고 보고 같은 방식으로 계산
+--   놓친 캐시백 = 가능했던 캐시백 - 받은 캐시백
+create or replace function public.cashback_month(p_month date, p_segment public.user_segment)
+returns table (ontong_used bigint, earned bigint, missed_payment bigint, missed bigint)
+language plpgsql stable
+security invoker
+set search_path = ''
+as $$
+declare
+  r          record;
+  v_lim      numeric;
+  v_rate     numeric;
+  v_room     numeric;
+  v_used_on  numeric := 0;   -- 실제 온통대전 결제로 채운 한도
+  v_used_all numeric := 0;   -- 모두 온통대전으로 냈다고 볼 때 채운 한도
+  v_earned   numeric := 0;
+  v_possible numeric := 0;
+  v_card_amt numeric := 0;
+begin
+  for r in
+    select s.paid_at, s.amount, s.is_ontong, s.is_good_price, s.is_delivery_app
+    from public.spending_rows() s
+    where s.month = p_month and s.is_member
+    order by s.paid_at, s.amount
+  loop
+    v_lim  := coalesce((public.cashback_rule_at(r.paid_at)).monthly_limit_krw, 0);
+    v_rate := coalesce(public.cashback_rate_percent(r.paid_at, p_segment, r.is_good_price, r.is_delivery_app), 0);
+
+    v_room := greatest(0, least(r.amount, v_lim - v_used_all));
+    v_used_all := v_used_all + v_room;
+    v_possible := v_possible + v_room * v_rate / 100;
+
+    if r.is_ontong then
+      v_room := greatest(0, least(r.amount, v_lim - v_used_on));
+      v_used_on := v_used_on + v_room;
+      v_earned := v_earned + v_room * v_rate / 100;
+    else
+      v_card_amt := v_card_amt + r.amount;
+    end if;
+  end loop;
+
+  ontong_used    := v_used_on;
+  earned         := floor(v_earned);
+  missed_payment := v_card_amt;
+  missed         := greatest(0, floor(v_possible) - floor(v_earned));
+  return next;
+end $$;
 
 create or replace function public.spending_analysis(
   p_month     date default null,                -- 그 달의 아무 날짜. null 이면 기본 달
@@ -266,28 +328,10 @@ begin
     group by b.key, b.label, b.ord
   ),
 
-  -- 캐시백: 결제 시점 규칙으로, 시간 순서대로 월 한도를 채운다
-  earned_rows as (
-    select amount, public.cashback_rate_percent(paid_at, v_segment, is_good_price) as rate,
-           coalesce(sum(amount) over (order by paid_at, amount rows between unbounded preceding and 1 preceding), 0) as used_before
-    from cur where is_ontong and is_member
-  ),
-  earned as (
-    select coalesce(sum(greatest(0, least(amount, v_limit - used_before))), 0)::bigint as used,
-           coalesce(floor(sum(greatest(0, least(amount, v_limit - used_before)) * rate / 100)), 0)::bigint as cashback
-    from earned_rows
-  ),
-  -- 놓친 캐시백: 다른 카드로 온통대전 가맹점에서 결제한 금액. 남은 한도 안에서만 센다
-  missed_rows as (
-    select amount, public.cashback_rate_percent(paid_at, v_segment, is_good_price) as rate,
-           coalesce(sum(amount) over (order by paid_at, amount rows between unbounded preceding and 1 preceding), 0) as before
-    from cur where not is_ontong and is_member
-  ),
-  missed as (
-    select coalesce(sum(amount), 0)::bigint as amount,
-           coalesce(floor(sum(greatest(0, least(amount, v_limit - (select used from earned) - before)) * rate / 100)), 0)::bigint as cashback
-    from missed_rows
-  ),
+  -- 캐시백: public.cashback_month 가 결제 순서대로, 결제한 날의 요율·한도로 계산한다
+  cb as (select * from public.cashback_month(v_month, v_segment)),
+  earned as (select cb.ontong_used as used, cb.earned as cashback from cb),
+  missed as (select cb.missed_payment as amount, cb.missed as cashback from cb),
   non_member as (
     select coalesce(sum(amount), 0)::bigint as amount, count(*) as cnt from cur where not is_member
   ),
@@ -379,9 +423,11 @@ $$;
 comment on function public.spending_analysis is
   '로그인한 사용자 본인의 월별 소비 분석(받은/놓친 캐시백·한도·온통대전 비율·업종별·반복 소비·시간대·6개월 추이). 업종은 팀의 19개 업종을 그대로 씀. jsonb 반환.';
 
+revoke all on function public.cashback_month(date, public.user_segment) from public, anon;
+grant execute on function public.cashback_month(date, public.user_segment) to authenticated, service_role;
 revoke all on function public.spending_analysis(date, public.user_segment) from public, anon;
 grant execute on function public.spending_analysis(date, public.user_segment) to authenticated, service_role;
-grant execute on function public.cashback_rate_percent(timestamptz, public.user_segment, boolean) to anon, authenticated, service_role;
+grant execute on function public.cashback_rate_percent(timestamptz, public.user_segment, boolean, boolean) to anon, authenticated, service_role;
 grant execute on function public.cashback_rule_known(timestamptz) to authenticated, service_role;
 grant execute on function public.cashback_rule_at(timestamptz) to anon, authenticated, service_role;
 grant select on public.cashback_rules to anon, authenticated;
