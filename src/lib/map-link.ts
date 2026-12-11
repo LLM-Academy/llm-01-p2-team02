@@ -1,5 +1,3 @@
-export type MapProvider = 'naver' | 'kakao';
-
 /** 가맹점 주소에서 지도 검색에 방해되는 동·호수 꼬리를 떼고, 도로명과 번지 사이에 공백을 넣는다.
  *  '대전 서구 갈마로147번길45-18, 1층 102호 (갈마동)' -> '대전 서구 갈마로 147번길 45-18' */
 export function cleanAddress(address: string): string {
@@ -16,10 +14,26 @@ export function buildMapQuery(name: string, address: string): string {
   return `${name.trim()} ${cleanAddress(address)}`.trim();
 }
 
-/** 웹 URL을 쓴다: 앱이 설치돼 있으면 OS가 앱으로 넘기고, 없으면 브라우저 지도로 열린다. */
-export function buildMapUrl(provider: MapProvider, query: string): string {
-  const q = encodeURIComponent(query);
-  return provider === 'naver'
-    ? `https://map.naver.com/p/search/${q}`
-    : `https://map.kakao.com/link/search/${q}`;
+/** 카카오맵 검색 결과 화면. 매장 상세를 못 찾았을 때 쓰는 대체 주소. */
+export function kakaoSearchUrl(name: string, address: string): string {
+  return `https://map.kakao.com/link/search/${encodeURIComponent(buildMapQuery(name, address))}`;
+}
+
+/** 우리 데이터의 좌표에 이름 핀을 찍은 카카오맵. 카카오에 매장 상세가 없을 때 검색 결과 대신 쓴다. */
+export function kakaoMarkerUrl(name: string, lat: number, lng: number): string {
+  return `https://map.kakao.com/link/map/${encodeURIComponent(name.trim())},${lat},${lng}`;
+}
+
+export type PlaceHint = { lat?: number | null; lng?: number | null; dong?: string | null };
+
+/** '지도 보기' 버튼이 여는 주소. 서버(/api/place)가 카카오에서 매장 상세 페이지를 찾아 그리로 보내 준다.
+ *  좌표(lat,lng)를 같이 주면 번지만 다른 같은 가게도 찾고, 상세가 없을 땐 그 좌표에 핀을 찍은 지도로 보낸다. */
+export function placeLink(name: string, address: string, hint: PlaceHint = {}): string {
+  const q = new URLSearchParams({ name, address });
+  if (hint.lat != null && hint.lng != null) {
+    q.set('lat', String(hint.lat));
+    q.set('lng', String(hint.lng));
+  }
+  if (hint.dong) q.set('dong', hint.dong);
+  return `/api/place?${q.toString()}`;
 }
