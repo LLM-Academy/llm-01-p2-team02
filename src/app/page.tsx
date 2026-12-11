@@ -2,7 +2,7 @@ import Link from 'next/link';
 
 import { PlaceholderScreen } from '@/components/placeholder-screen';
 
-const SAMPLE = { name: '삼삼진국밥&포차', address: '대전 서구 갈마로147번길45-18, 1층 102호 (갈마동)' };
+const SAMPLE = { name: '삼삼진국밥&포차', address: '대전 서구 갈마로147번길45-18, 1층 102호 (갈마동)', lat: '36.3418', lng: '127.3763', dong: '갈마동' };
 
 export default function Home() {
   const demo = `/merchant?${new URLSearchParams(SAMPLE).toString()}`;
