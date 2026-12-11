@@ -2,7 +2,7 @@
 
 /**
  * 시연용 결제 내역을 Supabase 더미 테이블(hangyeol_transactions, 가명 사용자 '한결')에서 가져와요.
- * - 가게 업종·동·좌표는 merchants 테이블과 이어서(merchant_id) 가져와요.
+ * - 업종은 업종 뷰(hangyeol_transactions_categorized)에서, 동·좌표는 merchants 테이블과 이어서(merchant_id) 가져와요.
  * - 받은·놓친 캐시백은 더미에 적힌 값을 그대로 써요.
  * - 실패하거나 설정이 없으면 null → 앱은 기존 시연용 결제 18건을 써요.
  */
@@ -12,6 +12,8 @@ import { getSupabase } from "@/lib/supabase";
 interface Row {
   tx_id: string; approved_at: string; merchant_id: number | null; merchant_name: string; amount: number;
   pay_method: string; cashback_received: number | null; cashback_missed: number | null;
+  /** 업종 뷰(hangyeol_transactions_categorized)에서 온 업종. 가맹점이 아닌 결제(스타벅스·이마트 등)도 규칙으로 업종이 붙어 있어요 */
+  category_key?: UpKey | null;
   merchants: { category_key: UpKey | null; gu: string | null; dong: string | null; location: string | null } | null;
 }
 
@@ -28,18 +30,28 @@ function point(hex: string | null): [number, number] | null {
 export async function fetchDemoTx(): Promise<Tx[] | null> {
   const sb = await getSupabase();
   if (!sb) return null;
-  const { data, error } = await sb
-    .from("hangyeol_transactions")
-    .select("tx_id,approved_at,merchant_id,merchant_name,amount,pay_method,cashback_received,cashback_missed,merchants(category_key,gu,dong,location)")
+  const COLS = "tx_id,approved_at,merchant_id,merchant_name,amount,pay_method,cashback_received,cashback_missed";
+  // 1순위: 업종이 붙은 뷰. 뷰가 없으면 원래 표로(업종은 가맹점에서)
+  let { data, error }: { data: unknown[] | null; error: { message: string } | null } = await sb
+    .from("hangyeol_transactions_categorized")
+    .select(`${COLS},category_key,merchants!merchant_id(category_key,gu,dong,location)`)
     .order("approved_at", { ascending: false })
     .limit(1000);
+  if (error) {
+    console.warn("[supabase] 업종 뷰를 못 읽어 원래 표로 읽어요:", error.message);
+    ({ data, error } = await sb
+      .from("hangyeol_transactions")
+      .select(`${COLS},merchants(category_key,gu,dong,location)`)
+      .order("approved_at", { ascending: false })
+      .limit(1000));
+  }
   if (error || !data?.length) {
     if (error) console.warn("[supabase] 더미 결제 불러오기 실패 → 시연용 결제:", error.message);
     return null;
   }
   const L: Tx[] = (data as unknown as Row[]).map((r) => {
     const k = new Date(new Date(r.approved_at).getTime() + 9 * 3600e3); // 한국 시간
-    const u: UpKey = r.merchants?.category_key ?? "etc";
+    const u: UpKey = r.category_key ?? r.merchants?.category_key ?? "etc";
     const pt = point(r.merchants?.location ?? null);
     const on = r.pay_method.includes("온통");
     return {
