@@ -559,14 +559,14 @@ body:not([data-mode=app]) #pgl,body:not([data-mode=app]) #ov,body:not([data-mode
 .altw.on{border:1.5px solid #FF6B00;background:#FFF8F3}
 .altw.on .alt{border:0;background:transparent}
 .mapgo{display:flex;align-items:center;justify-content:center;gap:6px;width:calc(100% - 28px);height:44px;margin:0 14px 14px;border-radius:10px;border:1px solid #E5E8EB;background:#fff;font-size:15px;font-weight:600;color:#191F28}
-.mapgo small{margin-left:4px;padding:2px 6px;border-radius:5px;background:#03C75A;color:#fff;font-size:11px;font-weight:700}
+.mapgo small{margin-left:4px;padding:2px 6px;border-radius:5px;background:#FEE500;color:#191919;font-size:11px;font-weight:700}
 .acts.mer button{min-height:56px;padding:8px 12px}
 .acts.mer span{display:flex;flex-direction:column;gap:1px}
 .acts.mer small{font-size:12px;font-weight:500;color:#8B95A1}
 .acts.mer em{flex:none;font-style:normal;font-size:13px;font-weight:700;color:#FF6B00}
 .bc-r{margin-top:2px;font-size:12px;color:#B0B8C1}
 #tst.nv{display:flex;align-items:center;gap:10px;text-align:left}
-#tst .nvm{flex:none;width:30px;height:30px;border-radius:8px;background:#03C75A;display:grid;place-items:center}
+#tst .nvm{flex:none;width:30px;height:30px;border-radius:8px;background:#FEE500;display:grid;place-items:center}
 #tst small{display:block;font-size:12px;color:#B0B8C1;font-weight:400}
 /* 12-10: 업종 칩 */
 .chips.scx{position:relative}
@@ -667,7 +667,7 @@ let ICON_URL='data:image/webp;base64,'+ICON_B64;
 try{const b=atob(ICON_B64),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);ICON_URL=URL.createObjectURL(new Blob([u],{type:'image/webp'}))}catch(e){}
 const SYM=(s=28)=>`<span class="appic" style="width:${s}px;height:${s}px" aria-hidden="true"><img src="${ICON_URL}" alt=""></span>`;
 const APP='챙겼슈?';
-const NAVER='<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M10.8 8.6 5 0H0v16h5.2V7.4L11 16h5V0h-5.2z" fill="#FFFFFF"/></svg>';
+const NAVER='<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" fill="#191919"/></svg>';
 const SB=`<div class="sb"><span class="num">9:41</span><span class="sbi"><svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx=".8" fill="#191F28"/><rect x="5" y="5.5" width="3" height="6.5" rx=".8" fill="#191F28"/><rect x="10" y="3" width="3" height="9" rx=".8" fill="#191F28"/><rect x="15" y="0" width="3" height="12" rx=".8" fill="#191F28"/></svg><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path d="M8 11.6l2.3-2.7a3.3 3.3 0 0 0-4.6 0z" fill="#191F28"/><path d="M3.5 6.8a6.4 6.4 0 0 1 9 0" stroke="#191F28" stroke-width="1.7" fill="none" stroke-linecap="round"/><path d="M1.1 4.1a9.8 9.8 0 0 1 13.8 0" stroke="#191F28" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg><svg width="27" height="13" viewBox="0 0 27 13" aria-hidden="true"><rect x=".5" y=".5" width="23" height="12" rx="3.5" stroke="#191F28" stroke-opacity=".4" fill="none"/><rect x="2" y="2" width="17" height="9" rx="2" fill="#191F28"/><path d="M25 4.5v4a2 2 0 0 0 0-4z" fill="#191F28" fill-opacity=".45"/></svg></span></div>`;
 const HI='<i class="hi"></i>';
 const BACK=`<button class="ib" data-act="back" aria-label="뒤로 가기">${ic('left')}</button>`;
@@ -876,7 +876,7 @@ V['cashback-comparison']=s=>{const tx=s.tx.find(t=>t.id===s.cmp.tx)||s.tx.find(t
 <div class="gap"></div>
 <section class="sec"><div class="sh"><h3>주변 대체 가맹점</h3><span class="t3 sm">${alts.length}곳</span></div><p class="sub">결제한 가게 근처의 온통대전 가맹점을 업종별로 볼 수 있어요. 처음에는 결제한 가게와 같은 업종을 보여 줘요. 가게를 누르면 지도 보기가 나와요.</p>
 ${upChips(u,'cmpu')}
-<div class="alts" role="radiogroup" aria-label="추천 가맹점 선택">${alts.length?alts.map((a,i)=>{const on=a.id===sel.id;return `<div class="altw${on?' on':''}"><button class="alt${on?' on':''}" role="radio" aria-checked="${on}" data-act="alt" data-a="${a.id}"><span class="no">${i+1}</span><div class="f1"><b>${esc(a.n)}</b><small>${a.t} · ${dist(a.d)} · 캐시백 ${a.r}%</small></div><div class="ae"><small>예상 캐시백</small><b class="num">${won(ex(a))}</b></div></button>${on?`<button class="mapgo" data-act="nmap" data-a="${esc(a.n)}">${ic('map',18)}<span>지도 보기</span><small>네이버 지도</small></button>`:''}</div>`}).join(''):`<p class="t3 sm" style="padding:8px 0 4px">이 업종은 근처 가맹점이 없어요. 다른 업종을 골라 보세요.</p>`}</div>${u?'':`<p class="t3 xs" style="margin-top:10px">전체에서는 가까운 10곳만 보여 줘요.</p>`}</section>
+<div class="alts" role="radiogroup" aria-label="추천 가맹점 선택">${alts.length?alts.map((a,i)=>{const on=a.id===sel.id;return `<div class="altw${on?' on':''}"><button class="alt${on?' on':''}" role="radio" aria-checked="${on}" data-act="alt" data-a="${a.id}"><span class="no">${i+1}</span><div class="f1"><b>${esc(a.n)}</b><small>${a.t} · ${dist(a.d)} · 캐시백 ${a.r}%</small></div><div class="ae"><small>예상 캐시백</small><b class="num">${won(ex(a))}</b></div></button>${on?`<button class="mapgo" data-act="nmap" data-a="${esc(a.n)}">${ic('map',18)}<span>지도 보기</span><small>카카오맵</small></button>`:''}</div>`}).join(''):`<p class="t3 sm" style="padding:8px 0 4px">이 업종은 근처 가맹점이 없어요. 다른 업종을 골라 보세요.</p>`}</div>${u?'':`<p class="t3 xs" style="margin-top:10px">전체에서는 가까운 10곳만 보여 줘요.</p>`}</section>
 <div class="gap"></div>
 <section class="sec"><div class="sh"><h3>실질 지출 비교</h3></div>
 <table class="ct"><thead><tr><th></th><th scope="col">기존 가게</th><th scope="col" class="o">추천 가맹점</th></tr></thead>
@@ -1067,7 +1067,7 @@ function toast(m){const t=$('#tst');t.textContent=m;t.classList.remove('nv');t.c
 function ptoast(m){const t=$('#ptst');t.textContent=m;t.classList.add('show');clearTimeout(ptoast.t);ptoast.t=setTimeout(()=>t.classList.remove('show'),3200);}
 const resheet=()=>{if(lastSheet&&ov().classList.contains('show')){const[k,b]=lastSheet;ov().querySelector('.sheet').innerHTML=SH[k](b)}};
 /* Naver Map hand-off: the demo cannot open the real app, so it says where it would go */
-function naver(name,route){const t=$('#tst');t.innerHTML=`<span class="nvm">${NAVER}</span><span>네이버 지도에 연결해요 · ${esc(name)} ${route?'길찾기':'위치'}<small>시연에서는 실제 지도가 열리지 않아요</small></span>`;t.classList.add('show','nv');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),2800);}
+function naver(name,route){const t=$('#tst');t.innerHTML=`<span class="nvm">${NAVER}</span><span>카카오맵에 연결해요 · ${esc(name)} ${route?'길찾기':'위치'}<small>시연에서는 실제 지도가 열리지 않아요</small></span>`;t.classList.add('show','nv');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),2800);}
 
 /* ---------- chat ---------- */
 function ask(q){q=String(q||'').trim();if(!q||S.typing)return;S.chat.push({r:'u',t:q});S.typing=true;closeOv(true);if(cur!=='ai-assistant')tab('ai-assistant');else chatPaint();
