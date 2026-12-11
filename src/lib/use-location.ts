@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 export type LatLng = { lat: number; lng: number };
-export type LocationStatus = 'idle' | 'loading' | 'ok' | 'denied' | 'unavailable' | 'unsupported';
+export type LocationStatus = 'idle' | 'loading' | 'ok' | 'denied' | 'unavailable' | 'timeout' | 'unsupported';
 
 /** 시연용 고정 위치(대전광역시 서구 갈마로 160, KT인재개발원). 노트북은 GPS 가 없어 위치가 틀릴 수 있어서, 켜 두면 어디서 시연해도 결과가 같다. */
 export const FIXED_LOCATION: LatLng & { label: string } = { lat: 36.3397, lng: 127.3705, label: 'KT인재개발원(시연용 고정 위치)' };
@@ -24,13 +24,23 @@ export function useLocation() {
       return;
     }
     setStatus('loading');
+    const ok = (p: GeolocationPosition) => {
+      setGeo({ lat: p.coords.latitude, lng: p.coords.longitude });
+      setStatus('ok');
+    };
+    // 노트북은 GPS 가 없어서 '정밀 모드(enableHighAccuracy)'로 요청하면 시간 초과로 실패하기 쉽다.
+    // 그래서 와이파이·IP 기반의 일반 모드로 먼저 요청하고, 시간 초과일 때만 정밀 모드로 한 번 더 시도한다.
     navigator.geolocation.getCurrentPosition(
-      (p) => {
-        setGeo({ lat: p.coords.latitude, lng: p.coords.longitude });
-        setStatus('ok');
+      ok,
+      (e) => {
+        if (e.code === e.PERMISSION_DENIED) return setStatus('denied');
+        if (e.code === e.TIMEOUT) {
+          navigator.geolocation.getCurrentPosition(ok, () => setStatus('timeout'), { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+          return;
+        }
+        setStatus('unavailable');
       },
-      (e) => setStatus(e.code === e.PERMISSION_DENIED ? 'denied' : 'unavailable'),
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
+      { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 },
     );
   }, []);
 

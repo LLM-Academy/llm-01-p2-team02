@@ -11,7 +11,8 @@ const STATUS_TEXT = {
   loading: '내 위치를 찾는 중…',
   ok: '내 위치를 사용 중이에요.',
   denied: '위치 사용이 거절되어 동네 기준으로 보여 드려요. (주소창 왼쪽 자물쇠에서 허용할 수 있어요)',
-  unavailable: '내 위치를 알 수 없어요. 고정 위치를 켜 보세요.',
+  unavailable: '내 위치를 알 수 없어요. 윈도우 설정 > 개인정보 및 보안 > 위치에서 "위치 서비스"와 브라우저(Chrome/Edge) 위치 접근을 켜고 다시 시도하세요. 안 되면 고정 위치를 켜세요.',
+  timeout: '위치를 찾는 데 시간이 너무 오래 걸려요. 와이파이에 연결돼 있는지 확인하고 다시 시도하거나 고정 위치를 켜세요.',
   unsupported: '이 브라우저는 위치 기능이 없어요.',
 } as const;
 
@@ -33,7 +34,7 @@ export function MerchantLocation({ name, address, lat, lng, dong }: Props) {
       </label>
       <p className="hint">
         {fixed ? '고정 위치를 사용 중이에요.' : STATUS_TEXT[status]}
-        {!fixed && (status === 'denied' || status === 'unavailable') && (
+        {!fixed && (status === 'denied' || status === 'unavailable' || status === 'timeout') && (
           <button type="button" className="link" onClick={retry}> 다시 시도</button>
         )}
       </p>
