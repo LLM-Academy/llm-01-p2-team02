@@ -61,6 +61,6 @@ export function AppIcon({ s = 28 }: { s?: number }) {
   );
 }
 
-export const NaverMark = () => (
-  <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M10.8 8.6 5 0H0v16h5.2V7.4L11 16h5V0h-5.2z" fill="#FFFFFF" /></svg>
+export const MapMark = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" fill="#191919" /></svg>
 );

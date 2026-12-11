@@ -6,7 +6,7 @@ import { CAT, CO, GU, MER, PL, RATE, UT, type CatKey, type Place } from "@/data/
 import { dist, fmt, merIc, stats, sum, won } from "@/lib/cashback";
 import { registerRows, useApp, type AppState } from "@/lib/appState";
 import { Empty, Note } from "@/components/AppFrame";
-import { Icon, NaverMark } from "@/components/Icon";
+import { Icon, MapMark } from "@/components/Icon";
 import { MerchantRow, TxRow } from "@/components/parts";
 
 /** 시트 껍데기: 손잡이, 제목, 닫기, 본문, 아래 버튼 */
@@ -199,7 +199,7 @@ export function Overlays() {
         {sheet && <><div className="scrim" onClick={closeSheet} /><div className="sheet" role="dialog" aria-modal="true"><SheetBody /></div></>}
       </div>
       <div id="tst" role="status" aria-live="polite" className={`${toast ? "show" : ""}${toast?.naver ? " nv" : ""}`}>
-        {toast?.naver ? <><span className="nvm"><NaverMark /></span><span>네이버 지도에 연결해요 · {toast.naver.name} {toast.naver.route ? "길찾기" : "위치"}<small>시연에서는 실제 지도가 열리지 않아요</small></span></> : toast?.msg}
+        {toast?.naver ? <><span className="nvm"><MapMark /></span><span>카카오맵에 연결해요 · {toast.naver.name} {toast.naver.route ? "길찾기" : "위치"}<small>시연에서는 실제 지도가 열리지 않아요</small></span></> : toast?.msg}
       </div>
     </>
   );

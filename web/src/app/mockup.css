@@ -488,14 +488,14 @@ body{background:#E8EBEE;color:#191F28;font:15px/1.5 var(--font);-webkit-font-smo
 .altw.on{border:1.5px solid #FF6B00;background:#FFF8F3}
 .altw.on .alt{border:0;background:transparent}
 .mapgo{display:flex;align-items:center;justify-content:center;gap:6px;width:calc(100% - 28px);height:44px;margin:0 14px 14px;border-radius:10px;border:1px solid #E5E8EB;background:#fff;font-size:15px;font-weight:600;color:#191F28}
-.mapgo small{margin-left:4px;padding:2px 6px;border-radius:5px;background:#03C75A;color:#fff;font-size:11px;font-weight:700}
+.mapgo small{margin-left:4px;padding:2px 6px;border-radius:5px;background:#FEE500;color:#191919;font-size:11px;font-weight:700}
 .acts.mer button{min-height:56px;padding:8px 12px}
 .acts.mer span{display:flex;flex-direction:column;gap:1px}
 .acts.mer small{font-size:12px;font-weight:500;color:#8B95A1}
 .acts.mer em{flex:none;font-style:normal;font-size:13px;font-weight:700;color:#FF6B00}
 .bc-r{margin-top:2px;font-size:12px;color:#B0B8C1}
 #tst.nv{display:flex;align-items:center;gap:10px;text-align:left}
-#tst .nvm{flex:none;width:30px;height:30px;border-radius:8px;background:#03C75A;display:grid;place-items:center}
+#tst .nvm{flex:none;width:30px;height:30px;border-radius:8px;background:#FEE500;display:grid;place-items:center}
 #tst small{display:block;font-size:12px;color:#B0B8C1;font-weight:400}
 /* 12-10: 업종 칩 */
 .chips.scx{position:relative}
