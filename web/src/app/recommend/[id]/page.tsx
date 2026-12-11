@@ -23,14 +23,17 @@ function CompareInner() {
   const { S, set, openSheet, naver, go } = useApp();
   const tx = S.tx.find((t) => t.id === id);
   const curU = tx ? (S.cmp.u === undefined ? tx.u : S.cmp.u) : "";
-  /** 백엔드에서 받은 대체 가맹점. null이면 시연용 데이터 */
-  const { pos: me, status: meSt } = useLocation();
+  /** 추천 기준: 결제한 곳 주변(가게 좌표) / 내 위치 주변(현재 위치 좌표). 둘 다 recommend_alternatives에 좌표를 넘겨요 */
+  const { pos: me, status: meSt, setFixed } = useLocation();
+  const [base, setBase] = useState<"paid" | "me">("paid");
+  const useMe = base === "me" && !!me;
+  const meKey = useMe && me ? `${me.lat.toFixed(4)},${me.lng.toFixed(4)}` : "";
   const [live, setLive] = useState<{ key: string; L: Place[] | null } | null>(null);
-  const key = `${tx?.id}|${curU}`;
+  const key = `${tx?.id}|${curU}|${base}|${meKey}`;
   useEffect(() => {
     if (!tx || !hasSupabase) return;
     let off = false;
-    fetchAlternatives(tx, curU).then((L) => { if (!off) setLive({ key, L }); });
+    fetchAlternatives(tx, curU, 10, useMe && me ? me : undefined).then((L) => { if (!off) setLive({ key, L }); });
     return () => { off = true; };
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
   const liveL = live && live.key === key ? live.L : null;
@@ -76,13 +79,17 @@ function CompareInner() {
         <section className="sec">
           <div className="sh"><h3>주변 대체 가맹점</h3><span className="t3 sm">{alts.length}곳</span></div>
           <p className="sub">결제한 가게 근처의 온통대전 가맹점을 업종별로 볼 수 있어요. 처음에는 결제한 가게와 같은 업종을 보여 줘요. 가게나 지도의 번호를 누르면 자세히 보기와 지도 보기가 나와요.</p>
+          <div className="basesw" role="group" aria-label="추천 기준">
+            <button className={base === "paid" ? "on" : ""} aria-pressed={base === "paid"} onClick={() => { set((d) => { d.cmp.sel = ""; }); setBase("paid"); }}>결제한 곳 주변</button>
+            <button className={base === "me" ? "on" : ""} aria-pressed={base === "me"} onClick={() => { set((d) => { d.cmp.sel = ""; }); setBase("me"); }}>내 위치 주변</button>
+          </div>
+          {base === "me" && !me && <p className="t3 xs" style={{ margin: "0 0 10px" }}>{meSt === "loading" ? "내 위치를 찾는 중이에요." : "내 위치를 알 수 없어 결제한 곳 기준으로 보여 줘요."} {meSt !== "loading" && <button type="button" className="lnk" onClick={() => setFixed(true)}>고정 위치(KT인재개발원) 쓰기</button>}</p>}
           <UpChips cur={u} onPick={(k) => set((d) => { d.cmp = { u: k, sel: "" }; })} />
           <KakaoMap selId={sel.id} onPick={(pid) => set((d) => { d.cmp.sel = pid; })} pins={[
             ...(() => { const p = txPlace(tx); return p.lat != null && p.lng != null ? [{ id: "paid", lat: p.lat, lng: p.lng, label: tx.n, kind: "paid" as const }] : []; })(),
             ...alts.flatMap((a, i) => (a.lat != null && a.lng != null ? [{ id: a.id, lat: a.lat, lng: a.lng, label: a.n, kind: "alt" as const, no: i + 1 }] : [])),
             ...(me ? [{ id: "me", lat: me.lat, lng: me.lng, label: "내 위치", kind: "me" as const }] : []),
           ]} />
-          {meSt === "denied" && <p className="t3 xs" style={{ margin: "-4px 0 10px" }}>위치 사용이 막혀 있어 내 위치는 지도에 안 보여요. 주소창 왼쪽 자물쇠에서 허용해 주세요.</p>}
           <div className="alts" role="radiogroup" aria-label="추천 가맹점 선택">
             {alts.length ? alts.map((a, i) => {
               const on = a.id === sel.id;

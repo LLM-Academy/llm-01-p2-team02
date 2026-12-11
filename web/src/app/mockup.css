@@ -528,3 +528,6 @@ button.mchip{border:0;cursor:pointer;gap:2px}
 .mloc-t{display:flex;align-items:center;gap:8px;font-size:13px;color:#4E5968}.mloc-t input{width:18px;height:18px;accent-color:#FF6B00}
 .lnk{border:0;background:none;color:#FF6B00;font-weight:600;padding:0;cursor:pointer}
 .kpin.me{background:#3182F6}
+.basesw{display:flex;gap:6px;padding:4px;margin:0 0 12px;border-radius:12px;background:#F2F4F6}
+.basesw button{flex:1;height:38px;border:0;border-radius:9px;background:none;font-size:14px;font-weight:600;color:#6B7684;cursor:pointer}
+.basesw button.on{background:#fff;color:#191F28;box-shadow:0 1px 3px rgba(0,0,0,.12)}

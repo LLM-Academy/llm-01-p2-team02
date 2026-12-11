@@ -49,7 +49,7 @@ export interface Tx {
   id: string; y: number; m: number; d: number; h: string; n: string; c: CatKey; u: UpKey;
   a: number; p: "on" | "card"; mc: boolean; x: string;
   /** Supabase 더미(hangyeol_transactions)에서 온 칸: 가게 위치, 가맹점 id, 받은·놓친 캐시백 */
-  gu?: string; dong?: string | null; lat?: number; lng?: number; mid?: number; cbr?: number; cbm?: number;
+  gu?: string; dong?: string | null; lat?: number; lng?: number; mid?: number; cbr?: number; cbm?: number; addr?: string;
 }
 // 결제 내역은 Supabase(hangyeol_transactions)에서만 가져와요. 앱 안에 만든 가상 결제는 없어요.
 

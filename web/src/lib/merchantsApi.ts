@@ -40,14 +40,15 @@ function toPlace(r: Row): Place {
 
 const COLS = "id,name,address,gu,dong,category_key,sub_type,is_franchise,is_good_price,is_location_approx";
 
-export async function fetchAlternatives(tx: Tx, u: UpKey | "", limit = 10): Promise<Place[] | null> {
+/** origin을 주면 그 좌표(예: 내 위치) 기준으로 찾아요. 없으면 결제한 가게의 좌표·구·동 기준 */
+export async function fetchAlternatives(tx: Tx, u: UpKey | "", limit = 10, origin?: { lat: number; lng: number }): Promise<Place[] | null> {
   const sb = await getSupabase();
   if (!sb) return null;
   const at = txPlace(tx);
   try {
     if (u) {
       const { data, error } = await sb.rpc("recommend_alternatives", {
-        p_category: u, p_gu: at.gu, p_dong: at.dong, p_lat: at.lat ?? null, p_lng: at.lng ?? null, p_exclude_id: tx.mid ?? null, p_limit: limit,
+        p_category: u, p_gu: origin ? null : at.gu, p_dong: origin ? null : at.dong, p_lat: origin?.lat ?? at.lat ?? null, p_lng: origin?.lng ?? at.lng ?? null, p_exclude_id: tx.mid ?? null, p_limit: limit,
       });
       if (error) throw error;
       return (data as Row[]).filter((r) => r.name !== tx.n).map(toPlace);
