@@ -82,7 +82,7 @@ function CompareInner() {
                       {(a.good || a.fr || a.approx) && <span className="atags">{a.good && <span className="tag o">착한가격</span>}{a.fr && <span className="tag">프랜차이즈</span>}{a.approx && <span className="tag">대략 위치</span>}</span>}</div>
                     <div className="ae"><small>예상 캐시백</small><b className="num">{won(ex(a.r))}</b></div>
                   </button>
-                  {on && <a className="mapgo" href={kakaoMapUrl(a.n, a.addr)} target="_blank" rel="noopener noreferrer" onClick={() => naver(a.n, false)}><Icon n="map" s={18} /><span>지도 보기</span><small>카카오맵</small></a>}
+                  {on && <div className="altact"><button type="button" className="mapgo" onClick={() => openSheet("merchant", `a:${tx.id}:${a.id}`)}><Icon n="store" s={18} /><span>자세히 보기</span></button><a className="mapgo" href={kakaoMapUrl(a.n, a.addr)} target="_blank" rel="noopener noreferrer" onClick={() => naver(a.n, false)}><Icon n="map" s={18} /><span>지도 보기</span><small>카카오맵</small></a></div>}
                 </div>
               );
             }) : <p className="t3 sm" style={{ padding: "8px 0 4px" }}>이 업종은 근처 가맹점이 없어요. 다른 업종을 골라 보세요.</p>}
