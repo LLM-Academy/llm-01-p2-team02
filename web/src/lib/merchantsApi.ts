@@ -31,7 +31,7 @@ function toPlace(r: Row): Place {
     d: r.distance_m ?? -1, r: rateOf(r.is_good_price), fit: 0,
     why: `${UPN[u] ?? "기타"} 업종 온통대전 가맹점${r.dong ? ` · ${r.dong}` : ""}`,
     hrs: "가게에 확인", sub: r.sub_type ?? undefined, approx: r.is_location_approx, fr: r.is_franchise,
-    good: r.is_good_price, addr: r.address ?? undefined, live: true, lat: r.lat ?? undefined, lng: r.lng ?? undefined,
+    good: r.is_good_price, addr: r.address ?? undefined, live: true, lat: r.lat ?? undefined, lng: r.lng ?? undefined, dong: r.dong ?? undefined,
   };
   LIVE.set(p.id, p);
   return p;

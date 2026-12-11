@@ -85,7 +85,7 @@ export const MONTHS_ON = [{ m: 7, v: 46200 }, { m: 8, v: 52800 }, { m: 9, v: 395
 export interface Place {
   id: string; n: string; c: CatKey; u: UpKey; t: string; d: number; r: number; fit: number; why: string; hrs: string; amt?: number;
   /** 백엔드 칸: 세부 종류, 대략 위치, 프랜차이즈, 착한가격업소, 주소 */
-  sub?: string; approx?: boolean; fr?: boolean; good?: boolean; addr?: string; live?: boolean; lat?: number; lng?: number;
+  sub?: string; approx?: boolean; fr?: boolean; good?: boolean; addr?: string; live?: boolean; lat?: number; lng?: number; dong?: string;
 }
 /** 추천 가맹점(시연용 가상 가게) */
 export const MER: Place[] = [

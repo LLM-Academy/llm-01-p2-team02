@@ -26,7 +26,7 @@ function loadKakao(): Promise<any> {
   return loader;
 }
 
-export interface Pin { id: string; lat: number; lng: number; label: string; kind: "paid" | "alt"; no?: number }
+export interface Pin { id: string; lat: number; lng: number; label: string; kind: "paid" | "alt" | "me"; no?: number }
 
 export function KakaoMap({ pins, selId, onPick, height = 220 }: { pins: Pin[]; selId?: string; onPick?: (id: string) => void; height?: number }) {
   const box = useRef<HTMLDivElement>(null);
@@ -49,16 +49,22 @@ export function KakaoMap({ pins, selId, onPick, height = 220 }: { pins: Pin[]; s
         const el = document.createElement("button");
         el.type = "button";
         el.className = `kpin ${p.kind}${p.id === selId ? " on" : ""}`;
-        el.textContent = p.kind === "paid" ? "결제한 곳" : String(p.no ?? "");
+        el.textContent = p.kind === "paid" ? "결제한 곳" : p.kind === "me" ? "내 위치" : String(p.no ?? p.label);
         el.title = p.label;
-        el.setAttribute("aria-label", p.kind === "paid" ? `결제한 가게 ${p.label}` : `${p.no}번 ${p.label}`);
+        el.setAttribute("aria-label", p.kind === "paid" ? `결제한 가게 ${p.label}` : p.kind === "me" ? "내 위치" : p.no != null ? `${p.no}번 ${p.label}` : p.label);
         if (p.kind === "alt" && onPick) el.onclick = () => onPick(p.id);
         const ov = new kakao.maps.CustomOverlay({ position: pos, content: el, yAnchor: 1, zIndex: p.id === selId ? 3 : p.kind === "paid" ? 2 : 1 });
         ov.setMap(map.current);
         layers.current.push(ov);
       });
-      if (pins.length > 1) map.current.setBounds(bounds, 40, 30, 30, 30);
-      else if (pins.length === 1) map.current.setCenter(new kakao.maps.LatLng(pins[0].lat, pins[0].lng));
+      const fit = () => {
+        if (!map.current) return;
+        map.current.relayout();
+        if (pins.length > 1) map.current.setBounds(bounds, 40, 30, 30, 30);
+        else if (pins.length === 1) map.current.setCenter(new kakao.maps.LatLng(pins[0].lat, pins[0].lng));
+      };
+      fit();
+      setTimeout(fit, 350); // 시트가 올라오는 동안 크기가 0이면 지도가 비어 보여서 한 번 더 맞춰요
     }).catch(() => { if (!off) setErr(true); });
     return () => { off = true; };
   }, [sig, selId]); // eslint-disable-line react-hooks/exhaustive-deps
