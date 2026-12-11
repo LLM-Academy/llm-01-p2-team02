@@ -6,6 +6,7 @@
 사용:  python -I scripts/upload_merchants.py --check      # 열쇠·연결 확인만 (아무것도 쓰지 않음)
        python -I scripts/upload_merchants.py              # 실제로 올리기 (좌표 있는 파일 사용)
        python -I scripts/upload_merchants.py --public     # 좌표 없는 공개용 시드 사용
+       python -I scripts/upload_merchants.py --prune      # 올린 뒤, 새 시드에 없는 옛 줄(중복·제외된 가맹점)을 DB 에서 지움
 
 필요: 프로젝트 루트 .env.local 에
   EXPO_PUBLIC_SUPABASE_URL=...            (이미 있음)
@@ -75,6 +76,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--check', action='store_true', help='연결·열쇠 확인만 하고 아무것도 쓰지 않음')
     ap.add_argument('--public', action='store_true', help='좌표 없는 공개용 시드 사용')
+    ap.add_argument('--prune', action='store_true', help='새 시드에 없는 옛 줄을 DB 에서 지움 (중복 정리·제외 분류 반영)')
     args = ap.parse_args()
 
     env = read_env()
@@ -119,8 +121,33 @@ def main():
         sent += len(chunk)
         print(f'  {sent:,} / {len(rows):,}', flush=True)
 
+    if args.prune:
+        prune(endpoint, key, {r['source_key'] for r in rows})
+
     _, h, _ = request(endpoint + '?select=id&limit=1', key, 'GET', extra={'Prefer': 'count=exact', 'Range': '0-0'})
     print('완료. 지금 merchants 에 들어 있는 줄 수:', h.get('Content-Range', '?').split('/')[-1])
+
+
+def prune(endpoint, key, keep):
+    """DB 의 public_data 줄 중 새 시드에 없는 것을 지운다. 다른 표(결제·즐겨찾기 등)가 가리키는 줄은 DB 가 거절하므로 멈춘다."""
+    have, start = [], 0
+    while True:
+        _, _, body = request(endpoint + '?select=source_key&source=eq.public_data&order=id', key, 'GET',
+                             extra={'Range-Unit': 'items', 'Range': f'{start}-{start + 999}'})
+        page = json.loads(body)
+        have += [x['source_key'] for x in page]
+        if len(page) < 1000:
+            break
+        start += 1000
+    stale = [k for k in have if k not in keep]
+    print(f'DB 에 있던 공공데이터 {len(have):,}줄 중 새 시드에 없는 옛 줄 {len(stale):,}개를 지웁니다.')
+    for i in range(0, len(stale), 100):
+        ks = ','.join(stale[i:i + 100])        # source_key 는 영문·숫자·'-' 만 있어 따옴표가 필요 없다
+        try:
+            request(endpoint + f'?source=eq.public_data&source_key=in.({ks})', key, 'DELETE', extra={'Prefer': 'return=minimal'})
+        except urllib.error.HTTPError as e:
+            raise SystemExit(f'지우다 멈춤 - ' + explain(e))
+    print('옛 줄 삭제 완료.')
 
 
 if __name__ == '__main__':

@@ -106,9 +106,33 @@ AMBIGUOUS = {ns(x) for x in ['기타 서비스', '기타 식음료품', '기타 
                              '기타 종합소매점', '중고품 판매점', '인터넷상거래']}
 
 
+# 방문판매 영업소(소비자가 가는 가게가 아님): 한 주소에 수십 건씩 등록돼 있다 (사용자 확정 2026-12-11)
+VISIT_SALES = re.compile(r'아모레\s*카운셀러|아모레퍼시픽')
+
+# 일반음식점으로 들어간 카페·베이커리 되살리기 (사용자 확정 2026-12-11)
+#  - 이름에 카페·커피·제과 등이 있으면 카페/베이커리로 옮긴다.
+#  - 단, 업종이 주점이거나 이름에 음식 단어(치킨·죽·김밥·식당·밥·샐러드…)가 같이 있으면 원래 분류를 유지한다.
+#  - 만화·보드게임·키즈카페는 커피 가게가 아니므로 레저로 보낸다. 북·갤러리·공방카페는 카페.
+CAFE_NAME = re.compile(r'카페|까페|cafe|커피|coffee|제과|베이커리|빵집|디저트|케이크|마카롱|도넛|와플|찻집|티룸|로스터', re.I)
+CAFE_FOOD_WORD = re.compile(r'식당|죽|치킨|비비큐|BBQ|국밥|고기|횟|삼겹|샐러드|밥|면|분식|김밥|떡볶이|피자|버거|맥주|호프|술|포차|'
+                            r'이자카야|막걸리|곱창|족발|라면|한식|양식|중식|일식|파스타|스테이크|뷔페|돈까스|돈카츠|쌈|탕|찌개|방앗간|비어|바$', re.I)
+PUB_INDUSTRY = {ns(x) for x in ['일반주점', '단란주점', '유흥주점', '기타 주점', '주류 전문점']}
+PLAY_CAFE = re.compile(r'만화|보드게임|키즈|사주|타로')
+
+
+def fix_cafe(name, industry, cat):
+    if cat != 'restaurant' or not CAFE_NAME.search(name):
+        return cat
+    if ns(industry) in PUB_INDUSTRY or CAFE_FOOD_WORD.search(name):
+        return cat
+    return 'leisure' if PLAY_CAFE.search(name) else 'cafe'
+
+
 def classify(name, industry):
     """-> (category_key | None, reason). None이면 제외."""
     u = ns(industry)
+    if VISIT_SALES.search(name):
+        return None, '제외:방문판매(아모레)'
     if u in EXC:
         return None, '제외:업종'
     if u in AMBIGUOUS and CORP.search(name):
@@ -135,6 +159,11 @@ def classify(name, industry):
         raise SystemExit(f'매핑되지 않은 업종: {industry!r}')
     if cat in SNACK_FROM and SNACK.search(name):
         cat = 'snack'
+    new = fix_cafe(name, industry, cat)
+    if cat == 'cafe' and re.search(r'사주|타로', name):       # 업종이 커피전문점이어도 사주·타로카페는 레저 (사용자 확정)
+        new = 'leisure'
+    if new != cat:
+        return new, '업종→이름으로 카페 재분류' if new == 'cafe' else '업종→이름으로 레저 재분류'
     return cat, '업종'
 
 
@@ -237,6 +266,10 @@ def sub_of(cat, name, industry):
     u = ns(industry)
     if cat == 'snack':
         return '분식'
+    if cat == 'cafe' and IND.get(u) == 'restaurant':       # 음식점 업종에서 이름으로 카페로 옮겨진 곳
+        if re.search(r'제과|베이커리|빵|케이크|마카롱|도넛|와플', name):
+            return '베이커리'
+        return '커피'
     if u in {ns(k) for k in SUB_BY_INDUSTRY}:
         return next(v for k, v in SUB_BY_INDUSTRY.items() if ns(k) == u)
     if cat in ('restaurant', 'cafe') and u in SUB_FOOD_INDUSTRIES:
@@ -308,6 +341,14 @@ if os.path.exists(_cache):
             COORD[_r['address']] = (_r['lng'], _r['lat'])
 
 
+# 동 보충: fill_dong.py 가 만든 dong_fill.csv (주소 글자·같은 건물·카카오 좌표로 구한 동)
+DONG_FILL = {}
+_df = os.path.join(OUT_DIR, 'dong_fill.csv')
+if os.path.exists(_df):
+    for _r in csv.DictReader(open(_df, encoding='utf-8')):
+        DONG_FILL[_r['address']] = _r['dong']
+
+
 def location_of(addr):  # Postgres geography(point)가 읽는 EWKT. 좌표 없으면 빈 값(NULL)
     c = COORD.get(clean_address(addr))
     return f'SRID=4326;POINT({c[0]} {c[1]})' if c else ''
@@ -328,6 +369,9 @@ for x in rows:
     if not addr.startswith('대전') or gu not in ('동구', '중구', '서구', '유성구', '대덕구'):
         stat['제외:대전 외'] += 1
         continue
+    if name == '열개의손가락' and addr.startswith('대전 유성구 북유성대로18'):   # 동을 알 수 없어 사용자가 삭제 지시 (2026-12-11)
+        stat['제외:수기 삭제'] += 1
+        continue
     cat, why = classify(name, industry)
     if cat is None:
         stat[why] += 1
@@ -341,9 +385,12 @@ for x in rows:
                 good_hit.add(gi)
     base = hashlib.md5(f'{nname(name)}|{ns(addr)}'.encode()).hexdigest()[:16]
     seen[base] += 1
-    key = base if seen[base] == 1 else f'{base}-{seen[base]}'
+    if seen[base] > 1:                       # 이름+주소가 같으면 같은 가게(단말기 여러 대 등록): 첫 줄만 남긴다
+        stat['제외:이름+주소 중복'] += 1
+        continue
+    key = base
     out.append({'source': 'public_data', 'source_key': key, 'name': name, 'industry_raw': industry,
-                'category_key': cat, 'address': addr, 'gu': gu, 'dong': dong_of(addr, gu),
+                'category_key': cat, 'address': addr, 'gu': gu, 'dong': dong_of(addr, gu) or DONG_FILL.get(addr, ''),
                 'sub_type': sub_of(cat, name, industry), 'is_franchise': 'true' if franchise_of(name) else 'false',
                 'is_good_price': 'true' if is_good else 'false', 'location': location_of(addr)})
     stat[why] += 1
