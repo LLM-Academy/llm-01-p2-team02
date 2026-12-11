@@ -3,7 +3,8 @@
 /** 아래에서 올라오는 시트(시안의 SH)와 알림 토스트 */
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CAT, CO, GU, MER, PL, RATE, UT, type CatKey, type Place } from "@/data/mockup";
-import { dist, fmt, merIc, stats, sum, won } from "@/lib/cashback";
+import { dist, distLabel, fmt, merIc, stats, sum, won } from "@/lib/cashback";
+import { LIVE } from "@/lib/merchantsApi";
 import { registerRows, useApp, type AppState } from "@/lib/appState";
 import { Empty, Note } from "@/components/AppFrame";
 import { Icon, MapMark } from "@/components/Icon";
@@ -40,8 +41,8 @@ function merById(S: AppState, id: string): Place {
   const p = PL.find((m) => m.id === id);
   if (p) return p;
   const [, tid, mid] = String(id).split(":");
-  const tx = S.tx.find((t) => t.id === tid), a = tx && PL.find((m) => m.id === mid);
-  return a && tx ? { ...a, id, why: `${tx.n}에서 ${dist(a.d)} 거리, ${a.t} 업종`, amt: tx.a } : MER[0];
+  const tx = S.tx.find((t) => t.id === tid), a = tx && (LIVE.get(mid) ?? PL.find((m) => m.id === mid));
+  return a && tx ? { ...a, id, why: a.live ? `${a.t} 업종 · ${distLabel(a)}` : `${tx.n}에서 ${dist(a.d)} 거리, ${a.t} 업종`, amt: tx.a } : MER[0];
 }
 
 function SheetBody() {
@@ -80,10 +81,10 @@ function SheetBody() {
       return <SheetShell title={m.n} foot={<>
         <button className="btn sec" onClick={() => { set((d) => { d.saved = sv ? d.saved.filter((x) => x !== m.id) : [...d.saved, m.id]; }); showToast(sv ? "저장을 해제했어요" : "저장한 가맹점에 담았어요"); }}>{sv ? "저장 해제" : "저장하기"}</button>
         <button className="btn pri" onClick={() => naver(m.n, true)}><Icon n="route" s={20} />길찾기</button></>}>
-        <div className="md-top"><span className="ico lg"><Icon n={merIc(m)} s={24} /></span><div className="f1"><b>{m.t} · {dist(m.d)}</b><small className="t3">대전 {S.region} · 시연용 위치</small></div></div>
-        <div className="md-rate"><div><small className="t2">캐시백</small><b className="num o">{m.r}%</b>{m.r >= 15 ? <span className="tag o">우대 가맹점</span> : <span className="tag">일반 가맹점</span>}</div>
+        <div className="md-top"><span className="ico lg"><Icon n={merIc(m)} s={24} /></span><div className="f1"><b>{m.sub ? `${m.t}·${m.sub}` : m.t} · {distLabel(m)}</b><small className="t3">{m.addr ?? `대전 ${S.region} · 시연용 위치`}</small></div></div>
+        <div className="md-rate"><div><small className="t2">캐시백</small><b className="num o">{m.r}%</b>{m.good ? <span className="tag o">착한가격업소</span> : m.r >= 15 ? <span className="tag o">우대 가맹점</span> : <span className="tag">일반 가맹점</span>}</div>
           <div><small className="t2">{won(amt)} 결제 시</small><b className="num">{won(Math.round((amt * m.r) / 100))}</b><span className="tag">예상</span></div></div>
-        <dl className="kv"><div><dt>영업시간</dt><dd>{m.hrs} <span className="t3 xs">시연용</span></dd></div><div><dt>결제 수단</dt><dd>온통대전 카드</dd></div></dl>
+        <dl className="kv"><div><dt>영업시간</dt><dd>{m.hrs}{!m.live && <span className="t3 xs"> 시연용</span>}</dd></div><div><dt>결제 수단</dt><dd>온통대전 카드</dd></div></dl>
         <Note>실제 서비스에서는 공공데이터포털 &apos;대전광역시_온통대전 가맹점 정보&apos;를 기준으로 보여 줘요. 지금 가게 이름과 위치는 시연용이에요.</Note></SheetShell>;
     }
     case "saved": {

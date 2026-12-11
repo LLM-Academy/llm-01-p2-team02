@@ -5,9 +5,11 @@
  * 내가 결제한 가게와 주변 대체 가맹점의 캐시백을 비교해요.
  */
 import { useParams } from "next/navigation";
-import { Suspense } from "react";
-import { CAT, RATE } from "@/data/mockup";
-import { altsFor, cmpSel, dist, wd, won } from "@/lib/cashback";
+import { Suspense, useEffect, useState } from "react";
+import { CAT, RATE, type Place } from "@/data/mockup";
+import { altsFor, cmpSel, distLabel, wd, won } from "@/lib/cashback";
+import { fetchAlternatives } from "@/lib/merchantsApi";
+import { hasSupabase } from "@/lib/supabase";
 import { useApp } from "@/lib/appState";
 import { Empty, Note, Screen, TopBar } from "@/components/AppFrame";
 import { Icon } from "@/components/Icon";
@@ -17,7 +19,19 @@ function CompareInner() {
   const { id } = useParams<{ id: string }>();
   const { S, set, openSheet, naver, go } = useApp();
   const tx = S.tx.find((t) => t.id === id);
-  const C = tx ? cmpSel(tx, S.cmp.u, S.cmp.sel) : null;
+  const curU = tx ? (S.cmp.u === undefined ? tx.u : S.cmp.u) : "";
+  /** 백엔드에서 받은 대체 가맹점. null이면 시연용 데이터 */
+  const [live, setLive] = useState<{ key: string; L: Place[] | null } | null>(null);
+  const key = `${tx?.id}|${curU}`;
+  useEffect(() => {
+    if (!tx || !hasSupabase) return;
+    let off = false;
+    fetchAlternatives(tx, curU).then((L) => { if (!off) setLive({ key, L }); });
+    return () => { off = true; };
+  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  const liveL = live && live.key === key ? live.L : null;
+  const loading = hasSupabase && !!tx && (!live || live.key !== key);
+  const C = tx ? cmpSel(tx, S.cmp.u, S.cmp.sel, liveL) : null;
   const sel = tx && C ? C.sel || altsFor(tx)[0] : undefined;
 
   if (!tx || !C || !sel)
@@ -63,7 +77,8 @@ function CompareInner() {
                 <div key={a.id} className={`altw${on ? " on" : ""}`}>
                   <button className={`alt${on ? " on" : ""}`} role="radio" aria-checked={on} onClick={() => set((d) => { d.cmp.sel = a.id; })}>
                     <span className="no">{i + 1}</span>
-                    <div className="f1"><b>{a.n}</b><small>{a.t} · {dist(a.d)} · 캐시백 {a.r}%</small></div>
+                    <div className="f1"><b>{a.n}</b><small>{a.sub ? `${a.t}·${a.sub}` : a.t} · {distLabel(a)} · 캐시백 {a.r}%</small>
+                      {(a.good || a.fr || a.approx) && <span className="atags">{a.good && <span className="tag o">착한가격</span>}{a.fr && <span className="tag">프랜차이즈</span>}{a.approx && <span className="tag">대략 위치</span>}</span>}</div>
                     <div className="ae"><small>예상 캐시백</small><b className="num">{won(ex(a.r))}</b></div>
                   </button>
                   {on && <button className="mapgo" onClick={() => naver(a.n, false)}><Icon n="map" s={18} /><span>지도 보기</span><small>카카오맵</small></button>}
@@ -71,7 +86,10 @@ function CompareInner() {
               );
             }) : <p className="t3 sm" style={{ padding: "8px 0 4px" }}>이 업종은 근처 가맹점이 없어요. 다른 업종을 골라 보세요.</p>}
           </div>
-          {!u && <p className="t3 xs" style={{ marginTop: 10 }}>전체에서는 가까운 10곳만 보여 줘요.</p>}
+          {!u && <p className="t3 xs" style={{ marginTop: 10 }}>전체에서는 같은 동의 가맹점 10곳만 보여 줘요.</p>}
+          <p className="t3 xs" style={{ marginTop: 6 }}>
+            {loading ? "온통대전 가맹점 정보를 불러오는 중이에요…" : liveL ? "온통대전 가맹점 공공데이터 기준이에요. 프랜차이즈는 뒤로, 같은 거리면 착한가격업소를 먼저 보여 줘요." : "지금은 시연용 가게예요. 순서 규칙(프랜차이즈 뒤로 → 가까운 순 → 착한가격업소 먼저)은 실제와 같아요."}
+          </p>
         </section>
         <div className="gap" />
         <section className="sec">

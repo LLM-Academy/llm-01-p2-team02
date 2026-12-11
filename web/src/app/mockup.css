@@ -506,3 +506,5 @@ body{background:#E8EBEE;color:#191F28;font:15px/1.5 var(--font);-webkit-font-smo
 .uph+.chips{padding-top:8px}
 .sec .chips.scx{margin:2px -20px 10px;padding:0 20px}
 a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.alt .atags{display:flex;gap:4px;margin-top:4px}
+.alt .atags .tag{font-size:11px;padding:1px 6px}

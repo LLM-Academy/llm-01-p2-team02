@@ -10,7 +10,8 @@ export const won = (n: number) => fmt(n) + "원";
 export const p1 = (a: number, b: number) => (b ? (Math.round((a / b) * 1000) / 10).toFixed(1) : "0.0");
 const WD = "일월화수목금토";
 export const wd = (y: number, m: number, d: number) => WD[new Date(y, m - 1, d).getDay()];
-export const dist = (m: number) => (m >= 1000 ? (m / 1000).toFixed(1).replace(/\.0$/, "") + "km" : m + "m");
+export const distLabel = (p: { d: number; approx?: boolean }) => (p.d < 0 ? "거리 정보 없음" : (p.approx ? "약 " : "") + dist(p.d));
+export const dist = (m: number) =>(m >= 1000 ? (m / 1000).toFixed(1).replace(/\.0$/, "") + "km" : m + "m");
 export const man = (v: number) => (v / 10000).toFixed(1) + "만";
 export const sum = <T,>(a: T[], f: (x: T) => number) => a.reduce((s, x) => s + f(x), 0);
 
@@ -37,16 +38,19 @@ export type Stats = ReturnType<typeof stats>;
 export const monthsData = (txs: Tx[]) => [...MONTHS, { m: 12, v: stats(txs).total }];
 
 /* ---------- 대체 가맹점 ---------- */
-/** 결제한 가게를 뺀, 같은 업종(u)의 가맹점을 가까운 순으로. u가 ""이면 전체에서 가까운 10곳 */
+/** 정렬 규칙은 백엔드 recommend_alternatives와 같아요: 프랜차이즈는 뒤로 → 가까운 순 → 착한가격업소 먼저 */
+export const altOrder = (a: Place, b: Place) =>
+  Number(!!a.fr) - Number(!!b.fr) || (a.d < 0 ? 1e9 : a.d) - (b.d < 0 ? 1e9 : b.d) || Number(!!b.good) - Number(!!a.good);
+/** 결제한 가게를 뺀, 같은 업종(u)의 가맹점(시연용). u가 ""이면 전체에서 10곳 */
 export function altsFor(tx: Tx, u?: UpKey | ""): Place[] {
   const k = u === undefined ? tx.u : u;
-  const L = PL.filter((m) => m.n !== tx.n && (!k || m.u === k)).sort((a, b) => a.d - b.d);
+  const L = PL.filter((m) => m.n !== tx.n && (!k || m.u === k)).sort(altOrder);
   return k ? L : L.slice(0, 10);
 }
 /** 혜택 비교 화면에서 고른 업종·가게 */
-export function cmpSel(tx: Tx, cmpU: UpKey | "" | undefined, selId: string) {
+export function cmpSel(tx: Tx, cmpU: UpKey | "" | undefined, selId: string, live?: Place[] | null) {
   const u = cmpU === undefined ? tx.u : cmpU;
-  const L = altsFor(tx, u);
+  const L = live ?? altsFor(tx, u);
   return { u: u || ("" as const), L, sel: L.find((a) => a.id === selId) || L[0] };
 }
 export const merIc = (m: Place) => (/전통시장/.test(m.n) ? "market" : (CAT[m.c] || CAT.none).ic);
@@ -78,16 +82,16 @@ const RULES: [CatKey, RegExp][] = [
 const CATN: Record<string, CatKey> = { 음식: "food", 식비: "food", 카페: "cafe", 쇼핑: "shop", 문화: "culture", 생활: "life" };
 const RULESU: [UpKey, RegExp][] = [
   ["cafe", /카페|커피|로스터|베이커리|제과|빵|디저트|빙수/], ["snack", /분식|김밥|떡볶이|순대|토스트/],
-  ["rest", /국밥|식당|치킨|고기|반점|버거|피자|족발|냉면|횟집|레스토랑|배달/], ["mart", /마트|슈퍼|편의점|시장/],
-  ["hosp", /약국|병원|의원|치과|한의원/], ["beauty", /미용|헤어|네일|세탁|빨래|목욕|화장품/],
-  ["sport", /헬스|피트니스|요가|필라테스|볼링|수영/], ["leisure", /골프|노래|PC방|당구|클라이밍|레저|보드게임/],
-  ["edu", /학원|교습|스터디/], ["living", /철물|인테리어|가구|주방|생활잡화|생활용품/],
-  ["stay", /호텔|모텔|펜션|캠핑|게스트하우스|숙박/], ["book", /서점|문고|도서|영화|공연|극장|문화/],
-  ["baby", /육아|유아|키즈|산모|베이비/], ["cloth", /옷|의류|잡화|신발|안경|가방/],
-  ["car", /자동차|카센터|정비|자전거|세차/], ["gas", /주유|충전소/], ["tel", /통신|휴대폰|전자|가전/],
-  ["estate", /부동산|공인중개/],
+  ["restaurant", /국밥|식당|치킨|고기|반점|버거|피자|족발|냉면|횟집|레스토랑|배달/], ["mart", /마트|슈퍼|편의점|시장/],
+  ["hospital", /약국|병원|의원|치과|한의원/], ["beauty", /미용|헤어|네일|세탁|빨래|목욕|화장품/],
+  ["sports", /헬스|피트니스|요가|필라테스|볼링|수영/], ["leisure", /골프|노래|PC방|당구|클라이밍|레저|보드게임/],
+  ["academy", /학원|교습|스터디/], ["home", /철물|인테리어|가구|주방|생활잡화|생활용품/],
+  ["stay", /호텔|모텔|펜션|캠핑|게스트하우스|숙박/], ["culture", /서점|문고|도서|영화|공연|극장|문화/],
+  ["baby", /육아|유아|키즈|산모|베이비/], ["fashion", /옷|의류|잡화|신발|안경|가방/],
+  ["car", /자동차|카센터|정비|자전거|세차/], ["gas", /주유|충전소/], ["appliance", /통신|휴대폰|전자|가전/],
+  ["realty", /부동산|공인중개/],
 ];
-const C2U: Record<CatKey, UpKey> = { food: "rest", cafe: "cafe", culture: "book", shop: "mart", life: "etc", none: "etc" };
+const C2U: Record<CatKey, UpKey> = { food: "restaurant", cafe: "cafe", culture: "culture", shop: "mart", life: "etc", none: "etc" };
 /** 가게 이름 → 업종 19개 중 하나 */
 export const classifyU = (n: string, c: CatKey): UpKey => RULESU.find(([, re]) => re.test(n))?.[0] ?? C2U[c] ?? "etc";
 /** 가게 이름(+파일의 업종 칸) → 큰 분류 */
