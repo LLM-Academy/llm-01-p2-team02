@@ -3,7 +3,7 @@
 /** 결제 내역: 내역 관리(거르기·업종 칩·검색) / 파일 업로드(CSV·엑셀, 규칙 분류) */
 import { useEffect, useRef } from "react";
 import { CAT, SAMPLE_CSV, UPN } from "@/data/mockup";
-import { altsFor, decode, parseCSV, stats, tmFilter, toItems, upCount, wd, won } from "@/lib/cashback";
+import { altsFor, decode, parseCSV, stats, tmFilter, toItems, txMonths, upCount, wd, won } from "@/lib/cashback";
 import { freshUp, registerRows, useApp, type AppState } from "@/lib/appState";
 import { Empty, Note, Screen, TabBar, TopBar } from "@/components/AppFrame";
 import { Icon } from "@/components/Icon";
@@ -12,7 +12,8 @@ import { TxRow, UpChips, useOpenTx } from "@/components/parts";
 function List({ S }: { S: AppState }) {
   const { set } = useApp();
   const openTx = useOpenTx();
-  const m = S.tm, t = stats(S.tx), a = tmFilter(S.tx, m);
+  const m = S.tm, ym = m.ym ?? 202612, Y = Math.floor(ym / 100), M = ym % 100, mons = txMonths(S.tx);
+  const t = stats(S.tx, Y, M), a = tmFilter(S.tx, m);
   const g: { d: number; it: typeof a }[] = [];
   a.forEach((x) => { let k = g.find((v) => v.d === x.d); if (!k) g.push((k = { d: x.d, it: [] })); k.it.push(x); });
   return (
@@ -20,8 +21,9 @@ function List({ S }: { S: AppState }) {
       {m.search && <div className="srch" style={{ paddingTop: 12 }}><label className="inp"><Icon n="search" s={20} />
         <input autoFocus type="text" placeholder="가게 이름으로 찾기" value={m.q} autoComplete="off" aria-label="가게 이름으로 찾기" onChange={(e) => { const v = e.target.value; set((d) => { d.tm.q = v; }); }} /></label></div>}
       <section className="tsum">
-        <div className="rowb"><b style={{ fontSize: 15 }}>2026년 12월</b><span className="tag">예시 데이터</span></div>
-        <small>이번 달 총 결제 금액</small><div className="amt-l num">{won(t.total)}</div>
+        <div className="rowb"><b style={{ fontSize: 15 }}>{Y}년 {M}월</b><span className="tag">예시 데이터</span></div>
+        {mons.length > 1 && <div className="chips mons" role="tablist" aria-label="달 고르기">{mons.map((k) => <button key={k} role="tab" aria-selected={k === ym} className={`chip${k === ym ? " on" : ""}`} onClick={() => set((d) => { d.tm.ym = k; d.tm.u = ""; })}>{k % 100}월<em className="num">{S.tx.filter((x) => x.y * 100 + x.m === k).length}</em></button>)}</div>}
+        <small>{M}월 총 결제 금액</small><div className="amt-l num">{won(t.total)}</div>
         <div className="t3 sm num">온통대전 {won(t.on)} · 일반 결제 {won(t.total - t.on)}</div>
       </section>
       <div className="chips">
@@ -32,12 +34,12 @@ function List({ S }: { S: AppState }) {
       <UpChips cur={m.u} cnt={upCount(S.tx, m)} onPick={(k) => set((d) => { d.tm.u = k; d.tm.cat = ""; })} />
       <div className="tmres">
         <div className="tmh"><span className="t3 sm">{m.u ? UPN[m.u] + " " : ""}{a.length}건</span></div>
-        {a.length ? g.map((k) => <div key={k.d}><div className="dh">12월 {k.d}일 {wd(2026, 12, k.d)}요일</div>{k.it.map((x) => <TxRow key={x.id} x={x} onClick={() => openTx(x, altsFor(x).length > 0)} />)}</div>)
+        {a.length ? g.map((k) => <div key={k.d}><div className="dh">{M}월 {k.d}일 {wd(Y, M, k.d)}요일</div>{k.it.map((x) => <TxRow key={x.id} x={x} onClick={() => openTx(x, altsFor(x).length > 0)} />)}</div>)
           : m.q ? <Empty ic="search" t="검색 결과가 없어요" d={`'${m.q}'와 맞는 결제가 없어요.`} btn="검색어 지우기" onClick={() => set((d) => { d.tm.q = ""; })} />
-            : m.u ? <Empty ic="receipt" t={`${UPN[m.u]} 결제가 없어요`} d="12월 결제 중 이 업종은 없어요. 다른 업종을 골라 보세요." btn="전체 업종 보기" onClick={() => set((d) => { d.tm.u = ""; })} />
+            : m.u ? <Empty ic="receipt" t={`${UPN[m.u]} 결제가 없어요`} d={`${M}월 결제 중 이 업종은 없어요. 다른 업종을 골라 보세요.`} btn="전체 업종 보기" onClick={() => set((d) => { d.tm.u = ""; })} />
               : <Empty ic="receipt" t="결제 내역이 없어요" d="다른 조건을 골라 보거나 파일을 올려 주세요." btn="전체 보기" onClick={() => set((d) => { d.tm.f = "all"; })} />}
       </div>
-      <p className="foot">업종은 가게 이름의 낱말 규칙으로 자동 분류했어요(AI 분석 아님). 가게와 업종은 시연용이에요.</p>
+      <p className="foot">{S.demo ? "결제는 시연용 더미 데이터이고, 업종은 온통대전 가맹점 데이터 기준이에요." : "업종은 가게 이름의 낱말 규칙으로 자동 분류했어요(AI 분석 아님). 가게와 업종은 시연용이에요."}</p>
     </>
   );
 }

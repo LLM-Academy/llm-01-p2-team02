@@ -56,12 +56,14 @@ export function cmpSel(tx: Tx, cmpU: UpKey | "" | undefined, selId: string, live
 export const merIc = (m: Place) => (/전통시장/.test(m.n) ? "market" : (CAT[m.c] || CAT.none).ic);
 
 /* ---------- 결제 거르기 ---------- */
-export interface TmFilter { f: "all" | "on" | "card"; cat: CatKey | ""; u: UpKey | ""; q: string }
+export interface TmFilter { f: "all" | "on" | "card"; cat: CatKey | ""; u: UpKey | ""; q: string; /** 고른 달(예: 202611). 없으면 2026년 12월 */ ym?: number }
+/** 결제가 있는 달(최신 달 먼저), 예: [202612, 202611] */
+export const txMonths = (txs: Tx[]) => [...new Set(txs.map((t) => t.y * 100 + t.m))].sort((a, b) => b - a);
 /** 12월 결제를 결제수단·분류·업종·검색어로 거르고 최신순으로. noU면 업종 조건은 빼요(업종 칩 숫자용) */
 export function tmFilter(txs: Tx[], m: TmFilter, noU = false) {
   const q = m.q.trim();
   return txs
-    .filter((t) => t.y === 2026 && t.m === 12 && (m.f === "all" || (m.f === "on" ? t.p === "on" : t.p !== "on")) &&
+    .filter((t) => t.y * 100 + t.m === (m.ym ?? 202612) && (m.f === "all" || (m.f === "on" ? t.p === "on" : t.p !== "on")) &&
       (!m.cat || t.c === m.cat) && (noU || !m.u || t.u === m.u) && (!q || t.n.includes(q)))
     .sort((a, b) => b.d - a.d || (b.h || "").localeCompare(a.h || ""));
 }
