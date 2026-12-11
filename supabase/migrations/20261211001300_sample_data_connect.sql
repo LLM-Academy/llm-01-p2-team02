@@ -64,12 +64,14 @@ begin
     h.merchant_name,
     coalesce(nullif(h.sub_type, ''), h."group", '기타'),
     'other',                                      -- 6분류는 쓰지 않음
-    h.category_key,                               -- 팀원 뷰의 19개 업종 그대로
+    v.category_key,                               -- 팀원 뷰의 19개 업종 그대로
     h.order_app,                                  -- 배달 주문 앱(팀 데이터 그대로)
     h.amount,
     h.approved_at,
     true
-  from public.hangyeol_transactions_categorized h
+  from public.hangyeol_transactions h
+  -- 업종만 팀원 뷰에서 가져온다(뷰는 만들 때의 열만 가지므로 order_app 같은 새 열은 원본 표에서 읽는다)
+  left join public.hangyeol_transactions_categorized v on v.tx_id = h.tx_id
   left join public.merchants m on m.id = h.merchant_id
   where h.approved_at <= now()
     and h.amount > 0;
