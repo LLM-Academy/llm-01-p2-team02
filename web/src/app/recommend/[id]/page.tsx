@@ -15,6 +15,7 @@ import { useApp } from "@/lib/appState";
 import { Empty, Note, Screen, TopBar } from "@/components/AppFrame";
 import { Icon } from "@/components/Icon";
 import { KakaoMap } from "@/components/KakaoMap";
+import { useLocation } from "@/lib/useLocation";
 import { UpChips } from "@/components/parts";
 
 function CompareInner() {
@@ -23,6 +24,7 @@ function CompareInner() {
   const tx = S.tx.find((t) => t.id === id);
   const curU = tx ? (S.cmp.u === undefined ? tx.u : S.cmp.u) : "";
   /** 백엔드에서 받은 대체 가맹점. null이면 시연용 데이터 */
+  const { pos: me, status: meSt } = useLocation();
   const [live, setLive] = useState<{ key: string; L: Place[] | null } | null>(null);
   const key = `${tx?.id}|${curU}`;
   useEffect(() => {
@@ -75,7 +77,9 @@ function CompareInner() {
           <KakaoMap selId={sel.id} onPick={(pid) => set((d) => { d.cmp.sel = pid; })} pins={[
             ...(() => { const p = txPlace(tx); return p.lat != null && p.lng != null ? [{ id: "paid", lat: p.lat, lng: p.lng, label: tx.n, kind: "paid" as const }] : []; })(),
             ...alts.flatMap((a, i) => (a.lat != null && a.lng != null ? [{ id: a.id, lat: a.lat, lng: a.lng, label: a.n, kind: "alt" as const, no: i + 1 }] : [])),
+            ...(me ? [{ id: "me", lat: me.lat, lng: me.lng, label: "내 위치", kind: "me" as const }] : []),
           ]} />
+          {meSt === "denied" && <p className="t3 xs" style={{ margin: "-4px 0 10px" }}>위치 사용이 막혀 있어 내 위치는 지도에 안 보여요. 주소창 왼쪽 자물쇠에서 허용해 주세요.</p>}
           <div className="alts" role="radiogroup" aria-label="추천 가맹점 선택">
             {alts.length ? alts.map((a, i) => {
               const on = a.id === sel.id;

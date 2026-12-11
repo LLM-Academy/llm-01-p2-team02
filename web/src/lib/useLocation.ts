@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from "react";
 
 export type LatLng = { lat: number; lng: number };
 export type LocationStatus = 'idle' | 'loading' | 'ok' | 'denied' | 'unavailable' | 'unsupported';
@@ -18,21 +18,26 @@ export function useLocation() {
   const [geo, setGeo] = useState<LatLng | null>(null);
   const [status, setStatus] = useState<LocationStatus>('idle');
 
+  const watch = useRef<number | null>(null);
+  const stop = () => { if (watch.current != null) { navigator.geolocation.clearWatch(watch.current); watch.current = null; } };
+  /** 실시간 위치: 브라우저 위치 기능(와이파이·IP·GPS)으로 계속 따라가요. 움직이면 핀도 따라 움직여요 */
   const request = useCallback(() => {
-    if (!('geolocation' in navigator)) {
-      setStatus('unsupported');
+    if (!("geolocation" in navigator)) {
+      setStatus("unsupported");
       return;
     }
-    setStatus('loading');
-    navigator.geolocation.getCurrentPosition(
+    stop();
+    setStatus("loading");
+    watch.current = navigator.geolocation.watchPosition(
       (p) => {
         setGeo({ lat: p.coords.latitude, lng: p.coords.longitude });
-        setStatus('ok');
+        setStatus("ok");
       },
-      (e) => setStatus(e.code === e.PERMISSION_DENIED ? 'denied' : 'unavailable'),
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
+      (e) => setStatus(e.code === e.PERMISSION_DENIED ? "denied" : "unavailable"),
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 },
     );
   }, []);
+  useEffect(() => () => stop(), []);
 
   useEffect(() => {
     const saved = localStorage.getItem(FIXED_KEY) === '1';
@@ -45,8 +50,8 @@ export function useLocation() {
   const setFixed = useCallback(
     (on: boolean) => {
       setFixedState(on);
-      localStorage.setItem(FIXED_KEY, on ? '1' : '0');
-      if (!on) request();
+      localStorage.setItem(FIXED_KEY, on ? "1" : "0");
+      if (on) stop(); else request();
     },
     [request],
   );
