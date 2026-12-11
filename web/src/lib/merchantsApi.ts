@@ -46,7 +46,7 @@ export async function fetchAlternatives(tx: Tx, u: UpKey | "", limit = 10): Prom
   try {
     if (u) {
       const { data, error } = await sb.rpc("recommend_alternatives", {
-        p_category: u, p_gu: at.gu, p_dong: at.dong, p_lat: at.lat, p_lng: at.lng, p_limit: limit,
+        p_category: u, p_gu: at.gu, p_dong: at.dong, p_lat: at.lat ?? null, p_lng: at.lng ?? null, p_exclude_id: tx.mid ?? null, p_limit: limit,
       });
       if (error) throw error;
       return (data as Row[]).filter((r) => r.name !== tx.n).map(toPlace);

@@ -48,6 +48,8 @@ export const KWU: Record<UpKey, RegExp> = {
 export interface Tx {
   id: string; y: number; m: number; d: number; h: string; n: string; c: CatKey; u: UpKey;
   a: number; p: "on" | "card"; mc: boolean; x: string;
+  /** Supabase 더미(hangyeol_transactions)에서 온 칸: 가게 위치, 가맹점 id, 받은·놓친 캐시백 */
+  gu?: string; dong?: string | null; lat?: number; lng?: number; mid?: number; cbr?: number; cbm?: number;
 }
 const T = (id: string, d: number, h: string, n: string, c: CatKey, u: UpKey, a: number, p: "on" | "card", mc = 0, x = ""): Tx =>
   ({ id, y: 2026, m: 12, d, h, n, c, u, a, p, mc: !!mc, x });
@@ -147,7 +149,8 @@ export const SAMPLE_CSV =
 const DONG_PT: Record<string, [number, number]> = {
   궁동: [36.362, 127.35], 어은동: [36.3668, 127.3586], 봉명동: [36.355, 127.342],
 };
-export function txPlace(tx: Tx): { gu: string; dong: string | null; lat: number; lng: number } {
+export function txPlace(tx: Tx): { gu: string; dong: string | null; lat?: number; lng?: number } {
+  if (tx.gu) return { gu: tx.gu, dong: tx.dong ?? null, lat: tx.lat, lng: tx.lng };
   const dong = Object.keys(DONG_PT).find((d) => tx.n.startsWith(d)) ?? null;
   const [lat, lng] = DONG_PT[dong ?? "봉명동"];
   return { gu: "유성구", dong, lat, lng };

@@ -4,7 +4,8 @@
  * 앱 전체가 같이 쓰는 상태(시안의 S). 서버 없이 이 기기 메모리에만 있어요.
  * 새로 고치면 처음 상태로 돌아가요(시연용).
  */
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { fetchDemoTx } from "@/lib/demoData";
 import { useRouter } from "next/navigation";
 import { TX0, type CatKey, type Tx, type UpKey } from "@/data/mockup";
 import { classifyU, route as routeQ, type AnswerKind, type TmFilter, type UpRow } from "@/lib/cashback";
@@ -12,7 +13,7 @@ import { classifyU, route as routeQ, type AnswerKind, type TmFilter, type UpRow 
 export type ChatMsg = { r: "u"; t: string } | { r: "a"; k: AnswerKind; q?: string };
 export interface UpState { stage: "idle" | "parsing" | "review" | "done" | "error"; rows: UpRow[]; file: string; err: string; added: number; dup: number; prog: number; months: string }
 export interface AppState {
-  tx: Tx[]; saved: string[]; region: string; utype: string;
+  tx: Tx[]; demo?: "supabase"; saved: string[]; region: string; utype: string;
   an: { tab: "month" | "cat" | "on"; m: number; onv: "cat" | "month" };
   cmp: { u?: UpKey | ""; sel: string };
   chat: ChatMsg[]; typing: boolean;
@@ -71,6 +72,12 @@ const AppCtx = createContext<Ctx | null>(null);
 export function AppProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [S, setS] = useState<AppState>(fresh);
+  /** Supabase 더미 결제(hangyeol_transactions)가 있으면 시연용 18건 대신 써요 */
+  useEffect(() => {
+    let off = false;
+    fetchDemoTx().then((L) => { if (!off && L) setS((s) => ({ ...s, tx: L, demo: "supabase" })); });
+    return () => { off = true; };
+  }, []);
   const [sheet, setSheet] = useState<Ctx["sheet"]>(null);
   const [toast, setToast] = useState<Toast | null>(null);
   const tRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);

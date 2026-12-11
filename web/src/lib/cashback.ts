@@ -26,16 +26,16 @@ export function stats(txs: Tx[], y = 2026, m = 12) {
   const cats: CatStat[] = [...CO, "none" as const]
     .map((k) => {
       const a = tx.filter((t) => t.c === k);
-      const cs = sum(a.filter((t) => t.p !== "on" && t.mc), (t) => t.a);
       const ons = a.filter((t) => t.p === "on");
-      return { k, v: sum(a, (t) => t.a), n: a.length, on: sum(ons, (t) => t.a), onN: ons.length, miss: Math.round(cs * RATE) };
+      return { k, v: sum(a, (t) => t.a), n: a.length, on: sum(ons, (t) => t.a), onN: ons.length, miss: sum(a.filter((t) => t.p !== "on" && t.mc), (t) => t.cbm ?? Math.round(t.a * RATE)) };
     })
     .filter((c) => c.v > 0)
     .sort((a, b) => b.v - a.v);
-  return { tx, total, on, got: Math.round(on * RATE), candSum, candN: cand.length, missed: Math.round(candSum * RATE), cats, limit: LIMIT, left: LIMIT - on };
+  return { tx, total, on, got: sum(tx.filter((t) => t.p === "on"), (t) => t.cbr ?? Math.round(t.a * RATE)), candSum, candN: cand.length, missed: sum(cand, (t) => t.cbm ?? Math.round(t.a * RATE)), cats, limit: LIMIT, left: LIMIT - on };
 }
 export type Stats = ReturnType<typeof stats>;
-export const monthsData = (txs: Tx[]) => [...MONTHS, { m: 12, v: stats(txs).total }];
+/** 7~12월. 결제 내역에 그 달 결제가 있으면 실제 합계, 없으면 시연용 값 */
+export const monthsData = (txs: Tx[]) => [...MONTHS.map((x) => { const v = stats(txs, 2026, x.m).total; return v ? { m: x.m, v } : x; }), { m: 12, v: stats(txs).total }];
 
 /* ---------- 대체 가맹점 ---------- */
 /** 정렬 규칙은 백엔드 recommend_alternatives와 같아요: 프랜차이즈는 뒤로 → 가까운 순 → 착한가격업소 먼저 */
