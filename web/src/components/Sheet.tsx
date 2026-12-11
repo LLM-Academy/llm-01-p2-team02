@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CAT, CO, GU, MER, PL, RATE, UT, type CatKey, type Place } from "@/data/mockup";
 import { dist, distLabel, fmt, merIc, stats, sum, won } from "@/lib/cashback";
 import { LIVE } from "@/lib/merchantsApi";
+import { kakaoMapUrl } from "@/lib/mapLink";
 import { registerRows, useApp, type AppState } from "@/lib/appState";
 import { Empty, Note } from "@/components/AppFrame";
 import { Icon, MapMark } from "@/components/Icon";
@@ -80,12 +81,12 @@ function SheetBody() {
       const m = merById(S, b), sv = S.saved.includes(m.id), amt = m.amt || 20000;
       return <SheetShell title={m.n} foot={<>
         <button className="btn sec" onClick={() => { set((d) => { d.saved = sv ? d.saved.filter((x) => x !== m.id) : [...d.saved, m.id]; }); showToast(sv ? "저장을 해제했어요" : "저장한 가맹점에 담았어요"); }}>{sv ? "저장 해제" : "저장하기"}</button>
-        <button className="btn pri" onClick={() => naver(m.n, true, m.addr)}><Icon n="route" s={20} />길찾기</button></>}>
+        <a className="btn pri" href={kakaoMapUrl(m.n, m.addr)} target="_blank" rel="noopener noreferrer" onClick={() => naver(m.n, false)}><Icon n="map" s={20} />지도 보기</a></>}>
         <div className="md-top"><span className="ico lg"><Icon n={merIc(m)} s={24} /></span><div className="f1"><b>{m.sub ? `${m.t}·${m.sub}` : m.t} · {distLabel(m)}</b><small className="t3">{m.addr ?? `대전 ${S.region} · 시연용 위치`}</small></div></div>
         <div className="md-rate"><div><small className="t2">캐시백</small><b className="num o">{m.r}%</b>{m.good ? <span className="tag o">착한가격업소</span> : m.r >= 15 ? <span className="tag o">우대 가맹점</span> : <span className="tag">일반 가맹점</span>}</div>
           <div><small className="t2">{won(amt)} 결제 시</small><b className="num">{won(Math.round((amt * m.r) / 100))}</b><span className="tag">예상</span></div></div>
         <dl className="kv"><div><dt>영업시간</dt><dd>{m.hrs}{!m.live && <span className="t3 xs"> 시연용</span>}</dd></div><div><dt>결제 수단</dt><dd>온통대전 카드</dd></div></dl>
-        <Note>실제 서비스에서는 공공데이터포털 &apos;대전광역시_온통대전 가맹점 정보&apos;를 기준으로 보여 줘요. 지금 가게 이름과 위치는 시연용이에요.</Note></SheetShell>;
+        <Note>{m.live ? "공공데이터포털 '대전광역시_온통대전 가맹점 정보' 기준이에요. 영업시간은 가게에 확인해 주세요." : "실제 서비스에서는 공공데이터포털 '대전광역시_온통대전 가맹점 정보'를 기준으로 보여 줘요. 지금 가게 이름과 위치는 시연용이에요."}</Note></SheetShell>;
     }
     case "saved": {
       const L = MER.filter((m) => S.saved.includes(m.id));
