@@ -511,3 +511,9 @@ a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 a.mapgo,a.btn{text-decoration:none}
 .tsum .mons{padding:8px 0 4px;margin:0}
 .altact{display:flex;gap:8px;margin:0 14px 14px}.altact .mapgo{flex:1;width:auto;margin:0}
+.kmap{width:100%;border-radius:12px;overflow:hidden;margin:4px 0 12px;background:#F2F4F6}
+.kpin{display:flex;align-items:center;justify-content:center;min-width:28px;height:28px;padding:0 8px;border-radius:14px;border:2px solid #fff;background:#4E5968;color:#fff;font:700 12px/1 inherit;box-shadow:0 2px 6px rgba(0,0,0,.25);cursor:pointer;white-space:nowrap}
+.kpin.alt{background:#8B95A1}
+.kpin.alt.on{background:#FF6B00;transform:scale(1.15)}
+.kpin.paid{background:#191F28;cursor:default}
+.kmap .kpin{display:inline-flex!important;width:auto!important;height:28px!important;min-height:0!important;max-height:28px;box-sizing:border-box;margin:0;line-height:1;flex:none}

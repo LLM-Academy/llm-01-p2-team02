@@ -6,7 +6,7 @@
  */
 import { useParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
-import { CAT, RATE, type Place } from "@/data/mockup";
+import { CAT, RATE, txPlace, type Place } from "@/data/mockup";
 import { altsFor, cmpSel, distLabel, wd, won } from "@/lib/cashback";
 import { fetchAlternatives } from "@/lib/merchantsApi";
 import { kakaoMapUrl } from "@/lib/mapLink";
@@ -14,6 +14,7 @@ import { hasSupabase } from "@/lib/supabase";
 import { useApp } from "@/lib/appState";
 import { Empty, Note, Screen, TopBar } from "@/components/AppFrame";
 import { Icon } from "@/components/Icon";
+import { KakaoMap } from "@/components/KakaoMap";
 import { UpChips } from "@/components/parts";
 
 function CompareInner() {
@@ -69,8 +70,12 @@ function CompareInner() {
         <div className="gap" />
         <section className="sec">
           <div className="sh"><h3>주변 대체 가맹점</h3><span className="t3 sm">{alts.length}곳</span></div>
-          <p className="sub">결제한 가게 근처의 온통대전 가맹점을 업종별로 볼 수 있어요. 처음에는 결제한 가게와 같은 업종을 보여 줘요. 가게를 누르면 지도 보기가 나와요.</p>
+          <p className="sub">결제한 가게 근처의 온통대전 가맹점을 업종별로 볼 수 있어요. 처음에는 결제한 가게와 같은 업종을 보여 줘요. 가게나 지도의 번호를 누르면 자세히 보기와 지도 보기가 나와요.</p>
           <UpChips cur={u} onPick={(k) => set((d) => { d.cmp = { u: k, sel: "" }; })} />
+          <KakaoMap selId={sel.id} onPick={(pid) => set((d) => { d.cmp.sel = pid; })} pins={[
+            ...(() => { const p = txPlace(tx); return p.lat != null && p.lng != null ? [{ id: "paid", lat: p.lat, lng: p.lng, label: tx.n, kind: "paid" as const }] : []; })(),
+            ...alts.flatMap((a, i) => (a.lat != null && a.lng != null ? [{ id: a.id, lat: a.lat, lng: a.lng, label: a.n, kind: "alt" as const, no: i + 1 }] : [])),
+          ]} />
           <div className="alts" role="radiogroup" aria-label="추천 가맹점 선택">
             {alts.length ? alts.map((a, i) => {
               const on = a.id === sel.id;

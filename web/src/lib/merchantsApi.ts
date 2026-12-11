@@ -18,7 +18,7 @@ const rateOf = (good: boolean) =>
 interface Row {
   id: number; name: string; address: string | null; gu: string | null; dong: string | null;
   category_key: UpKey; sub_type: string | null; is_franchise: boolean; is_good_price: boolean;
-  is_location_approx: boolean; distance_m?: number | null;
+  is_location_approx: boolean; distance_m?: number | null; lat?: number | null; lng?: number | null;
 }
 
 /** 화면에서 다시 찾을 수 있게 불러온 가게를 기억해요(가게 시트용) */
@@ -31,7 +31,7 @@ function toPlace(r: Row): Place {
     d: r.distance_m ?? -1, r: rateOf(r.is_good_price), fit: 0,
     why: `${UPN[u] ?? "기타"} 업종 온통대전 가맹점${r.dong ? ` · ${r.dong}` : ""}`,
     hrs: "가게에 확인", sub: r.sub_type ?? undefined, approx: r.is_location_approx, fr: r.is_franchise,
-    good: r.is_good_price, addr: r.address ?? undefined, live: true,
+    good: r.is_good_price, addr: r.address ?? undefined, live: true, lat: r.lat ?? undefined, lng: r.lng ?? undefined,
   };
   LIVE.set(p.id, p);
   return p;
