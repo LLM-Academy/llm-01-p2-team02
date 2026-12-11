@@ -125,6 +125,9 @@ $$;
 
 
 -- 로그인한 사용자 본인 결제 한 건씩(분석용으로 기관·가맹점 정보를 붙인 것). 취소(음수)는 뺀다
+-- 결제내역의 19개 업종 열(팀 DB에는 이미 있음). 새 DB에서도 돌도록 없으면 만든다.
+alter table public.transactions add column if not exists category_key text;
+
 create or replace function public.spending_rows()
 returns table (
   paid_at timestamptz, month date, amount int, category text,
@@ -142,7 +145,7 @@ as $$
     t.category::text,
     t.merchant_name,
     coalesce(t.merchant_id::text, regexp_replace(t.merchant_name, '[[:space:],]', '', 'g')),
-    m.category_key,
+    coalesce(m.category_key, t.category_key),   -- 비가맹점은 내역에 적힌 업종(category_key 열, 팀 DB에 있음)
     coalesce(i.type = 'onnuri_daejeon', false),
     coalesce(m.is_onnuri, false),
     coalesce(m.is_good_price, false),

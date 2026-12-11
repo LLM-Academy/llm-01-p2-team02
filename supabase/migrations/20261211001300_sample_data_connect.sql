@@ -19,6 +19,32 @@ insert into public.institutions (name, type) values
   ('신용카드(예시)', 'card')
 on conflict (name) do nothing;
 
+-- 가맹점 표에 없는 가게(백화점·대형마트·영화관 등)의 19개 업종.
+-- 팀 뷰 hangyeol_transactions_categorized(20261211000200_hangyeol_category.sql)와 같은 규칙
+create or replace function public.sample_category_key(p_sub_type text, p_group text)
+returns text
+language sql immutable
+set search_path = ''
+as $$
+  select case
+    when p_sub_type like '%백화점%'   then 'fashion'
+    when p_sub_type like '%대형마트%' then 'mart'
+    when p_sub_type like '%영화관%'   then 'culture'
+    when p_sub_type like '%커피%' or p_sub_type like '%베이커리%' then 'cafe'
+    else case p_group
+      when '카페'        then 'cafe'
+      when '식사'        then 'restaurant'
+      when '데이트 외식' then 'restaurant'
+      when '장보기'      then 'mart'
+      when '미용'        then 'beauty'
+      when '세탁'        then 'beauty'
+      when '영화'        then 'culture'
+      when '쇼핑'        then 'fashion'
+      else 'etc'
+    end
+  end
+$$;
+
 -- 예시 내역의 업종 묶음 → 결제내역 6분류
 create or replace function public.sample_group_category(p_group text)
 returns public.spend_category
@@ -74,7 +100,7 @@ begin
   delete from public.transactions where user_id = v_uid and is_sample;
 
   insert into public.transactions
-    (user_id, connection_id, merchant_id, merchant_name, industry, category, amount_krw, paid_at, is_sample)
+    (user_id, connection_id, merchant_id, merchant_name, industry, category, category_key, amount_krw, paid_at, is_sample)
   select
     v_uid,
     case when h.pay_method = '온통대전' then v_ontong else v_card end,
@@ -82,6 +108,7 @@ begin
     h.merchant_name,
     coalesce(nullif(h.sub_type, ''), h."group", '기타'),
     public.sample_group_category(h."group"),
+    coalesce(m.category_key, public.sample_category_key(h.sub_type, h."group")),
     h.amount,
     h.approved_at,
     true

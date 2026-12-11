@@ -19,13 +19,13 @@
 
 처음 실행할 때는 이미 있는 글을 '기준선(`baseline`)'으로만 저장합니다. 그 글들은 새 글로 치지 않습니다.
 
-**후보는 사람이 확인해야 적용됩니다.** 기사끼리, 또는 기사와 공식 글이 다른 경우가 있었기 때문입니다. 확인하고 적용하는 SQL은 `supabase/migrations/20261211000100_rule_watch.sql` 맨 위에 있습니다.
+**후보는 사람이 확인해야 적용됩니다.** 기사끼리, 또는 기사와 공식 글이 다른 경우가 있었기 때문입니다. 확인하고 적용하는 SQL은 `supabase/migrations/20261211001100_rule_watch.sql` 맨 위에 있습니다.
 
 ## 설치 (팀 확인 후)
-1. 표 만들기: SQL Editor에서 `20261211000000_spending_analysis.sql` → `20261211000100_rule_watch.sql` 순서로 실행합니다.
+1. 표 만들기: SQL Editor에서 `20261211000000_spending_analysis.sql` → `20261211001100_rule_watch.sql` 순서로 실행합니다.
 2. 비밀값: `RULE_WATCH_SECRET`(긴 무작위 값)을 `supabase/.env.local`에 넣고 `supabase secrets set --env-file supabase/.env.local`을 실행합니다.
 3. 배포: `supabase functions deploy rule-watch --no-verify-jwt`
-4. 예약: `20261211000200_rule_watch_schedule.sql`의 안내대로 Vault에 주소와 비밀값을 넣은 뒤 실행합니다.
+4. 예약: `20261211001200_rule_watch_schedule.sql`의 안내대로 Vault에 주소와 비밀값을 넣은 뒤 실행합니다.
 
 ## 슬랙 [적용] [거절] 버튼
 후보 규칙이 생기면 슬랙 메시지에 후보마다 버튼이 붙습니다. 후보는 Claude 키가 있을 때만 만들어집니다.
