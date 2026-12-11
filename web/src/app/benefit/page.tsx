@@ -8,13 +8,13 @@ import { Icon } from "@/components/Icon";
 
 export default function BenefitPage() {
   const { S, openSheet } = useApp();
-  const t = stats(S.tx), pot = t.got + t.missed;
+  const M = S.an.m, t = stats(S.tx, 2026, M), pot = t.got + t.missed;
   return (
     <Screen label="혜택·한도 관리">
-      <TopBar title="혜택·한도 관리" back right={<span className="mchip">2026년 12월</span>} />
+      <TopBar title="혜택·한도 관리" back right={<button className="mchip" onClick={() => openSheet("month")} aria-label="달 바꾸기">2026년 {M}월<Icon n="down" s={14} w={2} /></button>} />
       <div className="bd">
         <section className="sec kf" style={{ paddingTop: 12 }}>
-          <div className="t2">이번 달 남은 혜택 적용 한도</div>
+          <div className="t2">{M}월 남은 혜택 적용 한도</div>
           <div className="amt-xl num">{won(t.left)}</div>
           <div className="bar lg" style={{ marginTop: 16 }}><i style={{ width: `${((t.on / t.limit) * 100).toFixed(1)}%` }} /></div>
           <div className="lim3"><div><small className="t3">사용 금액</small><b className="num">{won(t.on)}</b></div><div><small className="t3">월 한도</small><b className="num">{won(t.limit)}</b></div><div><small className="t3">사용률</small><b className="num o">{p1(t.on, t.limit)}%</b></div></div>
@@ -34,7 +34,7 @@ export default function BenefitPage() {
             <div><dt>일반 캐시백</dt><dd className="num">13%</dd></div>
             <div><dt>우대 캐시백</dt><dd className="num">15~16%</dd></div>
             <div><dt>사용자 유형</dt><dd><button onClick={() => openSheet("utype")}>{S.utype}<Icon n="right" s={16} w={2} /></button></dd></div>
-            <div><dt>적용 기간</dt><dd className="num">12월 1일~12월 31일</dd></div>
+            <div><dt>적용 기간</dt><dd className="num">{M}월 1일~{M}월 {new Date(2026, M, 0).getDate()}일</dd></div>
           </dl>
           <Note>정책과 캐시백률은 시연용 데이터예요. 실제 온통대전 정책과 다를 수 있어요.</Note>
         </section>

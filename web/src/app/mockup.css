@@ -521,3 +521,6 @@ a.mapgo,a.btn{text-decoration:none}
 .dload{position:absolute;left:50%;top:96px;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:20px;background:#191F28;color:#fff;font-size:13px;font-weight:600;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.2)}
 .dload i{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:dspin .8s linear infinite}
 @keyframes dspin{to{transform:rotate(360deg)}}
+.mpick{display:inline-flex;align-items:center;gap:4px;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.mpick h3{margin:0}
+button.mchip{border:0;cursor:pointer;gap:2px}

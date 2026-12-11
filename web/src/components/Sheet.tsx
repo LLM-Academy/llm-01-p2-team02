@@ -77,7 +77,7 @@ function SheetBody() {
         <div style={{ margin: "0 -22px" }}>{L.map((x) => <TxRow key={x.id} x={x} />)}</div></SheetShell>;
     }
     case "month":
-      return <SheetShell title="기간 선택"><div className="opts" role="radiogroup">{[12, 11, 10, 9, 8, 7].map((m) => <Radio key={m} on={S.an.m === m} l={`2026년 ${m}월`} d={m === 12 ? "예시 결제 내역이 있는 달" : "월 합계만 있어요(시연용 가정)"} onClick={() => { set((d) => { d.an.m = m; }); closeSheet(); }} />)}</div></SheetShell>;
+      return <SheetShell title="기간 선택"><div className="opts" role="radiogroup">{[12, 11, 10, 9, 8, 7].map((m) => <Radio key={m} on={S.an.m === m} l={`2026년 ${m}월`} d={(() => { const n = S.tx.filter((x) => x.y === 2026 && x.m === m).length; return n ? `결제 ${n}건` : "결제 내역이 없어요"; })()} onClick={() => { set((d) => { d.an.m = m; }); closeSheet(); }} />)}</div></SheetShell>;
     case "merchant": {
       const m = merById(S, b), sv = S.saved.includes(m.id), amt = m.amt || 20000;
       return <SheetShell title={m.n} foot={<>
