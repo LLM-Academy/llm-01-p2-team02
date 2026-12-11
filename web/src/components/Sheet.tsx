@@ -60,7 +60,7 @@ function SheetBody() {
       return <SheetShell title="지역 선택"><p className="t2 sm" style={{ marginBottom: 12 }}>가맹점 추천과 혜택 안내의 기준이 돼요.</p>
         <div className="opts" role="radiogroup">{GU.map((g) => <Radio key={g} on={S.region === g} l={`대전 ${g}`} onClick={() => { set((d) => { d.region = g; }); closeSheet(); showToast(g === "유성구" ? "지역을 대전 유성구로 바꿨어요" : `대전 ${g}로 바꿨어요. 시연 가맹점은 유성구에만 있어요`); }} />)}</div></SheetShell>;
     case "utype":
-      return <SheetShell title="사용자 유형"><p className="t2 sm" style={{ marginBottom: 12 }}>유형에 따라 적용되는 캐시백이 달라질 수 있어요(시연용).</p>
+      return <SheetShell title="사용자 유형"><p className="t2 sm" style={{ marginBottom: 12 }}>유형에 따라 적용되는 캐시백이 달라질 수 있어요.</p>
         <div className="opts" role="radiogroup">{UT.map(([n, d]) => <Radio key={n} on={S.utype === n} l={n} d={d} onClick={() => { set((x) => { x.utype = n; }); closeSheet(); showToast(`사용자 유형을 '${n}'(으)로 바꿨어요`); }} />)}</div></SheetShell>;
     case "missed":
       return <SheetShell title={`놓친 캐시백 ${won(t.missed)}`} foot={<button className="btn pri" onClick={() => toTm({ f: "card" })}>비교할 결제 보기</button>}>
@@ -83,11 +83,11 @@ function SheetBody() {
       return <SheetShell title={m.n} foot={<>
         <button className="btn sec" onClick={() => { set((d) => { d.saved = sv ? d.saved.filter((x) => x !== m.id) : [...d.saved, m.id]; }); showToast(sv ? "저장을 해제했어요" : "저장한 가맹점에 담았어요"); }}>{sv ? "저장 해제" : "저장하기"}</button>
         <a className="btn pri" href={kakaoMapUrl(m.n, m.addr)} target="_blank" rel="noopener noreferrer" onClick={() => naver(m.n, false)}><Icon n="map" s={20} />지도 보기</a></>}>
-        <div className="md-top"><span className="ico lg"><Icon n={merIc(m)} s={24} /></span><div className="f1"><b>{m.sub ? `${m.t}·${m.sub}` : m.t} · {distLabel(m)}</b><small className="t3">{m.addr ?? `대전 ${S.region} · 시연용 위치`}</small></div></div>
+        <div className="md-top"><span className="ico lg"><Icon n={merIc(m)} s={24} /></span><div className="f1"><b>{m.sub ? `${m.t}·${m.sub}` : m.t} · {distLabel(m)}</b><small className="t3">{m.addr ?? `대전 ${S.region}`}</small></div></div>
         <div className="md-rate"><div><small className="t2">캐시백</small><b className="num o">{m.r}%</b>{m.good ? <span className="tag o">착한가격업소</span> : m.r >= 15 ? <span className="tag o">우대 가맹점</span> : <span className="tag">일반 가맹점</span>}</div>
           <div><small className="t2">{won(amt)} 결제 시</small><b className="num">{won(Math.round((amt * m.r) / 100))}</b><span className="tag">예상</span></div></div>
-        <dl className="kv"><div><dt>영업시간</dt><dd>{m.hrs}{!m.live && <span className="t3 xs"> 시연용</span>}</dd></div><div><dt>결제 수단</dt><dd>온통대전 카드</dd></div></dl>
-        <Note>{m.live ? "공공데이터포털 '대전광역시_온통대전 가맹점 정보' 기준이에요. 영업시간은 가게에 확인해 주세요." : "실제 서비스에서는 공공데이터포털 '대전광역시_온통대전 가맹점 정보'를 기준으로 보여 줘요. 지금 가게 이름과 위치는 시연용이에요."}</Note></SheetShell>;
+        <dl className="kv"><div><dt>영업시간</dt><dd>{m.hrs}</dd></div><div><dt>결제 수단</dt><dd>온통대전 카드</dd></div></dl>
+        <Note>{m.live ? "공공데이터포털 '대전광역시_온통대전 가맹점 정보' 기준이에요. 영업시간은 가게에 확인해 주세요." : "실제 서비스에서는 공공데이터포털 '대전광역시_온통대전 가맹점 정보'를 기준으로 보여 줘요."}</Note></SheetShell>;
     }
     case "saved": {
       const L = MER.filter((m) => S.saved.includes(m.id));
@@ -101,8 +101,7 @@ function SheetBody() {
         <Rule t="우대 캐시백 15~16%">전통시장 같은 우대 가맹점에서는 더 높은 비율이 적용돼요.</Rule>
         <Rule t="월 혜택 적용 한도 700,000원">한 달 동안 캐시백이 붙는 결제 금액의 한도예요. 한도를 넘은 결제에는 캐시백이 붙지 않아요.</Rule>
         <Rule t="실제 캐시백과 예상 캐시백">실제 캐시백은 이미 받은 돈, 예상 캐시백은 &apos;그때 가맹점에서 온통대전으로 냈다면&apos; 받았을 돈이에요. 예상 금액은 지급되지 않아요.</Rule>
-        <div className="calc">계산 예시: 20,000원 × 13% = <b>2,600원</b></div>
-        <Note>모든 규칙과 비율은 시연용 데이터예요. 실제 온통대전 정책과 다를 수 있어요.</Note></SheetShell>;
+        <div className="calc">계산 예시: 20,000원 × 13% = <b>2,600원</b></div></SheetShell>;
     case "nset":
       return <SheetShell title="맞춤 알림 설정">
         <Tgl on={S.ns.missed} l="놓친 캐시백 알림" d="결제 뒤 더 받을 수 있었던 혜택을 알려 줘요" onClick={() => tog("ns", "missed")} />
@@ -146,7 +145,7 @@ function SheetBody() {
         <p className="t2 sm" style={{ marginBottom: 6 }}>등록된 12월 결제 내역 중 &apos;카페&apos;로 분류된 {L.length}건을 썼어요.</p>
         <div style={{ margin: "0 -22px" }}>{L.map((x) => <TxRow key={x.id} x={x} />)}</div>
         <div className="calc"><span className="num">{L.map((x) => fmt(x.a)).join(" + ")} = {won(sum(L, (x) => x.a))}</span><br />캐시백 없는 결제 {won(sum(L.filter((x) => x.p !== "on"), (x) => x.a))} × 13% = <b>{won(Math.round(sum(L.filter((x) => x.p !== "on" && x.mc), (x) => x.a) * RATE))}</b></div>
-        <Note>캐시백률 13%는 시연용 정책이에요. 이 답변은 규칙으로 만든 시연용 응답이에요.</Note></SheetShell>;
+        <Note>캐시백률 13% 기준이에요.</Note></SheetShell>;
     }
     case "history":
       return <SheetShell title="이전 대화">
@@ -157,8 +156,8 @@ function SheetBody() {
       return <SheetShell title="연동">
         <p className="t2 sm" style={{ marginBottom: 10 }}>카드·계좌 연결은 기관마다 따로 동의를 받아요. 지금은 실제 금융정보 대신 예시 결제 내역을 불러와요.</p>
         {([["on", "온통대전", "card"], ["card", "카드사", "card"], ["bank", "은행", "bank"]] as const).map(([k, n, i]) =>
-          <div key={k} className="trow"><Icon n={i} s={22} /><div className="f1"><b>{n}</b><small>{S.links[k] ? "연결됨 · 예시 데이터" : "연결 안 됨"}</small></div>
-            <button className={`btn sm ${S.links[k] ? "sec" : "o"}`} onClick={() => { const v = !S.links[k]; set((d) => { d.links[k] = v; }); showToast(v ? "연결했어요(시연용 표시)" : k === "on" ? "연결을 해제했어요. 시연에서는 예시 데이터가 남아 있어요" : "연결을 해제했어요"); }}>{S.links[k] ? "해제" : "연결"}</button></div>)}
+          <div key={k} className="trow"><Icon n={i} s={22} /><div className="f1"><b>{n}</b><small>{S.links[k] ? "연결됨" : "연결 안 됨"}</small></div>
+            <button className={`btn sm ${S.links[k] ? "sec" : "o"}`} onClick={() => { const v = !S.links[k]; set((d) => { d.links[k] = v; }); showToast(v ? "연결했어요" : k === "on" ? "연결을 해제했어요." : "연결을 해제했어요"); }}>{S.links[k] ? "해제" : "연결"}</button></div>)}
         <Note ic="shield">카드번호·계좌번호·인증서 비밀번호는 챙겼슈?가 받거나 저장하지 않아요. 연결을 해제하면 그 기관에서 불러온 내역이 지워져요.</Note></SheetShell>;
     case "security":
       return <SheetShell title="개인정보 및 보안">
@@ -167,18 +166,17 @@ function SheetBody() {
     case "guide":
       return <SheetShell title="서비스 이용 안내">
         <Rule t="챙겼슈?는 무료예요">공공·지역화폐 사업 예산으로 운영하는 것으로 가정했어요.</Rule>
-        <Rule t="예시 데이터로 시연해요">금융정보 연동 허가 전이라 결제 내역·가맹점·캐시백률은 모두 예시예요. 화면의 &apos;예시 데이터&apos; 표시를 확인해 주세요.</Rule>
+        
         <Rule t="예상 캐시백은 지급되지 않아요">&apos;더 받을 수 있었던 금액&apos;을 보여 줄 뿐, 실제로 돌려받는 돈이 아니에요.</Rule>
         <Rule t="내 데이터는 나만 봐요">다른 사용자의 결제 내역은 볼 수 없어요. 동의와 철회 기록은 남겨 둬요.</Rule>
         <Rule t="AI 비서 대화 7일 보관">작성 시점부터 7일이 지나면 자동으로 지워져요.</Rule></SheetShell>;
     case "cs":
-      return <SheetShell title="고객센터"><Rule t="자주 묻는 질문">캐시백 지급 시기, 한도, 가맹점 찾기</Rule><Rule t="1:1 문의">시연용 화면이라 실제로 연결되지 않아요.</Rule></SheetShell>;
+      return <SheetShell title="고객센터"><Rule t="자주 묻는 질문">캐시백 지급 시기, 한도, 가맹점 찾기</Rule><Rule t="1:1 문의">준비 중이에요.</Rule></SheetShell>;
     case "profile":
       return <SheetShell title="내 정보">
         <dl className="kv"><div><dt>이름</dt><dd>한결 님</dd></div><div><dt>본인인증</dt><dd><span className="tag g">완료</span></dd></div>
           <div><dt>지역</dt><dd><button onClick={() => openSheet("region")}>대전 {S.region}<Icon n="right" s={16} w={2} /></button></dd></div>
-          <div><dt>사용자 유형</dt><dd><button onClick={() => openSheet("utype")}>{S.utype}<Icon n="right" s={16} w={2} /></button></dd></div></dl>
-        <Note>시연용 화면이라 실제 개인정보는 보여 주거나 저장하지 않아요.</Note></SheetShell>;
+          <div><dt>사용자 유형</dt><dd><button onClick={() => openSheet("utype")}>{S.utype}<Icon n="right" s={16} w={2} /></button></dd></div></dl></SheetShell>;
     case "share":
       return <SheetShell title="리포트 공유">
         <button className="trow" onClick={async () => { try { await navigator.clipboard.writeText(location.origin + "/report"); showToast("링크를 복사했어요"); } catch { showToast("복사하지 못했어요. 주소창의 링크를 써 주세요"); } }}>

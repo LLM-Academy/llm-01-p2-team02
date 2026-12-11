@@ -33,7 +33,7 @@ export default function HomePage() {
         </section>
         <div className="gap" />
         <section className="sec">
-          <div className="sh"><button className="mpick" onClick={() => openSheet("month")} aria-label="달 바꾸기"><h3>{M}월 소비 요약</h3><Icon n="down" s={16} w={2} /></button><span className="tag">{S.demo === "supabase" ? "더미 데이터" : "예시 데이터"}</span></div>
+          <div className="sh"><button className="mpick" onClick={() => openSheet("month")} aria-label="달 바꾸기"><h3>{M}월 소비 요약</h3><Icon n="down" s={16} w={2} /></button></div>
           <button className="sumrow" onClick={() => go("/analysis")}><span className="t2">{M}월 총 지출</span><b className="num big">{won(t.total)}</b><Icon n="right" s={18} w={2} /></button>
           <div className="stack" aria-hidden="true">{t.cats.map((c) => <i key={c.k} style={{ width: `${((c.v / t.total) * 100).toFixed(2)}%`, background: CAT[c.k].col }} />)}</div>
           <div className="lg">{t.cats.map((c) => <span key={c.k}><i style={{ background: CAT[c.k].col }} />{CAT[c.k].n} {p1(c.v, t.total)}%</span>)}</div>
@@ -46,7 +46,6 @@ export default function HomePage() {
           <p className="sub">자주 가는 음식점·카페 근처예요</p>
           <div className="lst">{top.map((m) => <MerchantRow key={m.id} m={m} />)}</div>
         </section>
-        <p className="foot">금액·가맹점은 시연용 예시 데이터예요. 실제 온통대전 정책과 다를 수 있어요.</p>
       </div>
       <ChatFab />
       <TabBar active="/" />

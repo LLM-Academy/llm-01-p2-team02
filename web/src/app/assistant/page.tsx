@@ -40,7 +40,7 @@ function Answer({ k, q, S }: { k: AnswerKind; q?: string; S: AppState }) {
       return <>
         <p>대전 {S.region}에서 캐시백을 받을 수 있는 {ks.length ? ks.map((x) => UPN[x]).join("·") + " " : ""}가맹점이에요.</p>
         <div className="acts mer">{a.map((x) => <button key={x.id} onClick={() => openSheet("merchant", x.id)}><span><b>{x.n}</b><small>{x.t} · {dist(x.d)}</small></span><em className="num">캐시백 {x.r}%</em></button>)}</div>
-        <p className="xs t3">가게를 누르면 가게 정보와 길찾기를 볼 수 있어요. 가맹점과 캐시백률은 시연용이에요.</p>
+        <p className="xs t3">가게를 누르면 가게 정보와 길찾기를 볼 수 있어요.</p>
       </>;
     }
     case "analysis": {
@@ -53,7 +53,7 @@ function Answer({ k, q, S }: { k: AnswerKind; q?: string; S: AppState }) {
     }
     case "rate":
       return <>
-        <p>네, 온통대전 가맹점이면 캐시백을 받을 수 있어요. 전통시장 같은 우대 가맹점은 일반 13%보다 높은 15~16%가 적용돼요(시연용 정책).</p>
+        <p>네, 온통대전 가맹점이면 캐시백을 받을 수 있어요. 전통시장 같은 우대 가맹점은 일반 13%보다 높은 15~16%가 적용돼요.</p>
         <div className="dc"><div className="rowb"><span className="t2">일반 가맹점</span><b className="num">13%</b></div><div className="rowb"><span className="t2">우대 가맹점</span><b className="num o">15~16%</b></div></div>
         <div className="acts"><Go onClick={() => ask("캐시백 높은 가맹점 추천해 줘")}>캐시백 높은 가맹점 추천받기</Go><Go onClick={() => openSheet("rules")}>혜택 규칙 자세히 보기</Go></div>
       </>;
@@ -76,7 +76,6 @@ export default function AssistantPage() {
         <button className="ib" onClick={() => openSheet("history")} aria-label="이전 대화"><Icon n="history" /></button>
         <button className="ib" onClick={() => { set((d) => { d.chat = []; d.typing = false; }); showToast("새 대화를 시작했어요"); }} aria-label="새 대화"><Icon n="newchat" /></button>
       </span>} />
-      <div className="aibn"><Icon n="info" s={16} /><span>시연용 응답이에요. 실제 AI와 연결되어 있지 않아요.</span></div>
       <div className="bd chat" aria-live="polite" ref={bd}>
         <div className="hello"><AppIcon s={44} /><h3>무엇을 챙겨드릴까요?</h3><p className="t2">소비 내역 분석부터 가맹점 찾기까지 물어보세요.</p></div>
         {S.chat.map((m, i) => m.r === "u"

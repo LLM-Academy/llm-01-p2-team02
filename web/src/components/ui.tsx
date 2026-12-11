@@ -6,11 +6,7 @@ import { useEffect, type ReactNode } from "react";
 import { useStore } from "@/lib/store";
 
 export function SampleBadge() {
-  return (
-    <span className="inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
-      예시 데이터
-    </span>
-  );
+  return null;
 }
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {

@@ -36,7 +36,7 @@ export default function NotificationsPage() {
         {L.length ? <>
           {td.length > 0 && <><div className="nth">오늘</div>{td.map((n) => <Row key={n.id} n={n} />)}</>}
           {old.length > 0 && <><div className="nth">이전 알림</div>{old.map((n) => <Row key={n.id} n={n} />)}</>}
-          <p className="foot">알림은 내 소비 내역과 시연용 정책 데이터로 만들어요.</p>
+
         </> : <Empty ic="bell" t={`${f === "all" ? "" : NK[f]} 알림이 없어요`} d={f === "limit" ? "혜택 적용 한도를 80% 넘게 쓰면 알려 드릴게요." : "새 소식이 생기면 알려 드릴게요."} btn="알림 설정" onClick={() => openSheet("nset")} />}
       </div>
     </Screen>

@@ -50,7 +50,7 @@ function CompareInner() {
 
   return (
     <Screen label="혜택 비교">
-      <TopBar title="혜택 비교" back right={<span className="rt"><span className="tag" style={{ marginRight: 12 }}>예시 데이터</span></span>} />
+      <TopBar title="혜택 비교" back  />
       <div className="bd">
         <section className="sec" style={{ paddingTop: 8, paddingBottom: 20 }}>
           <div className="lbl">내가 결제한 가게</div>
@@ -94,7 +94,7 @@ function CompareInner() {
           </div>
           {!u && <p className="t3 xs" style={{ marginTop: 10 }}>전체에서는 같은 동의 가맹점 10곳만 보여 줘요.</p>}
           <p className="t3 xs" style={{ marginTop: 6 }}>
-            {loading ? "온통대전 가맹점 정보를 불러오는 중이에요…" : liveL ? "온통대전 가맹점 공공데이터 기준이에요. 프랜차이즈는 뒤로, 같은 거리면 착한가격업소를 먼저 보여 줘요." : "지금은 시연용 가게예요. 순서 규칙(프랜차이즈 뒤로 → 가까운 순 → 착한가격업소 먼저)은 실제와 같아요."}
+            {loading ? "온통대전 가맹점 정보를 불러오는 중이에요…" : liveL ? "온통대전 가맹점 공공데이터 기준이에요. 프랜차이즈는 뒤로, 같은 거리면 착한가격업소를 먼저 보여 줘요." : "순서 규칙(프랜차이즈 뒤로 → 가까운 순 → 착한가격업소 먼저)은 실제와 같아요."}
           </p>
         </section>
         <div className="gap" />
@@ -108,7 +108,7 @@ function CompareInner() {
               <tr className="tot"><th scope="row">캐시백 반영<br />실질 지출</th><td>{won(amt - got)}</td><td className="hl"><b>{won(amt - exp)}</b></td></tr>
             </tbody>
           </table>
-          <Note>동일 금액 결제 및 혜택 적용 조건 충족 시 예상 금액입니다. 실제 지급 금액과 다를 수 있고, 캐시백률은 시연용 데이터예요.</Note>
+          <Note>동일 금액 결제 및 혜택 적용 조건 충족 시 예상 금액입니다. 실제 지급 금액과 다를 수 있고</Note>
         </section>
         <div style={{ height: 8 }} />
       </div>

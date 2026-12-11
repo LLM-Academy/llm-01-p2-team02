@@ -98,7 +98,7 @@ function SignupInner() {
       {!existing && (
         <Card className="space-y-2">
           <div className="flex items-center gap-2 text-sm font-semibold">
-            시연용 예시 사용자 <SampleBadge />
+            예시 사용자
           </div>
           <p className="text-xs text-slate-500">카드·계좌를 연동하면 이 사용자의 예시 결제 내역을 불러와요. (총 {DUMMY_USERS.length}명)</p>
           <select className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" value={demoUserId} onChange={(e) => setDemoUserId(e.target.value)}>

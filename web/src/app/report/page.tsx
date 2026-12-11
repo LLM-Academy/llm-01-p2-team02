@@ -26,9 +26,9 @@ export default function ReportPage() {
           <p className="t3 sm">받을 수 있었던 {won(pot)} 중 {Math.round((t.got / pot) * 100)}%만 챙겼어요.</p>
         </section>
         <div className="gap" />
-        <section className="sec"><div className="sh"><h3>월별 소비 추이</h3><span className="t3 sm">최근 6개월</span></div><BarChart ms={ms} sel={M} /><p className="t3 xs" style={{ marginTop: 10 }}>{S.demo === "supabase" ? "금액은 더미 데이터 기준이에요." : "7~11월은 시연용 가정 금액이에요."}</p></section>
+        <section className="sec"><div className="sh"><h3>월별 소비 추이</h3><span className="t3 sm">최근 6개월</span></div><BarChart ms={ms} sel={M} /></section>
         <div className="gap" />
-        <section className="sec"><div className="sh"><h3>소비 요약</h3><span className="tag">예시 데이터</span></div>
+        <section className="sec"><div className="sh"><h3>소비 요약</h3></div>
           <dl className="kv"><div><dt>총 지출</dt><dd className="num">{won(t.total)}</dd></div><div><dt>가장 많이 소비한 업종</dt><dd>{CAT[top.k].n} <span className="t3 num">{won(top.v)}</span></dd></div><div><dt>온통대전 사용 비율</dt><dd className="num">{p1(t.on, t.total)}%</dd></div></dl>
         </section>
         <div className="gap" />
@@ -38,7 +38,7 @@ export default function ReportPage() {
             <li><Icon n="checkc" s={22} /><div><b>남은 혜택 적용 한도를 활용해 보세요.</b><small>{M}월 한도가 {won(t.left)} 남았어요.</small></div></li>
           </ul>
         </section>
-        <p className="foot">예상 캐시백은 지급된 금액이 아니에요. 금액은 시연용 예시 데이터예요.</p>
+        <p className="foot">예상 캐시백은 지급된 금액이 아니에요.</p>
       </div>
       <div className="cta"><button className="btn sec" onClick={() => openSheet("share")}>리포트 공유하기</button><button className="btn pri" onClick={() => ask("음식점이랑 카페 가맹점 추천해 줘")}>맞춤 가맹점 추천받기</button></div>
     </Screen>

@@ -21,7 +21,7 @@ function Month({ S, t }: { S: AppState; t: Stats }) {
   return (
     <>
       <section className="sec kf" style={{ paddingTop: 18 }}>
-        <div className="t2">{S.an.m}월 총 지출<span className="tag">{has ? (S.demo === "supabase" ? "더미 데이터" : "예시 데이터") : "시연용 가정"}</span></div>
+        <div className="t2">{S.an.m}월 총 지출</div>
         <div className="amt-l num">{won(cur.v)}</div>
         {prev ? <div className={`chg ${diff > 0 ? "up" : "dn"}`}><Icon n={diff > 0 ? "up" : "dn"} s={16} w={2.2} />전월 대비 {rate.toFixed(1)}% {diff > 0 ? "증가" : "감소"}<span className="t3 num">· {won(Math.abs(diff))}</span></div>
           : <div className="chg t3">전월 데이터가 없어요</div>}
@@ -39,7 +39,7 @@ function Month({ S, t }: { S: AppState; t: Stats }) {
       </section>
       {has && top && (
         <section className="sec pt0"><div className="ai">
-          <div className="ai-h"><Icon n="chat" s={18} /><b>AI 소비 분석</b><span className="t3 xs">시연용 규칙 기반 요약</span></div>
+          <div className="ai-h"><Icon n="chat" s={18} /><b>AI 소비 분석</b></div>
           <p className="ai-t">이번 달 {CAT[top.k].n} 지출이 가장 많아요.</p>
           <p className="t2">자주 방문하는 {CAT[top.k].place} 주변의 온통대전 가맹점을 확인해 보세요.</p>
           <button className="btn sm" onClick={() => ask(`${CAT[top.k].n} 가맹점 추천해 줘`)}>AI 비서에게 가맹점 추천받기</button>
@@ -56,7 +56,7 @@ function Cat({ t }: { t: Stats }) {
   if (!t.tx.length) return <NoMonth set={set} />;
   return (
     <section className="sec" style={{ paddingTop: 18 }}>
-      <div className="sh"><h3>카테고리별 지출</h3><span className="tag">예시 데이터</span></div>
+      <div className="sh"><h3>카테고리별 지출</h3></div>
       <p className="sub">카테고리를 누르면 결제 내역과 놓친 혜택을 볼 수 있어요.</p>
       <div className="cl">{t.cats.map((c) => (
         <button key={c.k} className="cl-r" onClick={() => openSheet("cat", c.k)}>
@@ -79,7 +79,7 @@ function On({ S, t }: { S: AppState; t: Stats }) {
   return (
     <>
       <section className="sec kf" style={{ paddingTop: 18 }}>
-        <div className="t2">온통대전 사용 비율<span className="tag">예시 데이터</span></div>
+        <div className="t2">온통대전 사용 비율</div>
         <div className="amt-l num">{p1(t.on, t.total)}%</div>
         <div className="t2 sm num">{won(t.on)} / 총 지출 {won(t.total)}</div>
         <div className="split" aria-hidden="true"><i className="o" style={{ width: `${((t.on / t.total) * 100).toFixed(2)}%` }} /><i style={{ width: `${(100 - (t.on / t.total) * 100).toFixed(2)}%` }} /></div>
@@ -102,7 +102,7 @@ function On({ S, t }: { S: AppState; t: Stats }) {
           <>
             <p className="sub">최근 6개월 동안 온통대전으로 결제한 금액이에요.</p>
             <BarChart ms={ms} sel={S.an.m} extra={<div className="bc-x bc-r">{ms.map((x) => { const T = tot.find((y) => y.m === x.m); return <span key={x.m} className="num">{p1(x.v, T ? T.v : 0)}%</span>; })}</div>} />
-            <p className="t3 xs" style={{ marginTop: 6 }}>아랫줄 %는 그달 총 지출 중 온통대전 비율이에요. {S.demo === "supabase" ? "금액은 더미 데이터 기준이에요." : "7~11월은 시연용 가정 금액이에요."}</p>
+            <p className="t3 xs" style={{ marginTop: 6 }}>아랫줄 %는 그달 총 지출 중 온통대전 비율이에요.</p>
           </>
         ) : (
           <>

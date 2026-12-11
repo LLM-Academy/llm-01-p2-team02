@@ -38,7 +38,7 @@ export default function MyPage() {
         </section>
         <div className="gap" />
         <section className="ml"><h4>데이터 및 서비스 관리</h4>
-          <Row i="link" l="연동" v={ln + "곳 · 예시 데이터"} onClick={sh("link")} />
+          <Row i="link" l="연동" v={ln + "곳"} onClick={sh("link")} />
           <Row i="file" l="등록된 결제 데이터 관리" onClick={() => { set((d) => { d.tm.tab = "up"; }); go("/transactions"); }} />
           <Row i="bell" l="알림 설정" onClick={sh("nset")} />
           <Row i="shield" l="개인정보 및 보안" onClick={sh("security")} />

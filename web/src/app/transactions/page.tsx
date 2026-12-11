@@ -21,7 +21,7 @@ function List({ S }: { S: AppState }) {
       {m.search && <div className="srch" style={{ paddingTop: 12 }}><label className="inp"><Icon n="search" s={20} />
         <input autoFocus type="text" placeholder="가게 이름으로 찾기" value={m.q} autoComplete="off" aria-label="가게 이름으로 찾기" onChange={(e) => { const v = e.target.value; set((d) => { d.tm.q = v; }); }} /></label></div>}
       <section className="tsum">
-        <div className="rowb"><b style={{ fontSize: 15 }}>{Y}년 {M}월</b><span className="tag">예시 데이터</span></div>
+        <div className="rowb"><b style={{ fontSize: 15 }}>{Y}년 {M}월</b></div>
         {mons.length > 1 && <div className="chips mons" role="tablist" aria-label="달 고르기">{mons.map((k) => <button key={k} role="tab" aria-selected={k === ym} className={`chip${k === ym ? " on" : ""}`} onClick={() => set((d) => { d.tm.ym = k; d.tm.u = ""; })}>{k % 100}월<em className="num">{S.tx.filter((x) => x.y * 100 + x.m === k).length}</em></button>)}</div>}
         <small>{M}월 총 결제 금액</small><div className="amt-l num">{won(t.total)}</div>
         <div className="t3 sm num">온통대전 {won(t.on)} · 일반 결제 {won(t.total - t.on)}</div>
@@ -39,7 +39,6 @@ function List({ S }: { S: AppState }) {
             : m.u ? <Empty ic="receipt" t={`${UPN[m.u]} 결제가 없어요`} d={`${M}월 결제 중 이 업종은 없어요. 다른 업종을 골라 보세요.`} btn="전체 업종 보기" onClick={() => set((d) => { d.tm.u = ""; })} />
               : <Empty ic="receipt" t="결제 내역이 없어요" d="다른 조건을 골라 보거나 파일을 올려 주세요." btn="전체 보기" onClick={() => set((d) => { d.tm.f = "all"; })} />}
       </div>
-      <p className="foot">{S.demo === "supabase" ? "결제는 시연용 더미 데이터이고, 업종은 온통대전 가맹점 데이터 기준이에요." : "업종은 가게 이름의 낱말 규칙으로 자동 분류했어요(AI 분석 아님). 가게와 업종은 시연용이에요."}</p>
     </>
   );
 }

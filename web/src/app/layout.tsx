@@ -5,8 +5,8 @@ import { AppProvider } from "@/lib/appState";
 import { Overlays } from "@/components/Sheet";
 
 export const metadata: Metadata = {
-  title: "챙겼슈? (시연)",
-  description: "결제 내역을 분석해 캐시백을 더 받을 수 있는 온통대전 가맹점을 추천합니다. 예시 데이터로 동작하는 시연 버전입니다.",
+  title: "챙겼슈?",
+  description: "결제 내역을 분석해 캐시백을 더 받을 수 있는 온통대전 가맹점을 추천합니다.",
   icons: { icon: "/app-icon.webp" },
 };
 

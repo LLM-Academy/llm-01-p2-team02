@@ -3,7 +3,7 @@
 /** 혜택·한도 관리 */
 import { p1, stats, won } from "@/lib/cashback";
 import { useApp } from "@/lib/appState";
-import { Screen, TopBar, Note } from "@/components/AppFrame";
+import { Screen, TopBar } from "@/components/AppFrame";
 import { Icon } from "@/components/Icon";
 
 export default function BenefitPage() {
@@ -22,7 +22,7 @@ export default function BenefitPage() {
         </section>
         <div className="gap" />
         <section className="sec">
-          <div className="sh"><h3>캐시백 현황</h3><span className="tag">예시 데이터</span></div>
+          <div className="sh"><h3>캐시백 현황</h3></div>
           <div className="cmp2"><div><small className="t2">실제 받은 캐시백</small><b className="num">{won(t.got)}</b><span className="tag g">받음</span></div><div><small className="t2">놓친 예상 캐시백</small><b className="num o">{won(t.missed)}</b><span className="tag o">예상 · 지급 안 됨</span></div></div>
           <div className="ratio" aria-hidden="true"><i className="g" style={{ width: `${((t.got / pot) * 100).toFixed(1)}%` }} /><i className="o" style={{ width: `${((t.missed / pot) * 100).toFixed(1)}%` }} /></div>
           <p className="t3 sm">받을 수 있었던 캐시백 {won(pot)} 중 {Math.round((t.got / pot) * 100)}%를 받았어요.</p>
@@ -36,7 +36,6 @@ export default function BenefitPage() {
             <div><dt>사용자 유형</dt><dd><button onClick={() => openSheet("utype")}>{S.utype}<Icon n="right" s={16} w={2} /></button></dd></div>
             <div><dt>적용 기간</dt><dd className="num">{M}월 1일~{M}월 {new Date(2026, M, 0).getDate()}일</dd></div>
           </dl>
-          <Note>정책과 캐시백률은 시연용 데이터예요. 실제 온통대전 정책과 다를 수 있어요.</Note>
         </section>
         <div style={{ height: 8 }} />
       </div>
