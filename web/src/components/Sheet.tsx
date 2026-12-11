@@ -174,7 +174,7 @@ function SheetBody() {
       return <SheetShell title="고객센터"><Rule t="자주 묻는 질문">캐시백 지급 시기, 한도, 가맹점 찾기</Rule><Rule t="1:1 문의">시연용 화면이라 실제로 연결되지 않아요.</Rule></SheetShell>;
     case "profile":
       return <SheetShell title="내 정보">
-        <dl className="kv"><div><dt>이름</dt><dd>한밭 님</dd></div><div><dt>본인인증</dt><dd><span className="tag g">완료</span></dd></div>
+        <dl className="kv"><div><dt>이름</dt><dd>한결 님</dd></div><div><dt>본인인증</dt><dd><span className="tag g">완료</span></dd></div>
           <div><dt>지역</dt><dd><button onClick={() => openSheet("region")}>대전 {S.region}<Icon n="right" s={16} w={2} /></button></dd></div>
           <div><dt>사용자 유형</dt><dd><button onClick={() => openSheet("utype")}>{S.utype}<Icon n="right" s={16} w={2} /></button></dd></div></dl>
         <Note>시연용 화면이라 실제 개인정보는 보여 주거나 저장하지 않아요.</Note></SheetShell>;

@@ -1,6 +1,6 @@
 "use client";
 
-/** 마이페이지. 이름은 가명("한밭 님")만 써요. */
+/** 마이페이지. 이름은 가명("한결 님")만 써요. */
 import { stats, won } from "@/lib/cashback";
 import { useApp, type SheetKey } from "@/lib/appState";
 import { Screen, TabBar, TopBar } from "@/components/AppFrame";
@@ -21,7 +21,7 @@ export default function MyPage() {
       <div className="bd">
         <section className="prof">
           <div className="pf-a"><Icon n="user" s={30} w={1.6} /></div>
-          <div className="f1"><b>한밭 님</b><div className="pf-t"><span className="tag">{S.utype}</span><span className="tag">대전 {S.region}</span></div></div>
+          <div className="f1"><b>한결 님</b><div className="pf-t"><span className="tag">{S.utype}</span><span className="tag">대전 {S.region}</span></div></div>
           <button className="btn sm" style={{ background: "#fff", color: "#333D4B" }} onClick={sh("profile")}>내 정보 수정</button>
         </section>
         <div className="pf-s">
