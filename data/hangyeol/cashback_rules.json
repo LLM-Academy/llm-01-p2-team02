@@ -1,0 +1,13 @@
+{
+  "source": "Supabase public.cashback_rules (챗봇 AI가 쓰는 캐시백 규칙표) 를 2026-12-14 그대로 복사. 규칙을 바꾸려면 Supabase 표를 먼저 바꾸고 이 파일을 다시 복사한 뒤 make_hangyeol.py 를 실행.",
+  "how": "요율 = 배달 앱 주문이면 rate_delivery_app, 아니면 max(rate_citizen, 착한가격업소면 rate_good_price). 한도 = 결제한 날의 monthly_limit_krw. 계산 순서 = 챗봇 DB 함수 cashback_month 와 같음 (가맹점 결제를 시간순으로, 같은 시각이면 금액 작은 순).",
+  "rules": [
+    {"id":"2026-07-01","valid_from":"2026-07-01","valid_to":"2026-08-31","rate_citizen":0,"rate_youth":0,"rate_welfare":0,"rate_good_price":0,"rate_delivery_app":0,"monthly_limit_krw":300000,"confidence":"plan","note":"재정 문제로 캐시백 일시 중단(팀 기획서 기준, 공식 글 미확인)"},
+    {"id":"2026-09-01","valid_from":"2026-09-01","valid_to":"2026-09-30","rate_citizen":15,"rate_youth":15,"rate_welfare":15,"rate_good_price":15,"rate_delivery_app":7,"monthly_limit_krw":300000,"confidence":"official","note":"대전시 2026-09-21 글: 기본 캐시백은 월 충전한도 30만 원 10%, 9월 한 달 15%"},
+    {"id":"2026-10-01","valid_from":"2026-10-01","valid_to":"2026-10-19","rate_citizen":10,"rate_youth":10,"rate_welfare":13,"rate_good_price":15,"rate_delivery_app":7,"monthly_limit_krw":300000,"confidence":"official","note":"대전시 2026-10-08 글: 일반 10%, 착한가격업소 최대 15%"},
+    {"id":"2026-10-20","valid_from":"2026-10-20","valid_to":"2026-10-28","rate_citizen":10,"rate_youth":10,"rate_welfare":13,"rate_good_price":15,"rate_delivery_app":7,"monthly_limit_krw":500000,"confidence":"official","note":"대전시 2026-10-20 글: 10월 20일~31일 월 충전한도 50만 원, 캐시백 10%"},
+    {"id":"2026-10-29","valid_from":"2026-10-29","valid_to":"2026-10-31","rate_citizen":15,"rate_youth":15,"rate_welfare":18,"rate_good_price":15,"rate_delivery_app":7,"monthly_limit_krw":500000,"confidence":"official","note":"대전시 2026-11-02 글 그림: 10월 29일~11월 15일 캐시백 15%"},
+    {"id":"2026-11-01","valid_from":"2026-11-01","valid_to":"2026-11-15","rate_citizen":15,"rate_youth":15,"rate_welfare":18,"rate_good_price":15,"rate_delivery_app":7,"monthly_limit_krw":700000,"confidence":"official","note":"대전시 2026-11-02 글: 11월 15일까지 15%, 11~12월 월 충전한도 70만 원"},
+    {"id":"2026-11-16","valid_from":"2026-11-16","valid_to":"2026-12-31","rate_citizen":13,"rate_youth":13,"rate_welfare":16,"rate_good_price":15,"rate_delivery_app":7,"monthly_limit_krw":700000,"confidence":"official","note":"대전시 2026-11-02 글: 11월 16일부터 일반 13%, 복지대상자 16%"}
+  ]
+}
