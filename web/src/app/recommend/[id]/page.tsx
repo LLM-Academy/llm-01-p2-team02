@@ -16,8 +16,13 @@ import { useApp } from "@/lib/appState";
 import { Empty, Note, Screen, TopBar } from "@/components/AppFrame";
 import { Icon } from "@/components/Icon";
 import { KakaoMap } from "@/components/KakaoMap";
-import { useLocation } from "@/lib/useLocation";
+import { useLocation, type LatLng } from "@/lib/useLocation";
 import { UpChips } from "@/components/parts";
+
+/** 내 위치가 이만큼(m) 넘게 바뀌어야 가맹점을 다시 찾아요. 가만히 있어도 위치는 조금씩 흔들려요 */
+const MOVE_M = 50;
+/** 두 좌표 사이의 어림 거리(m). 대전 근처에서만 써요 */
+const apart = (a: LatLng, b: LatLng) => Math.hypot((a.lat - b.lat) * 111000, (a.lng - b.lng) * 89600);
 
 function CompareInner() {
   const { id } = useParams<{ id: string }>();
@@ -28,17 +33,21 @@ function CompareInner() {
   const { pos: me, status: meSt, setFixed } = useLocation();
   const [base, setBase] = useState<"paid" | "me">("paid");
   const useMe = base === "me" && !!me;
-  const meKey = useMe && me ? `${me.lat.toFixed(4)},${me.lng.toFixed(4)}` : "";
-  const [live, setLive] = useState<{ key: string; L: Place[] | null } | null>(null);
-  const key = `${tx?.id}|${curU}|${base}|${meKey}`;
+  /** 가맹점을 찾을 때 쓴 내 위치. 지도의 내 위치 점은 me로 바로 움직이고, 목록은 MOVE_M 넘게 움직였을 때만 바꿔요 */
+  const [from, setFrom] = useState<LatLng | null>(null);
+  if (me && (!from || apart(from, me) > MOVE_M)) setFrom(me);
+  const [live, setLive] = useState<{ view: string; L: Place[] | null } | null>(null);
+  /** 보는 조건(결제·업종·기준). 이게 같으면 새 목록을 받는 동안 앞의 목록과 지도를 그대로 둬요 */
+  const view = `${tx?.id}|${curU}|${base}|${useMe}`;
+  const key = `${view}|${useMe && from ? `${from.lat},${from.lng}` : ""}`;
   useEffect(() => {
     if (!tx || !hasSupabase) return;
     let off = false;
-    fetchAlternatives(tx, curU, 10, useMe && me ? me : undefined).then((L) => { if (!off) setLive({ key, L }); });
+    fetchAlternatives(tx, curU, 10, useMe && from ? from : undefined).then((L) => { if (!off) setLive((p) => ({ view, L: L ?? (p?.view === view ? p.L : null) })); });
     return () => { off = true; };
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
-  const liveL = live && live.key === key ? live.L : null;
-  const loading = hasSupabase && !!tx && (!live || live.key !== key);
+  const liveL = live && live.view === view ? live.L : null;
+  const loading = hasSupabase && !!tx && live?.view !== view;
   const C = tx ? cmpSel(tx, S.cmp.u, S.cmp.sel, liveL) : null;
   const sel = tx && C ? C.sel : undefined;
 
@@ -88,7 +97,7 @@ function CompareInner() {
           </div>
           {base === "me" && !me && <p className="t3 xs" style={{ margin: "0 0 10px" }}>{meSt === "loading" ? "내 위치를 찾는 중이에요." : "내 위치를 알 수 없어 결제한 곳 기준으로 보여 줘요."} {meSt !== "loading" && <button type="button" className="lnk" onClick={() => setFixed(true)}>고정 위치(KT인재개발원) 쓰기</button>}</p>}
           <UpChips cur={u} onPick={(k) => set((d) => { d.cmp = { u: k, sel: "" }; })} />
-          <KakaoMap selId={sel.id} onPick={(pid) => set((d) => { d.cmp.sel = pid; })} pins={[
+          <KakaoMap fitKey={view} selId={sel.id} onPick={(pid) => set((d) => { d.cmp.sel = pid; })} pins={[
             ...(() => { const p = txPlace(tx); return p.lat != null && p.lng != null ? [{ id: "paid", lat: p.lat, lng: p.lng, label: tx.n, kind: "paid" as const }] : []; })(),
             ...alts.flatMap((a, i) => (a.lat != null && a.lng != null ? [{ id: a.id, lat: a.lat, lng: a.lng, label: a.n, kind: "alt" as const, no: i + 1 }] : [])),
             ...(me ? [{ id: "me", lat: me.lat, lng: me.lng, label: "내 위치", kind: "me" as const }] : []),

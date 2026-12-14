@@ -5,6 +5,7 @@
  * 결제한 가게(회색 핀)와 추천 가맹점(번호 핀)을 한 지도에 보여 줘요. 고른 가게는 주황색.
  * - 확대: 두 손가락, 두 번 누르기, +/- 버튼. 아래 버튼을 누르면 그곳을 크게 보여 줘요.
  * - 지도는 가게 목록이 바뀔 때만 다시 맞춰요. 내 위치는 점만 옮겨서 확대한 상태가 풀리지 않아요.
+ * - fitKey를 주면 그 값이 같은 동안은 목록이 바뀌어도(내 위치가 움직여 다시 찾았을 때) 손댄 화면을 그대로 둬요.
  * - 키가 없거나 지도를 못 불러오면 아무것도 그리지 않아요(지도 보기 버튼은 그대로).
  * 확대 방식은 백엔드 브랜치(frontend/nextjs)의 kakao-map.tsx 를 옮겼어요.
  */
@@ -45,7 +46,7 @@ function pinEl(p: Pin): HTMLButtonElement {
   return el;
 }
 
-export function KakaoMap({ pins, selId, onPick, height = 240 }: { pins: Pin[]; selId?: string; onPick?: (id: string) => void; height?: number }) {
+export function KakaoMap({ pins, selId, onPick, height = 240, fitKey }: { pins: Pin[]; selId?: string; onPick?: (id: string) => void; height?: number; fitKey?: string }) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<any>(null);
   const node = useRef<HTMLDivElement | null>(null);
@@ -61,6 +62,9 @@ export function KakaoMap({ pins, selId, onPick, height = 240 }: { pins: Pin[]; s
   const sig = shops.map((p) => `${p.id}:${p.lat}:${p.lng}`).join("|");
   const now = useRef({ pins, onPick });
   useEffect(() => { now.current = { pins, onPick }; });
+  /** 마지막으로 그린 상태. 화면을 새로 맞출지, 고른 가게로 옮길지 가릴 때 써요 */
+  const last = useRef({ fit: "", sig: "", drawn: 0 });
+  const fit = fitKey ?? sig;
 
   /** 가게와 내 위치가 모두 보이게 맞춰요 */
   const fitAll = () => {
@@ -94,6 +98,7 @@ export function KakaoMap({ pins, selId, onPick, height = 240 }: { pins: Pin[]; s
         map.current = new k.maps.Map(box.current, { center: new k.maps.LatLng(36.35, 127.38), level: 4 });
         node.current = box.current;
         meOv.current = null;
+        touched.current = false;
       }
       shopOv.current.forEach((o) => o.ov.setMap(null));
       shopOv.current.clear();
@@ -104,15 +109,17 @@ export function KakaoMap({ pins, selId, onPick, height = 240 }: { pins: Pin[]; s
         ov.setMap(map.current);
         shopOv.current.set(p.id, { el, ov, pos, kind: p.kind });
       });
-      touched.current = false;
+      if (last.current.fit !== fit) touched.current = false;
+      last.current.fit = fit;
+      last.current.sig = sig;
       map.current.relayout();
-      fitAll();
+      if (!touched.current) fitAll();
       // 시트가 올라오는 동안 크기가 0이면 지도가 비어 보여서 한 번 더 맞춰요
       t = setTimeout(() => { if (off || !map.current) return; map.current.relayout(); if (!touched.current) fitAll(); }, 350);
       setDrawn((n) => n + 1);
     }).catch(() => { if (!off) setErr(true); });
     return () => { off = true; clearTimeout(t); };
-  }, [sig]);
+  }, [sig, fit]);
 
   // 2) 내 위치: 움직이면 점만 옮겨요. 처음 알게 됐을 때만(손대기 전이면) 같이 보이게 맞춰요
   useEffect(() => {
@@ -126,15 +133,17 @@ export function KakaoMap({ pins, selId, onPick, height = 240 }: { pins: Pin[]; s
     if (!touched.current) fitAll();
   }, [drawn, me?.lat, me?.lng]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // 3) 고른 가게: 색만 바꿔요. 화면 밖에 있을 때만 그쪽으로 옮겨요
+  // 3) 고른 가게: 색만 바꿔요. 직접 고른 가게가 화면 밖에 있을 때만 그쪽으로 옮겨요(목록이 새로 왔을 때는 옮기지 않아요)
   useEffect(() => {
+    const picked = last.current.sig === sig && last.current.drawn === drawn;
+    last.current.drawn = drawn;
     shopOv.current.forEach((o, id) => {
       const on = id === selId;
       o.el.classList.toggle("on", on);
       o.ov.setZIndex(on ? 3 : o.kind === "paid" ? 2 : 1);
-      if (on && touched.current && map.current && !map.current.getBounds().contain(o.pos)) map.current.panTo(o.pos);
+      if (on && picked && touched.current && map.current && !map.current.getBounds().contain(o.pos)) map.current.panTo(o.pos);
     });
-  }, [drawn, selId]);
+  }, [drawn, selId, sig]);
 
   if (!KEY || err || !pins.length) return null;
   const hand = () => { touched.current = true; };
