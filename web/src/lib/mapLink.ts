@@ -37,6 +37,12 @@ export function placeLink(name: string, address?: string, hint: PlaceHint = {}):
   return `/api/place?${q.toString()}`;
 }
 
-/** 내 위치 → 가게 길찾기(카카오맵) */
-export const kakaoRouteUrl = (from: { lat: number; lng: number }, name: string, to: { lat: number; lng: number }) =>
-  `https://map.kakao.com/link/from/${encodeURIComponent("내 위치")},${from.lat},${from.lng}/to/${encodeURIComponent(name)},${to.lat},${to.lng}`;
+type LL = { lat: number; lng: number };
+/** 길찾기(카카오맵 웹). 출발지를 모르면 도착지만 넣고, 카카오맵이 지금 위치를 출발지로 잡아요 */
+export function kakaoRouteUrl(name: string, to: LL, from?: LL | null): string {
+  const dest = `${encodeURIComponent(name.trim())},${to.lat},${to.lng}`;
+  return from ? `https://map.kakao.com/link/from/${encodeURIComponent("내 위치")},${from.lat},${from.lng}/to/${dest}` : `https://map.kakao.com/link/to/${dest}`;
+}
+/** 길찾기를 카카오맵 앱으로 여는 주소. 걷기로 시작해요(앱 안에서 바꿀 수 있어요) */
+export const kakaoRouteAppUrl = (to: LL, from?: LL | null): string =>
+  `kakaomap://route?${from ? `sp=${from.lat},${from.lng}&` : ""}ep=${to.lat},${to.lng}&by=FOOT`;

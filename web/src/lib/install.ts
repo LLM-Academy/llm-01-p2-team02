@@ -24,7 +24,7 @@ if (typeof window !== "undefined") {
   window.addEventListener("appinstalled", () => { saved = null; installed = true; emit(); });
 }
 
-const isIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+export const isIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 
 export function installEnv(): InstallEnv {
   const ua = navigator.userAgent;

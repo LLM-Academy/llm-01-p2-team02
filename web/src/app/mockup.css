@@ -481,7 +481,16 @@ a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 a.mapgo,a.btn{text-decoration:none}
 .tsum .mons{padding:8px 0 4px;margin:0}
 .altact{display:flex;gap:8px;margin:0 14px 14px}.altact .mapgo{flex:1;width:auto;margin:0}
-.kmap{width:100%;border-radius:12px;overflow:hidden;margin:4px 0 12px;background:#F2F4F6}
+.kmapw{margin:4px 0 12px}
+.kmapb{position:relative}
+.kmap{width:100%;height:100%;border-radius:12px;overflow:hidden;background:#F2F4F6;touch-action:none}
+.kmapb .mapc{z-index:5;right:10px;top:10px}
+.kmapb .mapc button{width:44px;height:44px}
+.kmapb .mapc button:active{background:#F2F4F6}
+.mapf{display:flex;gap:6px;margin-top:8px}
+.mapf button{flex:1;height:40px;border:1px solid #E5E8EB;border-radius:10px;background:#fff;font-size:13px;font-weight:600;color:#333D4B;text-align:center;white-space:nowrap}
+.mapf button:active{background:#F9FAFB}
+.mapf button:disabled{color:#B0B8C1;background:#F9FAFB}
 .kpin{display:flex;align-items:center;justify-content:center;min-width:28px;height:28px;padding:0 8px;border-radius:14px;border:2px solid #fff;background:#4E5968;color:#fff;font:700 12px/1 inherit;box-shadow:0 2px 6px rgba(0,0,0,.25);cursor:pointer;white-space:nowrap}
 .kpin.alt{background:#8B95A1}
 .kpin.alt.on{background:#FF6B00;transform:scale(1.15)}
@@ -494,7 +503,7 @@ a.mapgo,a.btn{text-decoration:none}
 .mpick{display:inline-flex;align-items:center;gap:4px;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
 .mpick h3{margin:0}
 button.mchip{border:0;cursor:pointer;gap:2px}
-.mloc{margin:12px 0 4px}.mloc .kmap{margin:0 0 8px}
+.mloc{margin:12px 0 4px}.mloc .kmapw{margin:0 0 10px}.mloc-r .mapgo{width:100%;margin:8px 0 0}
 .mloc-t{display:flex;align-items:center;gap:8px;font-size:13px;color:#4E5968}.mloc-t input{width:18px;height:18px;accent-color:#FF6B00}
 .lnk{border:0;background:none;color:#FF6B00;font-weight:600;padding:0;cursor:pointer}
 .kpin.me{background:#3182F6}

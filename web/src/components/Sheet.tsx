@@ -6,7 +6,8 @@ import { CAT, CO, GU, UT, type CatKey, type Place } from "@/data/mockup";
 import { rateOn, ruleNow, ruleOn, ymdOf } from "@/data/rules";
 import { applyCashback, cashback, dist, distLabel, fmt, maxCashback, merIc, p1, placeRate, stats, sum, won } from "@/lib/cashback";
 import { LIVE } from "@/lib/merchantsApi";
-import { kakaoMarkerUrl, kakaoSearchUrl, placeLink } from "@/lib/mapLink";
+import { kakaoMarkerUrl, kakaoSearchUrl } from "@/lib/mapLink";
+import { PlaceLink } from "@/components/MapLink";
 import { MerchantLocation } from "@/components/MerchantLocation";
 import { useApp, type AppState } from "@/lib/appState";
 import { Empty, Note } from "@/components/AppFrame";
@@ -133,7 +134,7 @@ function SheetBody() {
       return <SheetShell title={m.n} foot={<>
         <button className="btn sec" onClick={() => { set((d) => { d.saved = sv ? d.saved.filter((x) => x !== m.id) : [...d.saved, m.id]; }); showToast(sv ? "저장을 해제했어요" : "저장한 가맹점에 담았어요"); }}>{sv ? "저장 해제" : "저장"}</button>
         <button className="btn sec" onClick={share}><Icon n="share" s={20} />공유</button>
-        <a className="btn pri" href={placeLink(m.n, m.addr, { lat: m.lat, lng: m.lng, dong: m.dong })} target="_blank" rel="noopener noreferrer" onClick={() => naver(m.n, false)}><Icon n="map" s={20} />지도 보기</a></>}>
+        <PlaceLink className="btn pri" name={m.n} addr={m.addr} lat={m.lat} lng={m.lng} dong={m.dong} onOpen={() => naver(m.n, false)}><Icon n="map" s={20} />지도 보기</PlaceLink></>}>
         <div className="md-top"><span className="ico ico-l"><Icon n={merIc(m)} s={24} /></span><div className="f1"><b>{m.sub ? `${m.t}·${m.sub}` : m.t} · {distLabel(m)}</b><small className="t3">{m.addr ?? `대전 ${S.region}`}</small></div></div>
         <MerchantLocation id={m.id} name={m.n} lat={m.lat} lng={m.lng} />
         <div className="md-rate"><div><small className="t2">캐시백</small><b className="num o">{r}%</b>{m.good ? <span className="tag o">착한가격업소</span> : <span className="tag">일반 가맹점</span>}</div>
@@ -253,7 +254,7 @@ export function Overlays() {
         {sheet && <><div className="scrim" onClick={closeSheet} /><div className="sheet" role="dialog" aria-modal="true"><SheetBody /></div></>}
       </div>
       <div id="tst" role="status" aria-live="polite" className={`${toast ? "show" : ""}${toast?.naver ? " nv" : ""}`}>
-        {toast?.naver ? <><span className="nvm"><MapMark /></span><span>카카오맵에 연결해요 · {toast.naver.name} {toast.naver.route ? "길찾기" : "위치"}<small>새 창에서 카카오맵이 열려요</small></span></> : toast?.msg}
+        {toast?.naver ? <><span className="nvm"><MapMark /></span><span>카카오맵에 연결해요 · {toast.naver.name} {toast.naver.route ? "길찾기" : "위치"}<small>카카오맵이 열려요</small></span></> : toast?.msg}
       </div>
     </>
   );
