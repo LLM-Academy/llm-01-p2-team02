@@ -92,7 +92,7 @@ function Upload({ S }: { S: AppState }) {
         <input id="tm-file" type="file" accept=".csv,.xlsx,.xls,text/csv" hidden onChange={(e) => { readFile(e.target.files?.[0]); e.target.value = ""; }} />
       </div>
       <div className="spec"><b>지원 파일 형식</b><ul><li><span>.csv</span>쉼표로 나눈 파일 (UTF-8·EUC-KR)</li><li><span>.xlsx · .xls</span>첫 번째 시트를 읽어요</li><li><span>꼭 필요한 열</span>결제일, 가맹점명, 금액</li><li><span>있으면 쓰는 열</span>결제수단, 업종</li></ul></div>
-      <Note ic="shield">파일은 이 기기 안에서만 읽고 서버로 보내지 않아요. 분류는 가게 이름 낱말 규칙으로 하며 AI 분석이 아니에요.</Note>
+      <Note ic="shield">파일은 이 기기 안에서만 읽고 서버로 보내지 않아요. 그래서 AI 비서 답에는 들어가지 않아요. 분류는 가게 이름 낱말 규칙으로 해요.</Note>
     </>;
   else if (u.stage === "parsing")
     body = <>

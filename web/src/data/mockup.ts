@@ -1,9 +1,8 @@
 /**
  * 챙겼슈? 앱의 업종·분류표와 화면 타입. 결제·가맹점 데이터는 여기 없고 Supabase에서만 와요.
  * 사람 이름은 가명("한결 님")만 써요.
- * 캐시백률과 월 한도는 팀원이 만든 rules.ts 표에서 가져와요.
+ * 캐시백률과 월 한도는 rules.ts(Supabase 표 cashback_rules)에서 가져와요.
  */
-import { CASHBACK_RULES } from "@/data/rules";
 
 /** 큰 분류 5개 + 미분류 */
 export type CatKey = "food" | "shop" | "culture" | "life" | "cafe" | "none";
@@ -44,22 +43,19 @@ export const KWU: Record<UpKey, RegExp> = {
   appliance: /통신|휴대폰|가전/, etc: /꽃집|사진관|기타/, realty: /부동산|중개/,
 };
 
-/** 결제 한 건. p: on=온통대전, card=다른 결제. mc: 근처에 같은 업종 가맹점이 있어 비교할 수 있음 */
+/** 결제 한 건. p: on=온통대전, card=다른 결제. mc: 근처 가맹점과 비교해 볼 수 있음 */
 export interface Tx {
   id: string; y: number; m: number; d: number; h: string; n: string; c: CatKey; u: UpKey;
   a: number; p: "on" | "card"; mc: boolean; x: string;
-  /** Supabase 더미(hangyeol_transactions)에서 온 칸: 가게 위치, 가맹점 id, 받은·놓친 캐시백 */
+  /** 온통대전 가맹점인지, 착한가격업소인지 */
+  mem?: boolean; good?: boolean;
+  /** Supabase 결제(hangyeol_transactions)에서 온 칸: 가게 위치, 가맹점 id. 받은(cbr)·놓친(cbm) 캐시백은 applyCashback이 채워요 */
   gu?: string; dong?: string | null; lat?: number; lng?: number; mid?: number; cbr?: number; cbm?: number; addr?: string; /** 배달 주문 앱(예: 배달의민족, 땡겨요). 없으면 매장 결제 */ app?: string;
 }
 // 결제 내역은 Supabase(hangyeol_transactions)에서만 가져와요. 앱 안에 만든 가상 결제는 없어요.
 
-/** 일반 캐시백률·월 한도: 팀원 rules.ts의 현재 규칙(2026-11-16~12-31) */
-export const RATE = CASHBACK_RULES[0].baseRate["일반 시민"];
-export const LIMIT = CASHBACK_RULES[0].monthlyLimit;
-
-
 export interface Place {
-  id: string; n: string; c: CatKey; u: UpKey; t: string; d: number; r: number; fit: number; why: string; hrs: string; amt?: number;
+  id: string; n: string; c: CatKey; u: UpKey; t: string; d: number; why: string; hrs: string; amt?: number;
   /** 백엔드 칸: 세부 종류, 대략 위치, 프랜차이즈, 착한가격업소, 주소 */
   sub?: string; approx?: boolean; fr?: boolean; good?: boolean; addr?: string; live?: boolean; lat?: number; lng?: number; dong?: string;
 }
@@ -69,12 +65,14 @@ export type NoticeKind = "benefit" | "limit" | "rec" | "report";
 export interface Notice { id: string; k: NoticeKind; ic: string; t: string; b: string; time: string; today: boolean; go: string }
 export const NK: Record<NoticeKind, string> = { benefit: "혜택", limit: "한도", rec: "추천", report: "리포트" };
 
-export const SUG = ["내 주변 캐시백 높은 가게 알려줘.", "카페 가맹점 추천해 줘.", "이번 달 한도 얼마나 남았어?", "이번 달 소비 분석해 줘."];
+/** 예시 질문: 기획서 4-2의 네 가지 사용자 유형 질문 */
+export const SUG = ["온통대전 꼭 써야 돼?", "충전은 어떻게 하고, 어디서 써?", "가맹점 아닌 데서 쓰던 건 어떡해?", "남은 기간 캐시백 최대로 받으려면?"];
 export const GU = ["동구", "중구", "서구", "유성구", "대덕구"];
+/** 사용자 유형. 요율은 rules.ts에서 가져와 화면에서 붙여요 */
 export const UT: [string, string][] = [
-  ["일반 사용자", "일반 캐시백 13%가 적용돼요"],
-  ["복지대상자", "우대 캐시백이 적용될 수 있어요"],
-  ["청년", "청년 대상 혜택을 함께 안내해요"],
+  ["일반 사용자", ""],
+  ["복지대상자", "온통대전에 추가 캐시백을 신청해야 받아요"],
+  ["청년", "일반 사용자와 같은 요율이에요"],
 ];
 
 /** 결제한 가게의 위치: 가맹점과 이어진 결제는 가맹점의 구·동·좌표. 가맹점이 아닌 결제(백화점 등)는 위치가 없어 서구로 봐요(가정: 한결의 주 생활권 둔산동) */

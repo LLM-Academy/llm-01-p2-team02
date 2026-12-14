@@ -2,11 +2,11 @@
 
 /** 소비 분석: 월별 / 카테고리별 / 온통대전 탭 */
 import { CAT } from "@/data/mockup";
-import { man, monthsData, p1, stats, won, type Stats } from "@/lib/cashback";
+import { man, monthsData, p1, repeats, stats, sum, won, type Stats } from "@/lib/cashback";
 import { useApp, type AppState } from "@/lib/appState";
 import { Empty, Screen, TabBar, TopBar } from "@/components/AppFrame";
 import { Icon } from "@/components/Icon";
-import { BarChart, Donut } from "@/components/parts";
+import { BarChart, Donut, useOpenTx } from "@/components/parts";
 
 type Set = ReturnType<typeof useApp>["set"];
 
@@ -16,14 +16,18 @@ function NoMonth({ set }: { set: Set }) {
 
 function Month({ S, t }: { S: AppState; t: Stats }) {
   const { set, openSheet, ask, go } = useApp();
+  const openTx = useOpenTx(), fav = repeats(t.tx);
   const ms = monthsData(S.tx), cur = ms.find((x) => x.m === S.an.m) ?? { m: S.an.m, v: 0 }, prev = ms.find((x) => x.m === S.an.m - 1), has = t.tx.length > 0;
-  const diff = prev ? cur.v - prev.v : 0, rate = prev ? (Math.abs(diff) / prev.v) * 100 : 0, top = t.cats[0];
+  // 이번 달은 아직 안 끝났으니 지난달도 같은 날까지만 더해서 비교해요
+  const day = S.an.m === Number(S.today.slice(5, 7)) ? Number(S.today.slice(8, 10)) : 0;
+  const pv = !prev ? 0 : day ? sum(S.tx.filter((x) => x.y === 2026 && x.m === prev.m && x.d <= day), (x) => x.a) : prev.v;
+  const diff = cur.v - pv, rate = pv ? (Math.abs(diff) / pv) * 100 : 0, top = t.cats[0];
   return (
     <>
       <section className="sec kf" style={{ paddingTop: 18 }}>
         <div className="t2">{S.an.m}월 총 지출</div>
         <div className="amt-l num">{won(cur.v)}</div>
-        {prev ? <div className={`chg ${diff > 0 ? "up" : "dn"}`}><Icon n={diff > 0 ? "up" : "dn"} s={16} w={2.2} />전월 대비 {rate.toFixed(1)}% {diff > 0 ? "증가" : "감소"}<span className="t3 num">· {won(Math.abs(diff))}</span></div>
+        {pv ? <div className={`chg ${diff > 0 ? "up" : "dn"}`}><Icon n={diff > 0 ? "up" : "dn"} s={16} w={2.2} />{day ? `지난달 ${day}일까지보다` : "전월 대비"} {rate.toFixed(1)}% {diff > 0 ? "증가" : "감소"}<span className="t3 num">· {won(Math.abs(diff))}</span></div>
           : <div className="chg t3">전월 데이터가 없어요</div>}
       </section>
       <section className="sec pt0"><BarChart ms={ms} sel={S.an.m} onPick={(m) => set((d) => { d.an.m = m; })} /></section>
@@ -37,10 +41,25 @@ function Month({ S, t }: { S: AppState; t: Stats }) {
           </div>
         ) : <NoMonth set={set} />}
       </section>
+      {fav.length > 0 && <>
+        <div className="gap" />
+        <section className="sec">
+          <div className="sh"><h3>자주 가는 가게</h3><span className="t3 sm">{S.an.m}월</span></div>
+          <p className="sub">{fav.some((f) => f.last.p !== "on") ? "일반 결제가 있는 가게를 누르면 캐시백을 더 받는 방법을 볼 수 있어요." : "모두 온통대전으로 내고 있어요."}</p>
+          <div className="lst fav">{fav.map((f) => (
+            <button key={f.key} className="tx" onClick={() => openTx(f.last, true)}>
+              <span className="ico"><Icon n={CAT[f.c].ic} s={20} /></span>
+              <div className="f1"><b>{f.n}</b><small>{f.cnt}번 · {won(f.v)}</small></div>
+              <div className="ta"><span className={`tag${f.good ? " o" : f.mem ? " g" : ""}`}>{f.good ? "착한가격" : f.mem ? "가맹점" : "가맹점 아님"}</span>
+                <span className={`xs ${f.onN === f.cnt ? "g" : "o"}`}>{f.onN === f.cnt ? "온통대전 결제" : f.mem ? "온통대전으로 내기" : "대신 갈 곳 보기"}</span></div>
+            </button>))}</div>
+        </section>
+        <div className="gap" />
+      </>}
       {has && top && (
-        <section className="sec pt0"><div className="ai">
+        <section className="sec"><div className="ai">
           <div className="ai-h"><Icon n="chat" s={18} /><b>AI 소비 분석</b></div>
-          <p className="ai-t">이번 달 {CAT[top.k].n} 지출이 가장 많아요.</p>
+          <p className="ai-t">{S.an.m}월에는 {CAT[top.k].n} 지출이 가장 많아요.</p>
           <p className="t2">자주 방문하는 {CAT[top.k].place} 주변의 온통대전 가맹점을 확인해 보세요.</p>
           <button className="btn sm" onClick={() => ask(`${CAT[top.k].n} 가맹점 추천해 줘`)}>AI 비서에게 가맹점 추천받기</button>
         </div></section>
@@ -89,7 +108,7 @@ function On({ S, t }: { S: AppState; t: Stats }) {
       <section className="sec">
         <div className="sh"><h3>온통대전으로 결제했다면</h3></div>
         <div className="cmp2"><div><small className="t2">실제 받은 캐시백</small><b className="num">{won(t.got)}</b><span className="tag g">받음</span></div><div><small className="t2">놓친 예상 캐시백</small><b className="num o">{won(t.missed)}</b><span className="tag o">예상</span></div></div>
-        <p className="t3 sm">가맹점에서 다른 카드로 냈거나 근처에 같은 업종 가맹점이 있던 결제 {t.candN}건, {won(t.candSum)}에 일반 캐시백률 13%를 적용한 예상 금액이에요.</p>
+        <p className="t3 sm">온통대전 가맹점에서 다른 카드로 낸 결제 {t.candN}건({won(t.candSum)})을 월 한도 안에서 온통대전으로 냈다면 받았을 예상 금액이에요.</p>
         <button className="btn sec" style={{ marginTop: 14, width: "100%" }} onClick={() => { set((d) => { Object.assign(d.tm, { tab: "list", f: "card", cat: "", u: "", q: "", ym: 202600 + d.an.m }); }); go("/transactions"); }}>혜택 비교할 결제 보기</button>
       </section>
       <div className="gap" />

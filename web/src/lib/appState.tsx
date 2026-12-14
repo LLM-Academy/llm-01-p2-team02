@@ -1,40 +1,39 @@
 "use client";
 
 /**
- * 앱 전체가 같이 쓰는 상태(시안의 S). 서버 없이 이 기기 메모리에만 있어요.
- * 새로 고치면 처음 상태로 돌아가요(시연용).
+ * 앱 전체가 같이 쓰는 상태(시안의 S). 이 기기 메모리에만 있어서 새로 고치면 처음 상태로 돌아가요.
+ * 결제 내역·규칙은 Supabase에서, AI 비서 대화는 서버(7일 보관)에서 다시 불러와요.
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { fetchDemoTx } from "@/lib/demoData";
 import { hasSupabase } from "@/lib/supabase";
 import { useRouter } from "next/navigation";
 import { type CatKey, type Tx, type UpKey } from "@/data/mockup";
-import { classifyU, route as routeQ, type AnswerKind, type TmFilter, type UpRow } from "@/lib/cashback";
-import { askAssistant, type AiReply } from "@/lib/assistantApi";
+import { applyCashback, classifyU, route as routeQ, type AnswerKind, type TmFilter, type UpRow } from "@/lib/cashback";
+import { askAssistant, fetchPast, type AiReply, type AskResult, type PastQa } from "@/lib/assistantApi";
 
-/** 답: ai 가 있으면 AI 비서 서버의 답, 없으면 앱 안 규칙 답(k) */
-export type ChatMsg = { r: "u"; t: string } | { r: "a"; k: AnswerKind; q?: string; ai?: AiReply };
+/** 답: ai 가 있으면 AI 비서 서버의 답, 없으면 실패한 이유(err)와 앱 안 기본 안내(k) */
+export type ChatMsg = { r: "u"; t: string } | { r: "a"; k: AnswerKind; q?: string; ai?: AiReply; err?: string };
 export interface UpState { stage: "idle" | "parsing" | "review" | "done" | "error"; rows: UpRow[]; file: string; err: string; added: number; dup: number; prog: number; months: string }
 export interface AppState {
-  tx: Tx[]; demo?: "supabase"; /** 더미를 불러오는 중 */ loading?: boolean; saved: string[]; region: string; utype: string;
+  tx: Tx[]; /** 오늘(한국 시간 YYYY-MM-DD). 불러오기 전에는 빈 글자 */ today: string; /** 결제를 불러오는 중 */ loading?: boolean; saved: string[]; region: string; utype: string;
   an: { tab: "month" | "cat" | "on"; m: number; onv: "cat" | "month" };
   cmp: { u?: UpKey | ""; sel: string };
-  chat: ChatMsg[]; typing: boolean;
+  chat: ChatMsg[]; typing: boolean; /** 지난 7일 대화(최신순) */ past: PastQa[];
   tm: TmFilter & { tab: "list" | "up"; search: boolean };
   up: UpState;
   nt: { f: "all" | "benefit" | "limit" | "rec" | "report"; read: Record<string, boolean> };
   ns: { missed: boolean; limit: boolean; rec: boolean; report: boolean; night: boolean };
-  sec: { lock: boolean; bio: boolean };
   links: { on: boolean; card: boolean; bank: boolean };
 }
 export const freshUp = (): UpState => ({ stage: "idle", rows: [], file: "", err: "", added: 0, dup: 0, prog: 0, months: "" });
 export const fresh = (): AppState => ({
-  tx: [], saved: [], region: "유성구", utype: "일반 사용자",
+  tx: [], today: "", saved: [], region: "유성구", utype: "일반 사용자",
   an: { tab: "month", m: 12, onv: "cat" }, cmp: { sel: "" },
-  chat: [{ r: "u", t: "이번 달 카페에서 놓친 캐시백이 얼마야?" }, { r: "a", k: "cafe" }], typing: false,
+  chat: [], typing: false, past: [],
   tm: { tab: "list", f: "all", cat: "", u: "", q: "", search: false }, up: freshUp(),
   nt: { f: "all", read: { n3: true, n4: true } },
-  ns: { missed: true, limit: true, rec: true, report: true, night: false }, sec: { lock: true, bio: false },
+  ns: { missed: true, limit: true, rec: true, report: true, night: false },
   links: { on: true, card: false, bank: false },
 });
 
@@ -45,8 +44,9 @@ export function registerRows(d: AppState, skip: boolean) {
   L.forEach((r, i) => {
     ms[r.m] = (ms[r.m] || 0) + 1;
     d.tx.push({ id: "u" + Date.now().toString(36) + i, y: r.y, m: r.m, d: r.d, h: r.h, n: r.n, c: r.c === "none" ? "life" : r.c,
-      u: classifyU(r.n, r.c), a: r.a, p: r.p, mc: false, x: "가맹점 정보 확인 전" });
+      u: classifyU(r.n, r.c), a: r.a, p: r.p, mc: false, mem: r.p === "on", x: "가맹점 정보 확인 전" });
   });
+  d.tx = applyCashback(d.tx, d.utype);
   d.up = { ...d.up, stage: "done", added: L.length, dup: skip ? d.up.rows.filter((r) => r.dup).length : 0,
     months: Object.keys(ms).map((m) => `${m}월 ${ms[+m]}건`).join(" · ") + (ms[12] ? " · 12월 내역은 목록에 바로 보여요" : " · 12월이 아닌 내역은 그 달에 저장돼요") };
 }
@@ -75,10 +75,11 @@ const AppCtx = createContext<Ctx | null>(null);
 export function AppProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [S, setS] = useState<AppState>(() => ({ ...fresh(), loading: hasSupabase }));
-  /** Supabase 더미 결제(hangyeol_transactions)가 있으면 시연용 18건 대신 써요 */
+  /** 처음 열 때 결제 내역·규칙과 지난 대화를 불러와요 */
   useEffect(() => {
     let off = false;
-    fetchDemoTx().then((L) => { if (!off) setS((s) => (L ? { ...s, tx: L, demo: "supabase", loading: false } : { ...s, loading: false })); });
+    fetchDemoTx().then((r) => { if (!off) setS((s) => (r ? { ...s, tx: applyCashback(r.tx, s.utype), today: r.today, an: { ...s.an, m: Number(r.today.slice(5, 7)) }, loading: false } : { ...s, loading: false })); });
+    fetchPast().then((past) => { if (!off) setS((s) => ({ ...s, past })); });
     return () => { off = true; };
   }, []);
   const [sheet, setSheet] = useState<Ctx["sheet"]>(null);
@@ -96,22 +97,23 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const back = useCallback(() => { setSheet(null); if (window.history.length > 1) router.back(); else router.push("/"); }, [router]);
   const ask = useCallback((raw: string) => {
     const q = String(raw || "").trim();
-    if (!q || typingRef.current) return;
+    if (!q) return;
+    if (typingRef.current) return showToast("앞 질문의 답을 만들고 있어요. 잠시만 기다려 주세요");
     typingRef.current = true;
     setS((s) => ({ ...s, chat: [...s.chat, { r: "u", t: q }], typing: true }));
     setSheet(null);
     if (window.location.pathname !== "/assistant") router.push("/assistant");
-    const done = (ai: AiReply | null) => {
+    const done = (res: AskResult) => {
       typingRef.current = false;
-      setS((s) => ({ ...s, typing: false, chat: [...s.chat, { r: "a", k: routeQ(q), q, ...(ai ? { ai } : {}) }] }));
+      setS((s) => ({
+        ...s, typing: false, chat: [...s.chat, { r: "a", k: routeQ(q), q, ...res }],
+        past: "ai" in res ? [{ id: `n${Date.now()}`, q, a: res.ai.answer, at: new Date().toISOString() }, ...s.past] : s.past,
+      }));
     };
-    // AI 비서 서버에 묻고, 안 되면(설정 없음·오류) 앱 안 규칙 답으로
-    if (hasSupabase) {
-      askAssistant(q, { utype: sRef.current.utype, region: sRef.current.region }).then(done, () => done(null));
-    } else {
-      setTimeout(() => done(null), 700);
-    }
-  }, [router]);
+    // AI 비서 서버에 묻고, 안 되면 이유와 함께 앱 안 기본 안내로
+    askAssistant(q, { utype: sRef.current.utype, region: sRef.current.region })
+      .then(done, () => done({ err: "AI 비서에 연결하지 못했어요. 인터넷 연결을 확인해 주세요." }));
+  }, [router, showToast]);
 
   const value = useMemo<Ctx>(() => ({
     S, set, sheet, openSheet: (k, b) => setSheet({ k, b }), closeSheet: () => setSheet(null),

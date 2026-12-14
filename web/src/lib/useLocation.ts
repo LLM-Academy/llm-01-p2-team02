@@ -8,9 +8,9 @@ export type LocationStatus = 'idle' | 'loading' | 'ok' | 'denied' | 'unavailable
 /** 시연용 고정 위치(대전광역시 서구 갈마로 160, KT인재개발원). 노트북은 GPS 가 없어 위치가 틀릴 수 있어서, 켜 두면 어디서 시연해도 결과가 같다. */
 export const FIXED_LOCATION: LatLng & { label: string } = { lat: 36.3397, lng: 127.3705, label: 'KT인재개발원' };
 
-const FIXED_KEY = 'chaenggyeosyu.fixedLocation';
+export const FIXED_KEY = 'chaenggyeosyu.fixedLocation';
 
-/** 현재 위치 훅. 위치는 이 기기 안에서만 쓰고 서버·DB 에 저장하지 않는다.
+/** 현재 위치 훅. 위치는 서버·DB 에 저장하지 않는다(AI 비서에는 가까운 가게를 찾을 때만 보낸다).
  *  - fixed 가 켜져 있으면 FIXED_LOCATION 을 쓴다.
  *  - 허용을 거절하거나 실패하면 pos 는 null (화면은 동네 기준 추천으로 돌아간다). */
 export function useLocation() {

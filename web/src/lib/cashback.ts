@@ -2,7 +2,8 @@
  * 시안의 계산을 옮긴 곳: 숫자 모으기, 대체 가맹점 찾기, 결제 거르기, 업종 분류, 파일 읽기, 챗봇 질문 나누기.
  * 화면 코드와 떨어져 있어 테스트하기 쉬워요.
  */
-import { CAT, CO, LIMIT, RATE, UP, type CatKey, type Place, type Tx, type UpKey } from "@/data/mockup";
+import { CAT, CO, U2C, UP, type CatKey, type Place, type Tx, type UpKey } from "@/data/mockup";
+import { rateOn, ruleNow, ruleOfMonth, ruleOn, ymdOf } from "@/data/rules";
 
 /* ---------- 글자 모양 ---------- */
 export const fmt = (n: number) => Math.round(n).toLocaleString("ko-KR");
@@ -10,10 +11,44 @@ export const won = (n: number) => fmt(n) + "원";
 export const p1 = (a: number, b: number) => (b ? (Math.round((a / b) * 1000) / 10).toFixed(1) : "0.0");
 const WD = "일월화수목금토";
 export const wd = (y: number, m: number, d: number) => WD[new Date(y, m - 1, d).getDay()];
-export const distLabel = (p: { d: number; approx?: boolean }) => (p.d < 0 ? "거리 정보 없음" : (p.approx ? "약 " : "") + dist(p.d));
+/** 걸어서 걸리는 시간(분). 직선거리를 1분에 80m로 나눈 어림값이에요(가정) */
+export const walkMin = (m: number) => Math.max(1, Math.ceil(m / 80));
+/** 예: "692m · 걸어서 약 9분". 2km가 넘으면 거리만 */
+export const distLabel = (p: { d: number; approx?: boolean }) =>
+  p.d < 0 ? "거리 정보 없음" : p.d < 30 && !p.approx ? "바로 옆" : `${p.approx ? "약 " : ""}${dist(p.d)}${p.d <= 2000 ? ` · 걸어서 약 ${walkMin(p.d)}분` : ""}`;
 export const dist = (m: number) =>(m >= 1000 ? (m / 1000).toFixed(1).replace(/\.0$/, "") + "km" : m + "m");
 export const man = (v: number) => (v / 10000).toFixed(1) + "만";
 export const sum = <T,>(a: T[], f: (x: T) => number) => a.reduce((s, x) => s + f(x), 0);
+
+/* ---------- 캐시백 계산 ---------- */
+/** 지금 이 가게에서 온통대전으로 내면 받는 요율(%) */
+export const placeRate = (p: { good?: boolean }, utype: string) => rateOn(ruleNow(), utype, p.good);
+export const cashback = (amount: number, rate: number) => Math.round((amount * rate) / 100);
+
+/**
+ * 결제마다 받은(cbr)·놓친(cbm) 캐시백을 채워요. 팀 데이터(hangyeol_transactions)와 같은 방식이고,
+ * 2026-12-14에 일반 시민 기준 7~12월 합계가 데이터 값과 모두 같은 것을 확인했어요.
+ * - 받은 캐시백: 온통대전 결제를 시간 순서대로, 그날의 월 한도까지 그날 요율로
+ * - 놓친 캐시백: 가맹점에서 다른 카드로 낸 결제를, 온통대전으로 쓰고 남은 한도까지 시간 순서대로
+ */
+export function applyCashback(txs: Tx[], utype: string): Tx[] {
+  const at = (t: Tx) => ymdOf(t.y, t.m, t.d) + t.h;
+  const months = new Map<string, Tx[]>();
+  txs.forEach((t) => { const k = `${t.y}-${t.m}`; months.set(k, [...(months.get(k) ?? []), t]); });
+  const out = new Map<string, { cbr: number; cbm: number }>();
+  months.forEach((L) => {
+    const onAll = sum(L.filter((t) => t.p === "on" && t.mem), (t) => t.a);
+    let on = 0, card = 0;
+    [...L].sort((a, b) => at(a).localeCompare(at(b))).forEach((t) => {
+      const rule = ruleOn(ymdOf(t.y, t.m, t.d)), rate = rateOn(rule, utype, t.good, !!t.app);
+      let cbr = 0, cbm = 0;
+      if (t.mem && t.p === "on") { const v = Math.max(0, Math.min(t.a, rule.monthlyLimit - on)); on += v; cbr = cashback(v, rate); }
+      else if (t.mem) { const v = Math.max(0, Math.min(t.a, rule.monthlyLimit - onAll - card)); card += v; cbm = cashback(v, rate); }
+      out.set(t.id, { cbr, cbm });
+    });
+  });
+  return txs.map((t) => ({ ...t, ...out.get(t.id) }));
+}
 
 /* ---------- 이번 달 숫자 ---------- */
 export interface CatStat { k: CatKey; v: number; n: number; on: number; onN: number; miss: number }
@@ -21,27 +56,75 @@ export function stats(txs: Tx[], y = 2026, m = 12) {
   const tx = txs.filter((t) => t.y === y && t.m === m);
   const total = sum(tx, (t) => t.a);
   const on = sum(tx.filter((t) => t.p === "on"), (t) => t.a);
-  const cand = tx.filter((t) => t.p !== "on" && t.mc);
+  /** 가맹점인데 다른 카드로 낸 결제 */
+  const cand = tx.filter((t) => t.p !== "on" && t.mem);
+  const got = sum(tx, (t) => t.cbr ?? 0), missed = sum(tx, (t) => t.cbm ?? 0);
+  const limit = ruleOfMonth(y, m).monthlyLimit;
   const candSum = sum(cand, (t) => t.a);
   const cats: CatStat[] = [...CO, "none" as const]
     .map((k) => {
       const a = tx.filter((t) => t.c === k);
       const ons = a.filter((t) => t.p === "on");
-      return { k, v: sum(a, (t) => t.a), n: a.length, on: sum(ons, (t) => t.a), onN: ons.length, miss: sum(a.filter((t) => t.p !== "on" && t.mc), (t) => t.cbm ?? Math.round(t.a * RATE)) };
+      return { k, v: sum(a, (t) => t.a), n: a.length, on: sum(ons, (t) => t.a), onN: ons.length, miss: sum(a, (t) => t.cbm ?? 0) };
     })
     .filter((c) => c.v > 0)
     .sort((a, b) => b.v - a.v);
-  return { tx, total, on, got: sum(tx.filter((t) => t.p === "on"), (t) => t.cbr ?? Math.round(t.a * RATE)), candSum, candN: cand.length, missed: sum(cand, (t) => t.cbm ?? Math.round(t.a * RATE)), cats, limit: LIMIT, left: LIMIT - on };
+  return { tx, total, on, got, candSum, candN: cand.length, missed, pot: got + missed, cats, limit, left: Math.max(0, limit - on) };
 }
 export type Stats = ReturnType<typeof stats>;
 /** 결제가 있는 달의 월 합계(오래된 달 → 최신 달, 최근 6개월). 모두 Supabase 결제에서 계산 */
 export const monthsData = (txs: Tx[], pick: (s: Stats) => number = (s) => s.total) =>
   [...new Set(txs.filter((t) => t.y === 2026).map((t) => t.m))].sort((a, b) => a - b).slice(-6).map((m) => ({ m, v: pick(stats(txs, 2026, m)) }));
 
+/** 그달에 한도를 다 쓰면 받을 수 있는 최대 캐시백. 예: 70만 원 × 착한가격업소 15% = 105,000원 */
+export function maxCashback(y: number, m: number, utype: string) {
+  const rule = ruleOfMonth(y, m), rate = rateOn(rule, utype, true);
+  return { rate, won: cashback(rule.monthlyLimit, rate), limit: rule.monthlyLimit };
+}
+
+/* ---------- 자주 가는 가게 ---------- */
+export interface Repeat { key: string; n: string; u: UpKey; c: CatKey; cnt: number; v: number; onN: number; mem: boolean; good: boolean; last: Tx }
+/** 두 번 넘게 간 가게(배달 빼고), 많이 간 순서 */
+export function repeats(txs: Tx[], max = 5): Repeat[] {
+  const g = new Map<string, Tx[]>();
+  txs.filter((t) => !t.app).forEach((t) => { const k = t.mid ? `m${t.mid}` : t.n; g.set(k, [...(g.get(k) ?? []), t]); });
+  const day = (t: Tx) => t.y * 10000 + t.m * 100 + t.d;
+  return [...g].filter(([, L]) => L.length >= 2).map(([key, L]) => {
+    const last = [...L].sort((a, b) => Number(a.p === "on") - Number(b.p === "on") || day(b) - day(a))[0]; // 다른 카드로 낸 결제를 먼저(비교할 수 있게)
+    return { key, n: last.n, u: last.u, c: last.c, cnt: L.length, v: sum(L, (t) => t.a), onN: L.filter((t) => t.p === "on").length, mem: !!last.mem, good: !!last.good, last };
+  }).sort((a, b) => b.cnt - a.cnt || b.v - a.v).slice(0, max);
+}
+
+/* ---------- 남은 한도 계획 ---------- */
+export interface PlanRow { u: UpKey; c: CatKey; v: number; n: number; base: number; best: number }
+export interface LimitPlan { days: number; left: number; rows: PlanRow[]; use: number; spare: number; base: number; best: number; baseRate: number; bestRate: number }
+/**
+ * 남은 한도를 이번 달 말까지 어떻게 쓸지. 최근 30일에 쓴 만큼 남은 날에도 쓴다고 봐요(가정).
+ * - 배달은 요율이 낮아서 빼고, 업종별로 많이 쓰는 4개와 '그 밖'으로 나눠요.
+ * - 평소 쓰는 돈이 남은 한도보다 많으면 한도에 맞춰 줄이고, 적으면 남는 한도를 그대로 알려 줘요(억지로 더 쓰게 하지 않아요).
+ */
+export function limitPlan(txs: Tx[], today: string, left: number, utype: string): LimitPlan | null {
+  const [y, m, d] = today.split("-").map(Number);
+  if (!y || left <= 0) return null;
+  const days = new Date(y, m, 0).getDate() - d + 1, end = Date.UTC(y, m - 1, d), from = end - 30 * 864e5;
+  const L = txs.filter((t) => { const x = Date.UTC(t.y, t.m - 1, t.d); return x > from && x <= end && !t.app; });
+  const by = new Map<UpKey, { v: number; n: number }>();
+  L.forEach((t) => { const o = by.get(t.u) ?? { v: 0, n: 0 }; by.set(t.u, { v: o.v + t.a, n: o.n + 1 }); });
+  const all = [...by].filter(([u]) => u !== "etc").sort((a, b) => b[1].v - a[1].v);
+  const rest = [...all.slice(4).map(([, o]) => o), ...(by.has("etc") ? [by.get("etc")!] : [])];
+  const pick: [UpKey, { v: number; n: number }][] = [...all.slice(0, 4), ...(rest.length ? [["etc", { v: sum(rest, (o) => o.v), n: sum(rest, (o) => o.n) }] as [UpKey, { v: number; n: number }]] : [])];
+  const habit = (sum(pick, ([, o]) => o.v) / 30) * days;
+  if (!habit) return null;
+  const k = Math.min(1, left / habit), rule = ruleNow(), baseRate = rateOn(rule, utype), bestRate = rateOn(rule, utype, true);
+  const rows = pick.map(([u, o]) => {
+    const v = Math.floor(((o.v / 30) * days * k) / 500) * 500;
+    return { u, c: U2C[u], v, n: Math.max(1, Math.round((o.n / 30) * days * k)), base: cashback(v, baseRate), best: cashback(v, bestRate) };
+  }).filter((x) => x.v > 0);
+  const use = sum(rows, (x) => x.v);
+  return { days, left, rows, use, spare: left - use, base: sum(rows, (x) => x.base), best: sum(rows, (x) => x.best), baseRate, bestRate };
+}
+
 /* ---------- 대체 가맹점 ---------- */
-/** 정렬 규칙은 백엔드 recommend_alternatives와 같아요: 프랜차이즈는 뒤로 → 가까운 순 → 착한가격업소 먼저 */
-export const altOrder = (a: Place, b: Place) =>
-  Number(!!a.fr) - Number(!!b.fr) || (a.d < 0 ? 1e9 : a.d) - (b.d < 0 ? 1e9 : b.d) || Number(!!b.good) - Number(!!a.good);
 /** 혜택 비교 화면에서 고른 업종·가게 */
 export function cmpSel(tx: Tx, cmpU: UpKey | "" | undefined, selId: string, live?: Place[] | null) {
   const u = cmpU === undefined ? tx.u : cmpU;
@@ -141,10 +224,10 @@ export function toItems(rows: unknown[][], existing: Tx[]): UpRow[] {
   return out;
 }
 
-/* ---------- AI 비서(시연용 규칙 응답) ---------- */
-export type AnswerKind = "cafe" | "limit" | "near" | "analysis" | "rate" | "policy" | "none";
+/* ---------- AI 비서 서버가 답하지 못할 때만 쓰는 기본 안내 ---------- */
+export type AnswerKind = "cafe" | "limit" | "near" | "analysis" | "rate" | "policy" | "charge" | "none";
 export const route = (q: string): AnswerKind =>
-  /한도|남았/.test(q) ? "limit" : /지원금|정책|복지|청년/.test(q) ? "policy"
+  /한도|남았|최대/.test(q) ? "limit" : /꼭 써야|왜 써|놓친/.test(q) ? "analysis" : /충전/.test(q) ? "charge" : /지원금|정책|복지|청년/.test(q) ? "policy"
     : /추천|가맹점|가게|주변|근처|갈 만한|어디|곳/.test(q) ? "near" : /카페|커피/.test(q) ? "cafe"
       : /분석|소비|지출|리포트|요약/.test(q) ? "analysis" : /전통시장|시장|우대|캐시백률|몇 ?%|퍼센트/.test(q) ? "rate" : "none";
 export const UP_KEYS = UP.map(([k]) => k);

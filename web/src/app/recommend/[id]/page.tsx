@@ -6,8 +6,9 @@
  */
 import { useParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
-import { CAT, RATE, txPlace, type Place, type Tx } from "@/data/mockup";
-import { cmpSel, distLabel, wd, won } from "@/lib/cashback";
+import { rateOn, ruleNow, ruleOn, ymdOf } from "@/data/rules";
+import { CAT, txPlace, type Place, type Tx } from "@/data/mockup";
+import { cashback, cmpSel, distLabel, placeRate, wd, won } from "@/lib/cashback";
 import { fetchAlternatives } from "@/lib/merchantsApi";
 import { placeLink } from "@/lib/mapLink";
 import { hasSupabase } from "@/lib/supabase";
@@ -54,9 +55,9 @@ function CompareInner() {
       </Screen>
     );
 
-  const alts = C.L, u = C.u, amt = tx.a, got = tx.p === "on" ? Math.round(amt * RATE) : 0;
-  const ex = (r: number) => Math.round((amt * r) / 100), exp = ex(sel.r);
-  const max = Math.max(...alts.map((a) => ex(a.r)), exp, got, 1);
+  const alts = C.L, u = C.u, amt = tx.a, got = tx.cbr ?? 0, then = rateOn(ruleOn(ymdOf(tx.y, tx.m, tx.d)), S.utype), today = rateOn(ruleNow(), S.utype);
+  const ex = (p: Place) => cashback(amt, placeRate(p, S.utype)), exp = ex(sel), plain = cashback(amt, placeRate({}, S.utype));
+  const max = Math.max(...alts.map(ex), exp, got, 1);
 
   return (
     <Screen label="혜택 비교">
@@ -71,7 +72,7 @@ function CompareInner() {
         </section>
         <section className="msg" aria-live="polite">
           <p className="m1">같은 금액으로</p><p className="m2"><b className="num">{won(exp - got)}</b>더</p><p className="m3">챙길 수 있었어요.</p>
-          <p className="t2 sm">{sel.n}에서 {won(amt)}을 결제했을 때의 예상 캐시백이에요.</p>
+          <p className="t2 sm">{sel.n}에서 {won(amt)}을 결제했을 때의 예상 캐시백이에요.{then !== today && ` 지금 캐시백률 기준이고, 결제한 날의 기본 캐시백은 ${then}%였어요.`}</p>
         </section>
         <section className="cbars" aria-label="캐시백 비교 그래프">
           <div className="cb"><div className="cb-l"><small>기존 방문 가게</small><b>{tx.n}</b></div><div className="cb-t"><i style={{ width: `${((got / max) * 100).toFixed(1)}%` }} /></div><b className="cb-v num t3">{won(got)}</b></div>
@@ -80,7 +81,7 @@ function CompareInner() {
         <div className="gap" />
         <section className="sec">
           <div className="sh"><h3>주변 대체 가맹점</h3><span className="t3 sm">{alts.length}곳</span></div>
-          <p className="sub">결제한 가게 근처의 온통대전 가맹점을 업종별로 볼 수 있어요. 처음에는 결제한 가게와 같은 업종을 보여 줘요. 가게나 지도의 번호를 누르면 자세히 보기와 지도 보기가 나와요.</p>
+          <p className="sub">결제한 가게 근처의 온통대전 가맹점을 업종별로 볼 수 있어요. 캐시백이 더 높은 착한가격업소를 먼저 보여 줘요. 가게나 지도의 번호를 누르면 자세히 보기와 지도 보기가 나와요.</p>
           <div className="basesw" role="group" aria-label="추천 기준">
             <button className={base === "paid" ? "on" : ""} aria-pressed={base === "paid"} onClick={() => { set((d) => { d.cmp.sel = ""; }); setBase("paid"); }}>결제한 곳 주변</button>
             <button className={base === "me" ? "on" : ""} aria-pressed={base === "me"} onClick={() => { set((d) => { d.cmp.sel = ""; }); setBase("me"); }}>내 위치 주변</button>
@@ -99,18 +100,17 @@ function CompareInner() {
                 <div key={a.id} className={`altw${on ? " on" : ""}`}>
                   <button className={`alt${on ? " on" : ""}`} role="radio" aria-checked={on} onClick={() => set((d) => { d.cmp.sel = a.id; })}>
                     <span className="no">{i + 1}</span>
-                    <div className="f1"><b>{a.n}</b><small>{a.sub ? `${a.t}·${a.sub}` : a.t} · {distLabel(a)} · 캐시백 {a.r}%</small>
-                      {(a.good || a.fr || a.approx) && <span className="atags">{a.good && <span className="tag o">착한가격</span>}{a.fr && <span className="tag">프랜차이즈</span>}{a.approx && <span className="tag">대략 위치</span>}</span>}</div>
-                    <div className="ae"><small>예상 캐시백</small><b className="num">{won(ex(a.r))}</b></div>
+                    <div className="f1"><b>{a.n}</b><small>{a.sub ? `${a.t}·${a.sub}` : a.t} · {distLabel(a)} · 캐시백 {placeRate(a, S.utype)}%</small>
+                      {(a.good || a.fr || a.approx) && <span className="atags">{a.good && <span className="tag o">착한가격{ex(a) > plain ? ` +${won(ex(a) - plain)} 더` : ""}</span>}{a.fr && <span className="tag">프랜차이즈</span>}{a.approx && <span className="tag">대략 위치</span>}</span>}</div>
+                    <div className="ae"><small>예상 캐시백</small><b className="num">{won(ex(a))}</b></div>
                   </button>
                   {on && <div className="altact"><button type="button" className="mapgo" onClick={() => openSheet("merchant", `a:${tx.id}:${a.id}`)}><Icon n="store" s={18} /><span>자세히 보기</span></button><a className="mapgo" href={placeLink(a.n, a.addr, { lat: a.lat, lng: a.lng, dong: a.dong })} target="_blank" rel="noopener noreferrer" onClick={() => naver(a.n, false)}><Icon n="map" s={18} /><span>지도 보기</span><small>카카오맵</small></a></div>}
                 </div>
               );
             }) : <p className="t3 sm" style={{ padding: "8px 0 4px" }}>이 업종은 근처 가맹점이 없어요. 다른 업종을 골라 보세요.</p>}
           </div>
-          {!u && <p className="t3 xs" style={{ marginTop: 10 }}>전체에서는 같은 동의 가맹점 10곳만 보여 줘요.</p>}
           <p className="t3 xs" style={{ marginTop: 6 }}>
-            {loading ? "온통대전 가맹점 정보를 불러오는 중이에요…" : liveL ? "온통대전 가맹점 공공데이터 기준이에요. 프랜차이즈는 뒤로, 같은 거리면 착한가격업소를 먼저 보여 줘요." : "순서 규칙(프랜차이즈 뒤로 → 가까운 순 → 착한가격업소 먼저)은 실제와 같아요."}
+            {loading ? "온통대전 가맹점 정보를 불러오는 중이에요…" : liveL ? "온통대전 가맹점 공공데이터 기준이에요. 착한가격업소를 앞에, 그다음은 가까운 순서로 보여 줘요. 걸어서 걸리는 시간은 직선거리로 어림한 값이에요." : "가맹점 정보를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요."}
           </p>
         </section>
         <div className="gap" />
@@ -124,7 +124,7 @@ function CompareInner() {
               <tr className="tot"><th scope="row">캐시백 반영<br />실질 지출</th><td>{won(amt - got)}</td><td className="hl"><b>{won(amt - exp)}</b></td></tr>
             </tbody>
           </table>
-          <Note>동일 금액 결제 및 혜택 적용 조건 충족 시 예상 금액입니다. 실제 지급 금액과 다를 수 있고</Note>
+          <Note>동일 금액 결제 및 혜택 적용 조건 충족 시 예상 금액입니다. 실제 지급 금액과 다를 수 있어요.</Note>
         </section>
         <div style={{ height: 8 }} />
       </div>
@@ -141,7 +141,7 @@ export default function ComparePage() {
 /** 배달 결제: 근처 식당 대신 땡겨요(대전 공공 배달앱)에서 온통대전으로 주문하는 방법을 안내해요 */
 function Delivery({ tx }: { tx: Tx }) {
   const { S, set, go } = useApp();
-  const miss = tx.cbm ?? Math.round(tx.a * RATE);
+  const miss = tx.cbm ?? 0;
   const dd = S.tx.filter((t) => t.app === "땡겨요" && t.p === "on");
   const ddCb = dd.reduce((s, t) => s + (t.cbr ?? 0), 0);
   return (

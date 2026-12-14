@@ -1,13 +1,13 @@
 "use client";
 
 /**
- * 홈(요약 대시보드). 시안처럼 앱을 열면 로그인 없이 바로 이 화면이 나와요(가정).
+ * 홈(요약 대시보드). 로그인·가입 없이 앱을 열면 바로 이 화면이 나와요.
  */
 import Link from "next/link";
 import { CAT, UPN } from "@/data/mockup";
 import { topUp, useNearMerchants } from "@/lib/merchantsApi";
 import { buildNotices } from "@/lib/notices";
-import { p1, stats, won } from "@/lib/cashback";
+import { maxCashback, p1, stats, won } from "@/lib/cashback";
 import { useApp } from "@/lib/appState";
 import { ChatFab, Logo, Screen, TabBar } from "@/components/AppFrame";
 import { Icon } from "@/components/Icon";
@@ -15,7 +15,7 @@ import { MerchantRow } from "@/components/parts";
 
 export default function HomePage() {
   const { S, openSheet, go } = useApp();
-  const M = S.an.m, t = stats(S.tx, 2026, M);
+  const M = S.an.m, t = stats(S.tx, 2026, M), mx = maxCashback(2026, M, S.utype);
   const fav = topUp(t.tx);
   const near = useNearMerchants(t.tx.length ? t.tx : S.tx, fav, 3);
   const unread = buildNotices(S.tx).some((n) => !S.nt.read[n.id]);
@@ -41,11 +41,13 @@ export default function HomePage() {
           <div className="lg">{t.cats.map((c) => <span key={c.k}><i style={{ background: CAT[c.k].col }} />{CAT[c.k].n} {p1(c.v, t.total)}%</span>)}</div>
           <div className="hr" />
           <button className="sumrow" onClick={() => go("/benefit")}><span className="t2">실제 받은 캐시백</span><span className="tag g">받음</span><b className="num big">{won(t.got)}</b><Icon n="right" s={18} w={2} /></button>
+          {t.missed > 0 && <button className="sumrow" onClick={() => openSheet("missed")}><span className="t2">놓친 예상 캐시백</span><span className="tag o">예상</span><b className="num big o">{won(t.missed)}</b><Icon n="right" s={18} w={2} /></button>}
+          {mx.won > 0 && <p className="t3 sm mxl">한 달에 최대 <b className="num">{won(mx.won)}</b>까지 받을 수 있어요.</p>}
         </section>
         <div className="gap" />
         <section className="sec">
           <div className="sh"><h3>내 소비 패턴에 맞는 가맹점</h3></div>
-          <p className="sub">{near.anchor ? `${M}월에 가장 많이 쓴 ${fav ? UPN[fav] : "업종"}, 최근 결제한 ${near.anchor.dong ?? near.anchor.gu ?? "동네"} 근처 온통대전 가맹점이에요` : "결제 내역이 생기면 근처 가맹점을 추천해 드려요"}</p>
+          <p className="sub">{near.anchor ? `${M}월에 가장 많이 쓴 ${fav ? UPN[fav] : "업종"}, 최근 결제한 ${near.anchor.dong ?? near.anchor.gu ?? "동네"} 근처에서 캐시백이 높은 곳부터 보여 드려요` : "결제 내역이 생기면 근처 가맹점을 추천해 드려요"}</p>
           <div className="lst">{near.L === null && near.anchor ? <p className="t3 sm">가맹점을 불러오는 중이에요.</p> : (near.L ?? []).map((m) => <MerchantRow key={m.id} m={m} />)}</div>
         </section>
       </div>

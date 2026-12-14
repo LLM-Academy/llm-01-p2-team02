@@ -534,3 +534,23 @@ button.mchip{border:0;cursor:pointer;gap:2px}
 .dsteps{margin:0;padding:0 0 0 20px;display:flex;flex-direction:column;gap:12px}
 .dsteps li b{display:block;font-size:15px}
 .dsteps li small{color:#6B7684;font-size:13px}
+
+/* 2026-12-14: 착한가격 표시, 남은 한도 계획, 최대 캐시백, AI 비서 답 모양 */
+.gp{display:inline-block;margin-right:5px;padding:0 5px;border-radius:4px;background:#FFF2E8;color:#E85D00;font-size:11px;font-weight:700;line-height:17px;vertical-align:1px}
+.gmore{margin-top:10px;font-size:14px;color:#4E5968}.gmore b{color:#E85D00}
+.mxl{margin-top:6px}.mxl b{color:#333D4B}
+.maxr{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:14px 16px;border-radius:12px;background:#FFF8F3;font-size:14px;color:#4E5968}
+.maxr small{display:block;font-size:12px;color:#8B95A1}.maxr b{font-size:18px;font-weight:800;color:#E85D00;white-space:nowrap}
+.plan{display:flex;flex-direction:column}
+.plan-r{display:flex;align-items:center;gap:12px;min-height:60px}
+.plan-r .f1 b{display:block;font-size:15px;font-weight:600}.plan-r small{display:block;font-size:13px;color:#8B95A1}
+.plan-c{text-align:right}.plan-c small{font-size:11px}.plan-c b{font-size:15px;font-weight:700}
+.plan-t{margin-top:8px;padding:4px 16px;border-radius:14px;background:#F4F5F7}.plan-t>div{border-color:#E5E8EB}.plan-t dd{white-space:nowrap}.plan-t dt{font-size:14px}
+.ail{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.ail li{position:relative;padding-left:12px}.ail li:before{content:"";position:absolute;left:0;top:.6em;width:4px;height:4px;border-radius:50%;background:#B0B8C1}
+.aierr{display:flex;gap:6px;font-size:13px;color:#6B7684}.aierr svg{flex:none;margin-top:2px}
+.mab .typing{display:flex;padding:4px 0}
+.md-rate .tag{align-self:flex-start}
+.lst.fav .tx{padding-left:0;padding-right:0}
+.noloc{display:flex;flex-direction:column;align-items:flex-start;gap:8px}.noloc small{font-size:13px;color:#6B7684}
+.mab .btn.sec{background:#fff}

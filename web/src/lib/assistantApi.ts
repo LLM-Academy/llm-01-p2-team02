@@ -4,14 +4,16 @@
  * AI 비서 서버(Supabase Edge Function `assistant`) 연결.
  * - 답·숫자·가맹점은 서버의 Claude 가 DB 도구(소비 분석 spending_analysis, 대체 가맹점, 캐시백 규칙)로 만들어요.
  * - 서버가 내 결제 내역을 보려면 결제 내역 표(transactions)에 내 내역이 있어야 해요.
- *   그래서 처음 질문할 때 한 번 rpc('load_sample_transactions')로 한결 더미 내역을 내 계정에 넣어요.
+ *   그래서 질문할 때 화면의 결제 건수와 다르면 rpc('load_sample_transactions')로 오늘까지의 한결 내역을 다시 넣어요.
+ *   (날이 바뀌면 건수가 늘어서 자동으로 맞춰져요.)
  * - 위치는 서버에 저장하지 않아요. '시연용 고정 위치'가 켜져 있거나 위치 권한을 이미 허용했을 때만 보내요(새로 묻지 않음).
- * - 설정이 없거나 실패하면 null → 화면은 앱 안 규칙 답(낱말로 고르는 답)으로 돌아가요.
+ * - 실패하면 이유(err)를 돌려줘요 → 화면은 이유와 함께 앱 안 기본 안내를 보여 줘요.
  */
 import { U2C, UPN, type Place, type UpKey } from "@/data/mockup";
 import { LIVE } from "@/lib/merchantsApi";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabase } from "@/lib/supabase";
-import { FIXED_LOCATION } from "@/lib/useLocation";
+import { FIXED_KEY, FIXED_LOCATION } from "@/lib/useLocation";
 
 /** 서버가 돌려주는 가게 카드 */
 export interface PlaceCard {
@@ -21,7 +23,11 @@ export interface PlaceCard {
   map_url: string; lat?: number | null; lng?: number | null;
 }
 export interface Evidence { tool: string; summary: string }
-export interface AiReply { answer: string; places: Place[]; evidence: Evidence[] }
+/** noLoc: 가까운 곳을 물었는데 위치를 못 얻은 답 */
+export interface AiReply { answer: string; places: Place[]; evidence: Evidence[]; noLoc?: boolean }
+export type AskResult = { ai: AiReply } | { err: string };
+/** 지난 대화 한 묶음(서버에 7일 동안 보관) */
+export interface PastQa { id: string; q: string; a: string; at: string }
 
 const GU = ["동구", "중구", "서구", "유성구", "대덕구"];
 /** 앱의 사용자 유형 → 서버의 사용자 유형 */
@@ -32,7 +38,7 @@ function toPlace(c: PlaceCard): Place {
   const u = (c.category_key ?? "etc") as UpKey;
   const p: Place = {
     id: `s${c.id}`, n: c.name, u, c: U2C[u] ?? "none", t: c.category_label ?? UPN[u] ?? "기타",
-    d: c.distance_m ?? -1, r: c.cashback_rate_percent, fit: 0,
+    d: c.distance_m ?? -1,
     why: `${c.category_label ?? "기타"} 업종 온통대전 가맹점${c.dong ? ` · ${c.dong}` : ""}`,
     hrs: "가게에 확인", sub: c.sub_type ?? undefined, approx: c.is_location_approx, fr: c.is_franchise,
     good: c.is_good_price, addr: c.address ?? undefined, live: true,
@@ -42,46 +48,69 @@ function toPlace(c: PlaceCard): Place {
   return p;
 }
 
-/** 위치 권한을 새로 묻지 않고 얻을 수 있는 위치만 */
-async function quietLocation(): Promise<{ lat: number; lng: number } | null> {
+const NEAR = /주변|근처|가까운|가까이|여기서|내 위치/;
+/** 평소에는 권한을 새로 묻지 않고, 가까운 곳을 물었을 때(near)만 위치 권한을 물어요 */
+async function findLocation(near: boolean): Promise<{ lat: number; lng: number } | null> {
   if (typeof window === "undefined") return null;
-  if (localStorage.getItem("chaenggyeosyu.fixedLocation") === "1") return { lat: FIXED_LOCATION.lat, lng: FIXED_LOCATION.lng };
+  if (localStorage.getItem(FIXED_KEY) === "1") return { lat: FIXED_LOCATION.lat, lng: FIXED_LOCATION.lng };
   try {
     const perm = await navigator.permissions?.query({ name: "geolocation" as PermissionName });
-    if (perm?.state !== "granted") return null;
+    if (perm?.state !== "granted" && !(near && perm?.state !== "denied")) return null;
     return await new Promise((ok) =>
       navigator.geolocation.getCurrentPosition(
         (p) => ok({ lat: p.coords.latitude, lng: p.coords.longitude }),
         () => ok(null),
-        { timeout: 3000, maximumAge: 60_000 },
+        { timeout: near ? 10_000 : 3000, maximumAge: 60_000 },
       ));
   } catch {
     return null;
   }
 }
 
-let sampleReady: Promise<void> | null = null;
-/** 내 결제 내역이 비어 있으면 한결 더미 내역을 한 번 넣어요(이 탭에서 한 번만) */
-function ensureSample(): Promise<void> {
-  sampleReady ??= (async () => {
-    const sb = await getSupabase();
-    if (!sb) return;
-    const { count, error } = await sb.from("transactions").select("id", { count: "exact", head: true });
-    if (error) { console.warn("[assistant] 결제 내역 확인 실패:", error.message); return; }
-    if ((count ?? 0) > 0) return;
-    const { error: loadError } = await sb.rpc("load_sample_transactions");
-    if (loadError) console.warn("[assistant] 더미 내역 넣기 실패:", loadError.message);
-  })();
-  return sampleReady;
+/** 서버의 내 결제 내역을 지금까지의 한결 내역과 맞춰요. 건수가 같으면 아무것도 안 해요 */
+async function syncSample(sb: SupabaseClient): Promise<void> {
+  const [mine, all] = await Promise.all([
+    sb.from("transactions").select("id", { count: "exact", head: true }),
+    sb.from("hangyeol_transactions_geo").select("tx_id", { count: "exact", head: true }).lte("approved_at", new Date().toISOString()).gt("amount", 0),
+  ]);
+  if (mine.error) { console.warn("[assistant] 결제 내역 확인 실패:", mine.error.message); return; }
+  if ((mine.count ?? 0) > 0 && (all.error || mine.count === all.count)) return;
+  const { error } = await sb.rpc("load_sample_transactions");
+  if (error) console.warn("[assistant] 결제 내역 맞추기 실패:", error.message);
 }
 
-/** 질문을 서버로 보내 답을 받아요. 실패하면 null */
-export async function askAssistant(message: string, opts: { utype: string; region: string }): Promise<AiReply | null> {
+const TIMEOUT_MS = 60_000;
+const BUSY = "AI 비서가 잠시 응답하지 않아요. 조금 뒤에 다시 물어봐 주세요.";
+
+/** 서버가 보낸 이유(예: 하루 질문 수를 다 썼어요)를 꺼내요 */
+async function reasonOf(error: unknown): Promise<string> {
+  const res = (error as { context?: unknown })?.context;
+  if (res instanceof Response) {
+    const body = await res.clone().json().catch(() => null) as { error?: unknown } | null;
+    if (typeof body?.error === "string" && body.error) return body.error;
+  }
+  return BUSY;
+}
+
+/** 지난 7일 대화를 최신순으로 가져와요. 질문과 답은 한 번에 저장돼서 차례로 짝지어요 */
+export async function fetchPast(): Promise<PastQa[]> {
   const sb = await getSupabase();
-  if (!sb) return null;
-  await ensureSample();
-  const location = await quietLocation();
+  if (!sb) return [];
+  const { data, error } = await sb.from("chat_messages").select("id,role,content,created_at").order("id", { ascending: false }).limit(60);
+  if (error) { console.warn("[assistant] 지난 대화 불러오기 실패:", error.message); return []; }
+  const L = [...(data ?? [])].reverse(), out: PastQa[] = [];
+  L.forEach((r, i) => { const n = L[i + 1]; if (r.role === "user" && n?.role === "assistant") out.push({ id: String(r.id), q: r.content, a: n.content, at: r.created_at }); });
+  return out.reverse();
+}
+
+/** 질문을 서버로 보내 답을 받아요 */
+export async function askAssistant(message: string, opts: { utype: string; region: string }): Promise<AskResult> {
+  const sb = await getSupabase();
+  if (!sb) return { err: BUSY };
+  await syncSample(sb);
+  const near = NEAR.test(message), location = await findLocation(near);
   const { data, error } = await sb.functions.invoke("assistant", {
+    timeout: TIMEOUT_MS,
     body: {
       message,
       user_type: USER_TYPE[opts.utype] ?? "일반 시민",
@@ -90,12 +119,13 @@ export async function askAssistant(message: string, opts: { utype: string; regio
     },
   });
   if (error || !data?.answer) {
-    console.warn("[assistant] 서버 답 실패 → 앱 안 답으로:", error?.message ?? data?.error);
-    return null;
+    console.warn("[assistant] 서버 답 실패 → 앱 안 기본 안내로:", error?.message ?? data?.error);
+    return { err: await reasonOf(error) };
   }
-  return {
+  return { ai: {
     answer: String(data.answer),
     places: ((data.places ?? []) as PlaceCard[]).map(toPlace),
     evidence: (data.evidence ?? []) as Evidence[],
-  };
+    noLoc: near && !location,
+  } };
 }

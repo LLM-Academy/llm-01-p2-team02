@@ -15,7 +15,7 @@ export function buildNotices(txs: Tx[]): Notice[] {
   const s = stats(txs, last.y, last.m);
   const out: Notice[] = [];
 
-  const miss = txs.filter((t) => t.p !== "on" && (t.cbm ?? 0) > 0).sort((a, b) => key(b) - key(a) || b.h.localeCompare(a.h))[0];
+  const miss = txs.filter((t) => t.p !== "on" && !t.app && (t.cbm ?? 0) > 0).sort((a, b) => key(b) - key(a) || b.h.localeCompare(a.h))[0];
   if (miss) out.push({ id: `miss-${miss.id}`, k: "benefit", ic: "coins", t: "놓친 캐시백이 있어요.", b: `${miss.n} 결제에서 ${won(miss.cbm ?? 0)}을 더 받을 수 있었어요.`, time: when(miss), today: key(miss) === lastDay, go: `/recommend/${miss.id}` });
 
   const used = s.on / s.limit;
