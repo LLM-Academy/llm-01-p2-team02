@@ -113,16 +113,23 @@ Deno.serve(async (req) => {
   const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
   const { data: historyRows, error: historyError } = await db
     .from("chat_messages")
-    .select("role, content")
+    .select("id, role, content")
     .eq("user_id", userId)
     .gte("created_at", weekAgo)
+    // 질문과 답은 한 번에 저장돼 시각(created_at)이 같다 → 저장 순서(id)로 한 번 더 정렬해야 질문 → 답 순서가 지켜진다
     .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
     .limit(HISTORY_LIMIT);
   if (historyError) return reply(500, { error: "잠시 후 다시 시도해 주세요." });
-  const history: Anthropic.Beta.BetaMessageParam[] = (historyRows ?? [])
-    .reverse()
-    .map((r) => ({ role: r.role as "user" | "assistant", content: r.content as string }));
-  while (history.length > 0 && history[0].role !== "user") history.shift(); // 첫 메시지는 user 여야 함
+  const history: Anthropic.Beta.BetaMessageParam[] = [];
+  for (const r of (historyRows ?? []).reverse()) {
+    const role = r.role as "user" | "assistant";
+    if (history.length === 0 && role !== "user") continue; // 첫 메시지는 user 여야 함
+    if (history.at(-1)?.role === role) history.pop(); // 같은 쪽이 연달아 나오면(답이 저장 안 된 질문 등) 앞의 것을 버린다
+    history.push({ role, content: r.content as string });
+  }
+  // 답 없이 끝난 질문이 남아 있으면 버린다(이번 질문과 섞여 두 질문에 한꺼번에 답하지 않게)
+  if (history.at(-1)?.role === "user") history.pop();
 
   // 5. 이번 질문 (앱이 아는 정보를 앞에 붙인다. 스킬 지침은 바뀌지 않게 두어 캐시가 잘 걸리게 한다.)
   const appInfo = [
