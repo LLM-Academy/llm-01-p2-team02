@@ -389,7 +389,7 @@ export function createTools(ctx: ToolContext) {
         dong: place.dong,
         at: { lat: place.lat, lng: place.lng },
         maxDistanceM: 1500,
-        limit: 20,
+        limit: 60, // 반경 안 같은 종류를 넉넉히 받아 아래에서 순위를 정한다(착한가격업소가 멀어도 빠지지 않게)
       };
       let rows = await recommendAlternatives(ctx.db, { ...base, subType: input.sub_type ?? null });
       let sameKind = Boolean(input.sub_type);

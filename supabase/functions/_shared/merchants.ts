@@ -102,7 +102,7 @@ export async function recommendAlternatives(
     p_lng: opts.at?.lng ?? null,
     p_exclude_id: opts.excludeId ?? null,
     p_max_distance_m: opts.maxDistanceM ?? 2000,
-    p_limit: Math.min(limit * 2, 50),
+    p_limit: Math.min(limit * 2, 120),
   });
   if (error) throw new Error(`recommend_alternatives 실패: ${error.message}`);
   return dedupeMerchants<Merchant>((data ?? []).map(toMerchant)).slice(0, limit);
