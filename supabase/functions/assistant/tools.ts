@@ -17,6 +17,7 @@ import {
   type Merchant,
 } from "../_shared/merchants.ts";
 import type { SpendingAnalysis, SpendingPreferences } from "../_shared/spending.ts";
+import { searchPlace } from "../_shared/places.ts";
 
 /** 앱 화면의 가게 카드에 쓰는 정보. */
 export interface PlaceCard {
@@ -109,19 +110,25 @@ export function createTools(ctx: ToolContext) {
     description:
       "사용자 현재 위치 주변의 온통대전 가맹점을 가까운 순으로 찾는다. 업종을 비우면 모든 업종에서 찾는다. " +
       "'캐시백 많이 주는 곳'처럼 혜택을 물으면 prefer_benefit=true 로 부른다(착한가격업소 먼저, 프랜차이즈 뒤로). " +
-      "사용자 위치가 없으면 오류를 돌려주므로, 그때는 사용자에게 동네를 묻고 recommend_alternative_merchants 를 쓴다.",
+      "사용자 위치가 없으면 오류를 돌려주므로, 그때는 사용자에게 동네를 묻고 recommend_alternative_merchants 를 쓴다. " +
+      "find_place 로 찾은 장소(학원·건물 등) 근처를 찾을 때는 around_lat/around_lng 에 그 좌표를 넣는다.",
     inputSchema: z.object({
+      around_lat: z.number().min(36).max(37).optional().describe("기준 장소 위도. find_place 로 찾은 장소 기준으로 찾을 때"),
+      around_lng: z.number().min(127).max(128).optional().describe("기준 장소 경도. around_lat 과 함께"),
       category: categoryEnum.optional().describe("업종 키. 비우면 전체 업종"),
       max_distance_m: z.number().int().min(100).max(5000).optional().describe("찾을 반경(m). 기본 1000"),
       limit: z.number().int().min(1).max(20).optional().describe("최대 개수. 기본 10"),
       prefer_benefit: z.boolean().optional().describe("혜택 우선 정렬 여부. 기본 false(거리순)"),
     }),
     run: async (input) => {
-      if (!ctx.location) {
+      const origin = input.around_lat != null && input.around_lng != null
+        ? { lat: input.around_lat, lng: input.around_lng }
+        : ctx.location;
+      if (!origin) {
         return json({ error: "NO_LOCATION", message: "사용자 위치를 알 수 없음. 동네(구·동)를 물어볼 것." });
       }
       const maxDistanceM = input.max_distance_m ?? 1000;
-      const rows = await findNearbyMerchants(ctx.db, ctx.location, {
+      const rows = await findNearbyMerchants(ctx.db, origin, {
         category: input.category ?? null,
         maxDistanceM,
         limit: input.limit ?? 10,
@@ -130,7 +137,7 @@ export function createTools(ctx: ToolContext) {
       remember(ctx, rows);
       ctx.evidence.push({
         tool: "주변 가맹점 찾기",
-        summary: `반경 ${maxDistanceM}m, ${input.category ? `업종 ${rows[0]?.category_label ?? input.category}` : "전체 업종"}` +
+        summary: `${origin === ctx.location ? "내 위치" : "찾은 장소"} 기준 반경 ${maxDistanceM}m, ${input.category ? `업종 ${rows[0]?.category_label ?? input.category}` : "전체 업종"}` +
           `${input.prefer_benefit ? ", 혜택 우선" : ""} → ${rows.length}곳`,
       });
       return json({ radius_m: maxDistanceM, count: rows.length, merchants: forModel(ctx, rows) });
@@ -150,6 +157,9 @@ export function createTools(ctx: ToolContext) {
       gu: guEnum.optional().describe("기준 구. 모르면 비우고 dong 만 넣어도 된다"),
       dong: z.string().max(20).optional().describe("기준 법정동 이름 (예: 궁동, 대흥동). 모르면 비움"),
       near_me: z.boolean().optional().describe("사용자 현재 위치 기준으로 찾을지. 사용자가 다른 동네를 말했으면 false. 기본 true"),
+      around_lat: z.number().min(36).max(37).optional().describe("기준 장소 위도. find_place 로 찾은 장소 기준으로 찾을 때"),
+      around_lng: z.number().min(127).max(128).optional().describe("기준 장소 경도. around_lat 과 함께"),
+
       sub_type: z.string().max(30).optional().describe("세부 종류 (예: 커피, 치킨). 모르면 비움"),
       exclude_merchant_id: z.number().int().optional().describe("결과에서 뺄 가게 id (원래 가게)"),
       max_distance_m: z.number().int().min(100).max(5000).optional().describe("위치가 있을 때 반경(m). 기본 2000"),
@@ -172,8 +182,10 @@ export function createTools(ctx: ToolContext) {
       if (!gu) {
         return json({ error: "AREA_UNKNOWN", message: areaNote ?? "구나 동을 알 수 없음. 사용자에게 동네를 물어볼 것." });
       }
-      // 사용자가 다른 동네를 말했으면(near_me=false) 지금 위치를 쓰지 않는다
-      const at = input.near_me === false ? null : ctx.location;
+      // 찾은 장소 좌표(around)가 있으면 그 기준, 사용자가 다른 동네를 말했으면(near_me=false) 지금 위치를 쓰지 않는다
+      const at = input.around_lat != null && input.around_lng != null
+        ? { lat: input.around_lat, lng: input.around_lng }
+        : input.near_me === false ? null : ctx.location;
       const rows = await recommendAlternatives(ctx.db, {
         category: input.category,
         gu,
@@ -189,7 +201,7 @@ export function createTools(ctx: ToolContext) {
       ctx.evidence.push({
         tool: "대체 가맹점 추천",
         summary: `${gu}${dong ? ` ${dong}` : ""}, 업종 ${rows[0]?.category_label ?? input.category}` +
-          `${input.sub_type ? `(${input.sub_type})` : ""}, ${usedLocation ? "내 위치 기준" : "동·구 기준"} → ${rows.length}곳`,
+          `${input.sub_type ? `(${input.sub_type})` : ""}, ${input.around_lat != null ? "찾은 장소 기준" : usedLocation ? "내 위치 기준" : "동·구 기준"} → ${rows.length}곳`,
       });
       return json({ area: { gu, dong }, area_note: areaNote, used_location: usedLocation, count: rows.length, merchants: forModel(ctx, rows) });
     },
@@ -308,6 +320,40 @@ export function createTools(ctx: ToolContext) {
     },
   });
 
+  const findPlace = betaZodTool({
+    name: "find_place",
+    description:
+      "가맹점이 아닌 일반 장소(학원·건물·역·병원·학교·백화점 등)의 위치를 카카오 지도에서 찾는다(대전 안만). " +
+      "사용자가 '○○ 학원 근처', '○○역 앞'처럼 장소를 기준으로 물으면 먼저 이 도구로 좌표를 찾고, " +
+      "그 좌표를 recommend_alternative_merchants 또는 find_nearby_merchants 의 around_lat/around_lng 에 넣어 가까운 가맹점을 찾는다. " +
+      "동네 이름(예: 둔산동)만 말했으면 이 도구 없이 dong 으로 찾는다.",
+    inputSchema: z.object({
+      query: z.string().trim().min(2).max(40).describe("장소 이름. 동네를 알면 같이 (예: 둔산동 그린컴퓨터아트학원)"),
+    }),
+    run: async ({ query }) => {
+      let found;
+      try {
+        found = await searchPlace(query);
+      } catch (e) {
+        console.error(e);
+        found = undefined;
+      }
+      if (found === null) {
+        ctx.evidence.push({ tool: "장소 찾기", summary: `'${query}' → 지도 검색 설정 없음` });
+        return json({ error: "PLACE_SEARCH_OFF", message: "장소 검색을 쓸 수 없음. 사용자가 말한 동네 기준으로 찾고, 정확한 위치는 확인하지 못했다고 한 줄만 말할 것." });
+      }
+      if (!found) {
+        ctx.evidence.push({ tool: "장소 찾기", summary: `'${query}' → 검색 오류` });
+        return json({ error: "PLACE_SEARCH_FAILED", message: "장소 검색이 잠시 안 됨. 동네 기준으로 찾을 것." });
+      }
+      ctx.evidence.push({ tool: "장소 찾기", summary: `'${query}' → ${found.length ? found.map((p) => p.name).join(", ") : "없음"}` });
+      if (!found.length) {
+        return json({ count: 0, message: "대전에서 그 장소를 찾지 못함. 동네 기준으로 찾고 그렇게 말할 것." });
+      }
+      return json({ count: found.length, places: found });
+    },
+  });
+
   const forMe = betaZodTool({
     name: "recommend_for_me",
     description:
@@ -420,5 +466,5 @@ export function createTools(ctx: ToolContext) {
     },
   });
 
-  return [findNearby, recommend, searchByName, cashback, spending, rules, forMe];
+  return [findNearby, recommend, searchByName, cashback, spending, rules, forMe, findPlace];
 }
