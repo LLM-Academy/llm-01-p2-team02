@@ -354,6 +354,86 @@ export function createTools(ctx: ToolContext) {
     },
   });
 
+  const nearPlace = betaZodTool({
+    name: "recommend_near_place",
+    description:
+      "'월드컵경기장역 근처 카페', '그린컴퓨터아트학원 근처 칼국수'처럼 장소(역·건물·학원·백화점 등)를 기준으로 가맹점을 물을 때 쓰는 한 번에 끝나는 도구. " +
+      "카카오 지도에서 장소를 찾고, 그 장소에서 가까운 같은 종류 가맹점을 찾아 순위(같은 종류 → 착한가격업소 → 평소 취향 → 동네 가게 → 거리)대로 정렬해 돌려준다. " +
+      "이 도구를 쓰면 find_place, recommend_for_me, recommend_alternative_merchants 를 따로 부르지 않는다. " +
+      "동네 이름(예: 둔산동)만 말했으면 이 도구 대신 recommend_alternative_merchants 에 dong 을 넣는다.",
+    inputSchema: z.object({
+      place: z.string().trim().min(2).max(40).describe("기준 장소 이름. 사용자가 말한 동네도 같이 (예: 둔산동 그린컴퓨터아트학원)"),
+      category: categoryEnum.describe("업종 키 (예: restaurant, cafe)"),
+      sub_type: z.string().max(30).optional().describe("세부 종류 (예: 면요리, 커피). 칼국수·국수는 면요리"),
+      limit: z.number().int().min(1).max(5).optional().describe("추천 개수. 기본 3"),
+    }),
+    run: async (input) => {
+      const limit = input.limit ?? 3;
+      // 장소 찾기와 취향 불러오기를 같이
+      const [found, prefs] = await Promise.all([
+        searchPlace(input.place).catch((e) => { console.error(e); return undefined; }),
+        ctx.loadPreferences().catch(() => null),
+      ]);
+      const place = found?.[0] ?? null;
+      if (!place) {
+        ctx.evidence.push({ tool: "장소 기준 추천", summary: `'${input.place}' → 장소를 찾지 못함` });
+        return json({
+          error: found === null ? "PLACE_SEARCH_OFF" : "PLACE_NOT_FOUND",
+          message: "장소를 찾지 못함. 사용자가 말한 동네가 있으면 recommend_alternative_merchants 에 dong 을 넣어 찾고, 정확한 위치는 확인하지 못했다고 한 줄만 말할 것.",
+        });
+      }
+      const gu = (GU_LIST as readonly string[]).includes(place.gu ?? "") ? place.gu as Gu : null;
+      const base = {
+        category: input.category,
+        gu: gu ?? "서구" as Gu,
+        dong: place.dong,
+        at: { lat: place.lat, lng: place.lng },
+        maxDistanceM: 1500,
+        limit: 20,
+      };
+      let rows = await recommendAlternatives(ctx.db, { ...base, subType: input.sub_type ?? null });
+      let sameKind = Boolean(input.sub_type);
+      if (rows.length === 0 && input.sub_type) {
+        rows = await recommendAlternatives(ctx.db, { ...base, subType: null });
+        sameKind = false;
+      }
+      // 평소 취향: 결제 내역에서 자주 가는 세부 종류, 그 종류의 프랜차이즈 비율
+      const kinds = (prefs?.has_data ? prefs.favorite_kinds ?? [] : []).filter((k) => k.category_key === input.category);
+      const likedSub = new Set(kinds.map((k) => k.sub_type).filter(Boolean) as string[]);
+      const near = rows.filter((m) => m.distance_m != null); // 장소 기준 거리가 있는 곳만
+      const pool = near.length >= limit ? near : rows;
+      const score = (m: Merchant) => [
+        m.is_good_price ? 0 : 1,                                  // 착한가격업소 먼저
+        m.sub_type && likedSub.has(m.sub_type) ? 0 : 1,           // 평소 자주 가는 종류
+        m.is_franchise ? 1 : 0,                                   // 동네 가게
+        m.distance_m ?? 99_999,                                   // 가까운 순
+      ];
+      const ranked = [...pool].sort((a, b) => {
+        const x = score(a), y = score(b);
+        for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] - y[i];
+        return 0;
+      }).slice(0, limit);
+      remember(ctx, ranked);
+      ctx.evidence.push({
+        tool: "장소 기준 추천",
+        summary: `'${input.place}' → ${place.name}(${place.gu ?? ""} ${place.dong ?? ""}), ` +
+          `${rows[0]?.category_label ?? input.category}${input.sub_type ? `(${input.sub_type})` : ""} ${ranked.length}곳`,
+      });
+      return json({
+        place: { name: place.name, address: place.address, gu: place.gu, dong: place.dong },
+        other_candidates: (found ?? []).slice(1).map((p) => p.name),
+        ranking: ["같은 종류", "착한가격업소", "평소 취향", "동네 가게", "거리"],
+        same_kind_found: sameKind,
+        taste: kinds.length ? kinds.slice(0, 2).map((k) => ({ sub_type: k.sub_type, visits_per_month: k.visits_per_month, avg_amount_krw: k.avg_amount_krw })) : null,
+        merchants: forModel(ctx, ranked).map((m, i) => ({
+          rank: i + 1,
+          ...m,
+          matches_taste: Boolean(ranked[i].sub_type && likedSub.has(ranked[i].sub_type!)),
+        })),
+      });
+    },
+  });
+
   const forMe = betaZodTool({
     name: "recommend_for_me",
     description:
@@ -466,5 +546,5 @@ export function createTools(ctx: ToolContext) {
     },
   });
 
-  return [findNearby, recommend, searchByName, cashback, spending, rules, forMe, findPlace];
+  return [findNearby, recommend, searchByName, cashback, spending, rules, forMe, findPlace, nearPlace];
 }
