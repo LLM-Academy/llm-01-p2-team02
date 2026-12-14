@@ -16,13 +16,10 @@ const STATUS_TEXT = {
   unsupported: '이 브라우저는 위치 기능이 없어요.',
 } as const;
 
-/** 가게 상세: 지도(가게 + 내 위치) · 위치 고정 스위치 · 길찾기/지도 보기 버튼. */
+/** 가게 상세: 지도(가게 + 내 위치) · 위치 고정 스위치 · 길찾기(내 위치 -> 가게, 고정 위치를 켜면 고정 위치 -> 가게)/지도 보기 버튼. */
 export function MerchantLocation({ name, address, lat, lng, dong }: Props) {
   const { pos, fixed, setFixed, status, retry } = useLocation();
   const place = lat != null && lng != null ? { lat, lng } : null;
-  const route = place && pos
-    ? `https://map.kakao.com/link/from/${encodeURIComponent('내 위치')},${pos.lat},${pos.lng}/to/${encodeURIComponent(name)},${place.lat},${place.lng}`
-    : null;
 
   return (
     <>
@@ -39,10 +36,7 @@ export function MerchantLocation({ name, address, lat, lng, dong }: Props) {
         )}
       </p>
 
-      <MerchantMapButtons name={name} address={address} lat={lat} lng={lng} dong={dong} />
-      {route && (
-        <a className="btn route" href={route} target="_blank" rel="noopener noreferrer">내 위치에서 길찾기</a>
-      )}
+      <MerchantMapButtons name={name} address={address} lat={lat} lng={lng} dong={dong} from={pos} />
     </>
   );
 }

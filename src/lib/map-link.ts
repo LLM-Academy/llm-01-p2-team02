@@ -37,3 +37,18 @@ export function placeLink(name: string, address: string, hint: PlaceHint = {}): 
   if (hint.dong) q.set('dong', hint.dong);
   return `/api/place?${q.toString()}`;
 }
+
+/** 길찾기: '내 위치 -> 가게'.
+ *  - 출발 위치(from: 현재 위치 또는 시연용 고정 위치)를 알면 그 좌표를 출발지로 넣는다.
+ *  - 모르면 도착지만 넣는다. 카카오맵(앱·웹)이 사용자의 현재 위치를 출발지로 잡는다.
+ *  - 가게 좌표가 없으면 길찾기 주소를 만들 수 없으므로 null (화면은 '지도 보기' 로 대신 안내). */
+export function kakaoRouteUrl(
+  name: string,
+  to: { lat?: number | null; lng?: number | null },
+  from?: { lat: number; lng: number } | null,
+): string | null {
+  if (to.lat == null || to.lng == null) return null;
+  const dest = `${encodeURIComponent(name.trim())},${to.lat},${to.lng}`;
+  if (from) return `https://map.kakao.com/link/from/${encodeURIComponent('내 위치')},${from.lat},${from.lng}/to/${dest}`;
+  return `https://map.kakao.com/link/to/${dest}`;
+}
