@@ -52,3 +52,14 @@ export function kakaoRouteUrl(
   if (from) return `https://map.kakao.com/link/from/${encodeURIComponent('내 위치')},${from.lat},${from.lng}/to/${dest}`;
   return `https://map.kakao.com/link/to/${dest}`;
 }
+
+/** 길찾기를 카카오맵 앱으로 바로 여는 주소. 출발지(from)가 없으면 앱이 현재 위치를 출발지로 잡는다.
+ *  이동 수단은 도보(FOOT)로 시작한다(앱 안에서 자동차·대중교통으로 바꿀 수 있다). 가게 좌표가 없으면 null. */
+export function kakaoRouteAppUrl(
+  to: { lat?: number | null; lng?: number | null },
+  from?: { lat: number; lng: number } | null,
+): string | null {
+  if (to.lat == null || to.lng == null) return null;
+  const sp = from ? `sp=${from.lat},${from.lng}&` : '';
+  return `kakaomap://route?${sp}ep=${to.lat},${to.lng}&by=FOOT`;
+}
