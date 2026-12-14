@@ -12,7 +12,7 @@ function Row({ i, l, v, onClick }: { i: string; l: string; v?: string; onClick: 
 }
 
 export default function MyPage() {
-  const { S, set, openSheet, go } = useApp();
+  const { S, openSheet, go } = useApp();
   const t = stats(S.tx), ln = Object.values(S.links).filter(Boolean).length;
   const sh = (k: SheetKey) => () => openSheet(k);
   return (
@@ -39,9 +39,9 @@ export default function MyPage() {
         <div className="gap" />
         <section className="ml"><h4>데이터 및 서비스 관리</h4>
           <Row i="link" l="연동" v={ln + "곳"} onClick={sh("link")} />
-          <Row i="file" l="등록된 결제 데이터 관리" onClick={() => { set((d) => { d.tm.tab = "up"; }); go("/transactions"); }} />
           <Row i="bell" l="알림 설정" onClick={sh("nset")} />
           <Row i="shield" l="개인정보 및 보안" onClick={sh("security")} />
+          <Row i="share" l="앱 설치하고 공유하기" onClick={sh("install")} />
           <Row i="help" l="서비스 이용 안내" onClick={sh("guide")} />
           <Row i="headset" l="고객센터" onClick={sh("cs")} />
         </section>

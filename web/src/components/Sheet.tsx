@@ -8,9 +8,10 @@ import { applyCashback, cashback, dist, distLabel, fmt, maxCashback, merIc, p1, 
 import { LIVE } from "@/lib/merchantsApi";
 import { kakaoMarkerUrl, kakaoSearchUrl, placeLink } from "@/lib/mapLink";
 import { MerchantLocation } from "@/components/MerchantLocation";
-import { registerRows, useApp, type AppState } from "@/lib/appState";
+import { useApp, type AppState } from "@/lib/appState";
 import { Empty, Note } from "@/components/AppFrame";
-import { Icon, MapMark } from "@/components/Icon";
+import { AppIcon, Icon, MapMark } from "@/components/Icon";
+import { openOutside, promptInstall, useInstall, type InstallEnv } from "@/lib/install";
 import { MerchantRow, TxRow } from "@/components/parts";
 
 /** 시트 껍데기: 손잡이, 제목, 닫기, 본문, 아래 버튼 */
@@ -46,6 +47,36 @@ async function shareOut(title: string, text: string, url?: string): Promise<stri
   try { await navigator.clipboard.writeText([text, url].filter(Boolean).join("\n")); return "공유할 내용을 복사했어요. 원하는 곳에 붙여 넣으세요"; }
   catch { return "공유하지 못했어요. 다시 시도해 주세요"; }
 }
+/** 휴대폰 종류별 설치 순서 */
+const STEPS: Record<InstallEnv, string[]> = {
+  app: [],
+  kakao: ["아래 버튼을 눌러요. 안 열리면 카카오톡 메뉴나 공유 버튼에서 다른 브라우저를 골라요", "홈에 나오는 '설치'를 눌러요"],
+  inapp: ["화면 구석의 메뉴에서 '다른 브라우저로 열기'를 눌러요", "홈에 나오는 '설치'를 눌러요"],
+  ios: ["Safari에서 공유 버튼을 눌러요. 안 보이면 점 3개 버튼 안에 있어요", "'홈 화면에 추가'를 눌러요", "'추가'를 누르면 끝나요"],
+  android: ["브라우저의 메뉴 버튼(점 3개 또는 줄 3개)을 눌러요", "'앱 설치' 또는 '홈 화면에 추가'를 눌러요"],
+  pc: ["휴대폰으로 이 주소를 보내요", "휴대폰에서 열고 홈에 나오는 '설치'를 눌러요"],
+};
+function InstallSheet() {
+  const { closeSheet, showToast } = useApp();
+  const i = useInstall();
+  const env = i?.env ?? "pc", inside = env === "kakao" || env === "inapp";
+  const share = async () => {
+    const msg = await shareOut("챙겼슈?", "온통대전 캐시백, 놓친 게 있는지 챙겼슈?에서 확인해 보세요", window.location.origin);
+    if (msg) { closeSheet(); showToast(msg); }
+  };
+  const install = async () => { if (await promptInstall()) { closeSheet(); showToast("홈 화면에 챙겼슈?를 추가했어요"); } };
+  return (
+    <SheetShell title="앱 설치하고 공유하기" foot={<>
+      <button className={`btn ${inside || i?.canPrompt ? "sec" : "pri"}`} onClick={share}><Icon n="share" s={18} />주소 공유</button>
+      {i?.canPrompt && <button className="btn pri" onClick={install}>설치하기</button>}
+      {inside && <button className="btn pri" onClick={() => { if (!openOutside()) share(); }}>브라우저로 열기</button>}
+    </>}>
+      <div className="inst-h"><AppIcon s={56} /><div className="f1"><b>{env === "app" ? "앱으로 열려 있어요" : "홈 화면에 챙겼슈? 추가"}</b>
+        <small>{env === "app" ? "주소를 공유해서 다른 사람도 설치하게 해 보세요" : inside ? "이 앱 안에서는 설치할 수 없어요" : "앱 스토어 없이 바로 설치돼요"}</small></div></div>
+      {!i?.canPrompt && STEPS[env].length > 0 && <ol className="inst">{STEPS[env].map((s) => <li key={s}>{s}</li>)}</ol>}
+    </SheetShell>
+  );
+}
 const Rule = ({ t, children }: { t: string; children: ReactNode }) => <div className="rule"><b>{t}</b><p>{children}</p></div>;
 
 /** "a:결제id:가게id"면 그 결제 금액으로 예상 캐시백을 보여 줘요 */
@@ -64,7 +95,7 @@ function SheetBody() {
   const b = sheet.b ?? "";
   const t = stats(S.tx, 2026, S.an.m);
   const tog = (g: "ns", k: keyof AppState["ns"]) => set((d) => { d[g][k] = !d[g][k]; });
-  const toTm = (patch: Partial<AppState["tm"]>) => { set((d) => { Object.assign(d.tm, { tab: "list", f: "all", cat: "", u: "", q: "" }, patch); }); go("/transactions"); };
+  const toTm = (patch: Partial<AppState["tm"]>) => { set((d) => { Object.assign(d.tm, { f: "all", cat: "", u: "", q: "" }, patch); }); go("/transactions"); };
 
   switch (sheet.k) {
     case "region":
@@ -103,7 +134,7 @@ function SheetBody() {
         <button className="btn sec" onClick={() => { set((d) => { d.saved = sv ? d.saved.filter((x) => x !== m.id) : [...d.saved, m.id]; }); showToast(sv ? "저장을 해제했어요" : "저장한 가맹점에 담았어요"); }}>{sv ? "저장 해제" : "저장"}</button>
         <button className="btn sec" onClick={share}><Icon n="share" s={20} />공유</button>
         <a className="btn pri" href={placeLink(m.n, m.addr, { lat: m.lat, lng: m.lng, dong: m.dong })} target="_blank" rel="noopener noreferrer" onClick={() => naver(m.n, false)}><Icon n="map" s={20} />지도 보기</a></>}>
-        <div className="md-top"><span className="ico lg"><Icon n={merIc(m)} s={24} /></span><div className="f1"><b>{m.sub ? `${m.t}·${m.sub}` : m.t} · {distLabel(m)}</b><small className="t3">{m.addr ?? `대전 ${S.region}`}</small></div></div>
+        <div className="md-top"><span className="ico ico-l"><Icon n={merIc(m)} s={24} /></span><div className="f1"><b>{m.sub ? `${m.t}·${m.sub}` : m.t} · {distLabel(m)}</b><small className="t3">{m.addr ?? `대전 ${S.region}`}</small></div></div>
         <MerchantLocation id={m.id} name={m.n} lat={m.lat} lng={m.lng} />
         <div className="md-rate"><div><small className="t2">캐시백</small><b className="num o">{r}%</b>{m.good ? <span className="tag o">착한가격업소</span> : <span className="tag">일반 가맹점</span>}</div>
           <div><small className="t2">{won(amt)} 결제 시</small><b className="num">{won(cashback(amt, r))}</b><span className="tag">예상</span></div></div>
@@ -142,19 +173,6 @@ function SheetBody() {
       return <SheetShell title="카테고리 선택"><div className="opts" role="radiogroup">
         <Radio on={!S.tm.cat} l="전체" onClick={() => { set((d) => { d.tm.cat = ""; }); closeSheet(); }} />
         {CO.map((k) => <Radio key={k} on={S.tm.cat === k} l={CAT[k].n} onClick={() => { set((d) => { d.tm.cat = k; }); closeSheet(); }} />)}</div></SheetShell>;
-    case "upcat": {
-      const i = +b, r = S.up.rows[i];
-      return <SheetShell title="카테고리 수정"><p className="t2 sm" style={{ marginBottom: 12 }}>{r.n} · {won(r.a)}</p>
-        <div className="opts" role="radiogroup">{CO.map((k) => <Radio key={k} on={r.c === k} l={CAT[k].n} onClick={() => { set((d) => { d.up.rows[i].c = k; }); closeSheet(); }} />)}</div></SheetShell>;
-    }
-    case "dup": {
-      const D = S.up.rows.filter((r) => r.dup);
-      return <SheetShell title="중복된 내역이 있어요" foot={<>
-        <button className="btn sec" onClick={() => { set((d) => registerRows(d, false)); closeSheet(); }}>모두 등록</button>
-        <button className="btn pri" onClick={() => { set((d) => registerRows(d, true)); closeSheet(); }}>중복 빼고 등록</button></>}>
-        <p className="t2" style={{ marginBottom: 8 }}>이미 등록된 결제와 날짜·가게·금액이 같은 내역이 {D.length}건 있어요.</p>
-        <div style={{ margin: "0 -22px" }}>{D.map((r, i) => <div key={i} className="tx"><span className="ico"><Icon n={(CAT[r.c] || CAT.none).ic} s={18} /></span><div className="f1"><b>{r.n}</b><small className="num">{r.m}월 {r.d}일 · {won(r.a)}</small></div><span className="tag">중복</span></div>)}</div></SheetShell>;
-    }
     case "txon": {
       const x = S.tx.find((z) => z.id === b)!, r = rateOn(ruleOn(ymdOf(x.y, x.m, x.d)), S.utype, x.good, !!x.app), got = x.cbr ?? 0;
       return <SheetShell title={got ? "이미 캐시백을 받은 결제예요" : "온통대전으로 낸 결제예요"} foot={<button className="btn pri" onClick={closeSheet}>확인</button>}>
@@ -171,7 +189,7 @@ function SheetBody() {
     case "why": {
       const L = t.tx.filter((x) => x.c === "cafe");
       return <SheetShell title="답변 근거">
-        <p className="t2 sm" style={{ marginBottom: 6 }}>등록된 {S.an.m}월 결제 내역 중 &apos;카페&apos;로 분류된 {L.length}건을 썼어요.</p>
+        <p className="t2 sm" style={{ marginBottom: 6 }}>{S.an.m}월 결제 내역 중 &apos;카페&apos;로 분류된 {L.length}건을 썼어요.</p>
         <div style={{ margin: "0 -22px" }}>{L.map((x) => <TxRow key={x.id} x={x} />)}</div>
         <div className="calc"><span className="num">{L.map((x) => fmt(x.a)).join(" + ")} = {won(sum(L, (x) => x.a))}</span><br />놓친 예상 캐시백 <b>{won(sum(L, (x) => x.cbm ?? 0))}</b></div>
         <Note>가맹점에서 다른 카드로 낸 결제에 그날의 캐시백률을 적용했어요.</Note></SheetShell>;
@@ -192,7 +210,7 @@ function SheetBody() {
         <Note ic="shield">카드번호·계좌번호·인증서 비밀번호는 챙겼슈?가 받거나 저장하지 않아요. 연결을 해제하면 그 기관에서 불러온 내역이 지워져요.</Note></SheetShell>;
     case "security":
       return <SheetShell title="개인정보 및 보안">
-        <Rule t="결제 내역">내 결제 내역은 나만 볼 수 있어요. 파일로 올린 내역은 이 기기 안에서만 읽고 서버로 보내지 않아요.</Rule>
+        <Rule t="결제 내역">내 결제 내역은 나만 볼 수 있어요.</Rule>
         <Rule t="내 위치">가까운 가맹점을 찾을 때만 쓰고 저장하지 않아요.</Rule>
         <Rule t="AI 비서 대화">답을 만들 때 질문과 결제 요약이 AI 서버로 전달돼요. 대화는 작성 시점부터 7일이 지나면 자동으로 지워져요.</Rule></SheetShell>;
     case "guide":
@@ -209,6 +227,8 @@ function SheetBody() {
         <dl className="kv"><div><dt>이름</dt><dd>한결 님</dd></div>
           <div><dt>지역</dt><dd><button onClick={() => openSheet("region")}>대전 {S.region}<Icon n="right" s={16} w={2} /></button></dd></div>
           <div><dt>사용자 유형</dt><dd><button onClick={() => openSheet("utype")}>{S.utype}<Icon n="right" s={16} w={2} /></button></dd></div></dl></SheetShell>;
+    case "install":
+      return <InstallSheet />;
     case "share":
       return <SheetShell title="리포트 공유">
         <button className="trow" onClick={async () => {

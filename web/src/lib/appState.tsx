@@ -6,55 +6,38 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { fetchDemoTx } from "@/lib/demoData";
-import { hasSupabase } from "@/lib/supabase";
+import { hasSupabase, isLimited } from "@/lib/supabase";
 import { useRouter } from "next/navigation";
 import { type CatKey, type Tx, type UpKey } from "@/data/mockup";
-import { applyCashback, classifyU, route as routeQ, type AnswerKind, type TmFilter, type UpRow } from "@/lib/cashback";
+import { applyCashback, route as routeQ, type AnswerKind, type TmFilter } from "@/lib/cashback";
 import { fetchServerCashback } from "@/lib/cashbackApi";
 import { askAssistant, fetchPast, type AiReply, type AskResult, type PastQa } from "@/lib/assistantApi";
 
 /** 답: ai 가 있으면 AI 비서 서버의 답, 없으면 실패한 이유(err)와 앱 안 기본 안내(k) */
 export type ChatMsg = { r: "u"; t: string } | { r: "a"; k: AnswerKind; q?: string; ai?: AiReply; err?: string };
-export interface UpState { stage: "idle" | "parsing" | "review" | "done" | "error"; rows: UpRow[]; file: string; err: string; added: number; dup: number; prog: number; months: string }
 export interface AppState {
-  tx: Tx[]; /** 오늘(한국 시간 YYYY-MM-DD). 불러오기 전에는 빈 글자 */ today: string; /** 결제를 불러오는 중 */ loading?: boolean; saved: string[]; region: string; utype: string;
+  tx: Tx[]; /** 오늘(한국 시간 YYYY-MM-DD). 불러오기 전에는 빈 글자 */ today: string; /** 결제를 불러오는 중 */ loading?: boolean; /** 결제를 못 불러온 이유(있으면 다시 시도 안내) */ loadErr?: string; saved: string[]; region: string; utype: string;
   an: { tab: "month" | "cat" | "on"; m: number; onv: "cat" | "month" };
   cmp: { u?: UpKey | ""; sel: string };
   chat: ChatMsg[]; typing: boolean; /** 지난 7일 대화(최신순) */ past: PastQa[];
-  tm: TmFilter & { tab: "list" | "up"; search: boolean };
-  up: UpState;
+  tm: TmFilter & { search: boolean };
   nt: { f: "all" | "benefit" | "limit" | "rec" | "report"; read: Record<string, boolean> };
   ns: { missed: boolean; limit: boolean; rec: boolean; report: boolean; night: boolean };
   links: { on: boolean; card: boolean; bank: boolean };
 }
-export const freshUp = (): UpState => ({ stage: "idle", rows: [], file: "", err: "", added: 0, dup: 0, prog: 0, months: "" });
 export const fresh = (): AppState => ({
   tx: [], today: "", saved: [], region: "유성구", utype: "일반 사용자",
   an: { tab: "month", m: 12, onv: "cat" }, cmp: { sel: "" },
   chat: [], typing: false, past: [],
-  tm: { tab: "list", f: "all", cat: "", u: "", q: "", search: false }, up: freshUp(),
+  tm: { f: "all", cat: "", u: "", q: "", search: false },
   nt: { f: "all", read: { n3: true, n4: true } },
   ns: { missed: true, limit: true, rec: true, report: true, night: false },
   links: { on: true, card: false, bank: false },
 });
 
-/** 올린 파일의 결제를 결제 내역에 더해요. skip이면 중복은 빼요 */
-export function registerRows(d: AppState, skip: boolean) {
-  const L = d.up.rows.filter((r) => !(skip && r.dup));
-  const ms: Record<number, number> = {};
-  L.forEach((r, i) => {
-    ms[r.m] = (ms[r.m] || 0) + 1;
-    d.tx.push({ id: "u" + Date.now().toString(36) + i, y: r.y, m: r.m, d: r.d, h: r.h, n: r.n, c: r.c === "none" ? "life" : r.c,
-      u: classifyU(r.n, r.c), a: r.a, p: r.p, mc: false, mem: r.p === "on", x: "가맹점 정보 확인 전" });
-  });
-  d.tx = applyCashback(d.tx, d.utype);
-  d.up = { ...d.up, stage: "done", added: L.length, dup: skip ? d.up.rows.filter((r) => r.dup).length : 0,
-    months: Object.keys(ms).map((m) => `${m}월 ${ms[+m]}건`).join(" · ") + (ms[12] ? " · 12월 내역은 목록에 바로 보여요" : " · 12월이 아닌 내역은 그 달에 저장돼요") };
-}
-
 export type SheetKey =
-  | "region" | "utype" | "missed" | "cat" | "month" | "merchant" | "saved" | "rules" | "nset" | "tmcat" | "upcat"
-  | "dup" | "txon" | "txna" | "why" | "history" | "link" | "security" | "guide" | "cs" | "profile" | "share";
+  | "region" | "utype" | "missed" | "cat" | "month" | "merchant" | "saved" | "rules" | "nset" | "tmcat"
+  | "txon" | "txna" | "why" | "history" | "link" | "security" | "guide" | "cs" | "profile" | "share" | "install";
 export interface Toast { msg: string; naver?: { name: string; route: boolean } }
 
 interface Ctx {
@@ -64,6 +47,8 @@ interface Ctx {
   sheet: { k: SheetKey; b?: string } | null;
   openSheet: (k: SheetKey, b?: string) => void;
   closeSheet: () => void;
+  /** 결제 내역·규칙·지난 대화를 (다시) 불러와요 */
+  reload: () => void;
   toast: Toast | null;
   showToast: (msg: string) => void;
   naver: (name: string, route: boolean) => void;
@@ -76,13 +61,17 @@ const AppCtx = createContext<Ctx | null>(null);
 export function AppProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [S, setS] = useState<AppState>(() => ({ ...fresh(), loading: hasSupabase }));
-  /** 처음 열 때 결제 내역·규칙과 지난 대화를 불러와요 */
-  useEffect(() => {
-    let off = false;
-    fetchDemoTx().then((r) => { if (!off) setS((s) => (r ? { ...s, tx: applyCashback(r.tx, s.utype), today: r.today, an: { ...s.an, m: Number(r.today.slice(5, 7)) }, loading: false } : { ...s, loading: false })); });
-    fetchPast().then((past) => { if (!off) setS((s) => ({ ...s, past })); });
-    return () => { off = true; };
+  const load = useCallback((alive: () => boolean) => {
+    fetchDemoTx().catch(() => null).then((r) => {
+      if (!alive()) return;
+      setS((s) => (r ? { ...s, tx: applyCashback(r.tx, s.utype), today: r.today, an: { ...s.an, m: Number(r.today.slice(5, 7)) }, loading: false, loadErr: undefined }
+        : { ...s, loading: false, loadErr: !hasSupabase ? undefined : isLimited() ? "같은 와이파이에서 한꺼번에 많이 열었어요. 휴대폰 데이터로 바꾸거나 잠시 뒤에 다시 눌러 주세요" : "인터넷 연결을 확인하고 다시 눌러 주세요" }));
+    });
+    fetchPast().then((past) => { if (alive()) setS((s) => ({ ...s, past })); }, () => {});
   }, []);
+  /** 처음 열 때 한 번 불러와요 */
+  useEffect(() => { let off = false; load(() => !off); return () => { off = true; }; }, [load]);
+  const reload = useCallback(() => { setS((s) => ({ ...s, loading: true, loadErr: undefined })); load(() => true); }, [load]);
   /**
    * 받은·놓친 캐시백은 서버 계산(cashback_by_payment)으로 바꿔 끼워요. 결제를 불러온 뒤, 사용자 유형을 바꿀 때마다.
    * 서버 값이 오기 전이나 못 받으면 앱 안 계산(applyCashback) 값을 그대로 보여 줘요.
@@ -132,9 +121,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [router, showToast]);
 
   const value = useMemo<Ctx>(() => ({
-    S, set, sheet, openSheet: (k, b) => setSheet({ k, b }), closeSheet: () => setSheet(null),
+    S, set, sheet, openSheet: (k, b) => setSheet({ k, b }), closeSheet: () => setSheet(null), reload,
     toast, showToast, naver, ask, go, back,
-  }), [S, set, sheet, toast, showToast, naver, ask, go, back]);
+  }), [S, set, sheet, reload, toast, showToast, naver, ask, go, back]);
   return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>;
 }
 

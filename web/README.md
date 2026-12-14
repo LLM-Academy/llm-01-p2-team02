@@ -21,7 +21,7 @@ npm run dev   # http://localhost:3000 (휴대폰 화면 크기로 보는 걸 추
 | `/` | 이번 달 한도, 소비 요약, 받은·놓친 캐시백, 내 소비에 맞는 가맹점 |
 | `/analysis` | 월별·업종별 소비, 자주 가는 가게, 온통대전 사용 비율 |
 | `/assistant` | AI 비서. 구조와 쓰는 법은 `docs/ai-assistant-guide.md` |
-| `/transactions` | 결제 내역, 카드사 파일(CSV·엑셀) 올리기 |
+| `/transactions` | 결제 내역(달·결제수단·업종으로 거르기, 가게 이름으로 찾기) |
 | `/recommend/[결제 id]` | 결제한 가게와 근처 가맹점의 캐시백 비교, 지도. 배달 결제는 주문 안내 |
 | `/benefit` | 남은 한도, 남은 한도 사용 계획, 혜택 규칙 |
 | `/report` | 월간 소비 리포트와 공유 |
@@ -37,9 +37,17 @@ npm run dev   # http://localhost:3000 (휴대폰 화면 크기로 보는 걸 추
 | 캐시백률·월 한도 | `cashback_rules` (못 읽을 때만 `src/data/rules.ts`의 예비 값) |
 | AI 비서 | 서버 함수 `assistant`, 지난 대화는 `chat_messages`(7일 보관) |
 
-- 캐시백 계산은 `src/lib/cashback.ts`에 있어요. 팀 데이터, 챗봇 서버(`cashback_month`)와 같은 방식이에요.
+- 결제마다 받은·놓친 캐시백은 서버 함수 `cashback_by_payment`가 계산해요(`src/lib/cashbackApi.ts`). 서버 값이 오기 전이나 못 받을 때만 `src/lib/cashback.ts`의 예비 계산을 써요.
 - 걸어서 걸리는 시간은 직선거리를 1분에 80m로 나눈 어림값이에요.
-- 올린 카드사 파일은 브라우저 안에서만 읽고 서버로 보내지 않아요. 그래서 AI 비서 답에는 들어가지 않아요.
+
+## 휴대폰에 앱으로 설치
+
+앱 스토어 없이 홈 화면에 추가해서 써요. https 주소에서만 돼요.
+
+- 이름·아이콘: `src/app/manifest.ts`, `public/icon-*.png`, `public/apple-icon.png`
+- 링크 미리보기 그림: `src/app/opengraph-image.png`
+- 설치 안내: 홈 맨 위 한 줄(`InstallBar`)과 마이 → 앱 설치하고 공유하기(`lib/install.ts`)
+- 로그인 없는 접속은 한 와이파이(IP)에서 한 시간에 30번이 기본 한도예요(Supabase → Authentication → Rate Limits에서 바꿀 수 있어요). 넘으면 화면에 '다시 시도'가 나와요.
 
 ## 올리기 전 확인
 

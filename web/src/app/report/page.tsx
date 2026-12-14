@@ -9,7 +9,7 @@ import { Icon } from "@/components/Icon";
 import { BarChart } from "@/components/parts";
 
 export default function ReportPage() {
-  const { S, openSheet, ask } = useApp();
+  const { S, set, openSheet, ask } = useApp();
   const M = S.an.m, t = stats(S.tx, 2026, M), ms = monthsData(S.tx), top = t.cats[0], pot = t.pot, past = !!S.today && 202600 + M < Number(S.today.slice(0, 7).replace("-", ""));
   const fm = (t.cats.find((c) => c.k === "food")?.miss ?? 0) + (t.cats.find((c) => c.k === "cafe")?.miss ?? 0);
   if (!top) return <Screen label="월간 소비 리포트"><TopBar title="월간 소비 리포트" back /><div className="bd"><Empty ic="doc" t={S.loading ? "결제 내역을 불러오는 중이에요" : `${M}월 결제 내역이 없어요`} d="결제 내역이 있는 달을 골라 주세요." btn="달 바꾸기" onClick={() => openSheet("month")} /></div></Screen>;
@@ -27,9 +27,9 @@ export default function ReportPage() {
           <p className="t3 sm">{!pot ? "이 달은 받은 캐시백이 없어요." : t.missed ? `받을 수 있었던 ${won(pot)} 중 ${Math.round((t.got / pot) * 100)}%만 챙겼어요.` : "놓친 캐시백 없이 모두 챙겼어요."}</p>
         </section>
         <div className="gap" />
-        <section className="sec"><div className="sh"><h3>월별 소비 추이</h3><span className="t3 sm">최근 6개월</span></div><BarChart ms={ms} sel={M} /></section>
+        <section className="sec"><div className="sh"><h3>월별 소비 추이</h3><span className="t3 sm">최근 6개월</span></div><BarChart ms={ms} sel={M} onPick={(m) => set((d) => { d.an.m = m; })} /></section>
         <div className="gap" />
-        <section className="sec"><div className="sh"><h3>소비 요약</h3></div>
+        <section className="sec"><div className="sh"><h3>{M}월 소비 요약</h3></div>
           <dl className="kv"><div><dt>총 지출</dt><dd className="num">{won(t.total)}</dd></div><div><dt>가장 많이 소비한 업종</dt><dd>{CAT[top.k].n} <span className="t3 num">{won(top.v)}</span></dd></div><div><dt>온통대전 사용 비율</dt><dd className="num">{p1(t.on, t.total)}%</dd></div></dl>
         </section>
         <div className="gap" />

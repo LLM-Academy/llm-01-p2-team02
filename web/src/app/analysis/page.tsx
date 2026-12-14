@@ -109,7 +109,7 @@ function On({ S, t }: { S: AppState; t: Stats }) {
         <div className="sh"><h3>온통대전으로 결제했다면</h3></div>
         <div className="cmp2"><div><small className="t2">실제 받은 캐시백</small><b className="num">{won(t.got)}</b><span className="tag g">받음</span></div><div><small className="t2">놓친 예상 캐시백</small><b className="num o">{won(t.missed)}</b><span className="tag o">예상</span></div></div>
         <p className="t3 sm">온통대전 가맹점에서 다른 카드로 낸 결제 {t.candN}건({won(t.candSum)})을 월 한도 안에서 온통대전으로 냈다면 받았을 예상 금액이에요.</p>
-        <button className="btn sec" style={{ marginTop: 14, width: "100%" }} onClick={() => { set((d) => { Object.assign(d.tm, { tab: "list", f: "card", cat: "", u: "", q: "", ym: 202600 + d.an.m }); }); go("/transactions"); }}>혜택 비교할 결제 보기</button>
+        <button className="btn sec" style={{ marginTop: 14, width: "100%" }} onClick={() => { set((d) => { Object.assign(d.tm, { f: "card", cat: "", u: "", q: "", ym: 202600 + d.an.m }); }); go("/transactions"); }}>혜택 비교할 결제 보기</button>
       </section>
       <div className="gap" />
       <section className="sec">

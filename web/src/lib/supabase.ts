@@ -15,6 +15,9 @@ export const hasSupabase = !!(url && key);
 
 let client: SupabaseClient | null = null;
 let ready: Promise<SupabaseClient | null> | null = null;
+/** 한 인터넷 주소(같은 와이파이)에서 짧은 시간에 너무 많이 들어와 막혔는지 */
+let limited = false;
+export const isLimited = () => limited;
 
 /** 연결된 클라이언트. 설정이 없거나 익명 로그인이 안 되면 null */
 export function getSupabase(): Promise<SupabaseClient | null> {
@@ -27,9 +30,12 @@ export function getSupabase(): Promise<SupabaseClient | null> {
       const { error } = await client.auth.signInAnonymously();
       if (error) {
         console.warn("[supabase] 익명 로그인 실패 → 데이터를 못 불러와요:", error.message);
+        limited = error.status === 429;
+        ready = null; // 다시 시도할 수 있게 비워요
         return null;
       }
     }
+    limited = false;
     return client;
   })();
   return ready;

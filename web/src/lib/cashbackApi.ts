@@ -5,7 +5,7 @@
  * - 계산은 서버 한 곳에서만 해요. AI 비서의 소비 분석(spending_analysis)도 같은 계산을 써서 화면과 챗봇 숫자가 같아요.
  * - 서버는 원본 더미 데이터(hangyeol_transactions)를 복사하지 않고 그대로 읽어요. 결과의 ref 는 원본 결제 id(tx_id)라
  *   화면의 결제(id = tx_id)와 바로 맞춰요.
- * - 서버를 못 쓰면 null → 화면은 앱 안 계산(applyCashback) 값을 그대로 써요. 사용자가 올린 파일 결제도 앱 안 계산이에요.
+ * - 서버를 못 쓰면 null → 화면은 앱 안 계산(applyCashback) 값을 그대로 써요.
  */
 import { getSupabase } from "@/lib/supabase";
 

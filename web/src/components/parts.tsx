@@ -98,7 +98,7 @@ export function BarChart({ ms, sel, onPick, extra }: { ms: { m: number; v: numbe
           </button>
         ))}
       </div>
-      <div className="bc-x">{ms.map((x) => <span key={x.m} className={x.m === sel ? "on" : ""}>{x.m}월</span>)}</div>
+      <div className="bc-x">{ms.map((x) => <span key={x.m} className={`${x.m === sel ? "on" : ""}${onPick ? " pick" : ""}`} onClick={onPick ? () => onPick(x.m) : undefined}>{x.m}월</span>)}</div>
       {extra}
       <p className="bc-n">점선은 {base.length === ms.length ? "" : "지난 "}{base.length}개월 평균 {man(avg)}원</p>
     </div>

@@ -175,7 +175,7 @@ function Delivery({ tx }: { tx: Tx }) {
         </section>
       </div>
       <div className="cta" style={{ display: "flex", gap: 8 }}>
-        <button className="btn sec" onClick={() => { set((d) => { Object.assign(d.tm, { tab: "list", f: "all", cat: "", u: "", q: "배달", ym: tx.y * 100 + tx.m, search: true }); }); go("/transactions"); }}>배달 결제 보기</button>
+        <button className="btn sec" onClick={() => { set((d) => { Object.assign(d.tm, { f: "all", cat: "", u: "", q: "배달", ym: tx.y * 100 + tx.m, search: true }); }); go("/transactions"); }}>배달 결제 보기</button>
         <a className="btn pri" href="https://www.ddangyo.com" target="_blank" rel="noopener noreferrer">땡겨요 열기</a>
       </div>
     </Screen>

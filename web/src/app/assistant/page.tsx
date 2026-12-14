@@ -29,7 +29,7 @@ function Answer({ k, q, S }: { k: AnswerKind; q?: string; S: AppState }) {
         <div className="dc"><div className="rowb"><span className="t2">카페 총 지출</span><b className="num">{won(c.v)}</b></div><div className="rowb"><span className="t2">예상 추가 혜택</span><b className="num o">{won(c.miss)}</b></div><div className="rowb xs"><span className="t3" style={{ whiteSpace: "nowrap" }}>분석한 결제</span><span className="t3">{c.n}건 · 캐시백 받은 {c.onN}건</span></div></div>
         <p className="xs t3">가맹점에서 다른 카드로 낸 결제를 온통대전으로 냈다면 받았을 예상 금액이에요.</p>
         <div className="acts">
-          <Go onClick={() => { set((d) => { Object.assign(d.tm, { tab: "list", f: "all", cat: "cafe", u: "", q: "" }); }); go("/transactions"); }}>분석한 결제 내역 보기</Go>
+          <Go onClick={() => { set((d) => { Object.assign(d.tm, { f: "all", cat: "cafe", u: "", q: "" }); }); go("/transactions"); }}>분석한 결제 내역 보기</Go>
           <Go onClick={() => { set((d) => { d.cmp = { sel: "" }; }); const c = S.tx.filter((x) => x.u === "cafe" && x.p !== "on").sort((a, b) => b.m - a.m || b.d - a.d)[0]; if (c) go(`/recommend/${c.id}`); }}>주변 대체 가맹점 확인하기</Go>
           <Go onClick={() => openSheet("why")}>답변 근거 확인</Go>
         </div>
