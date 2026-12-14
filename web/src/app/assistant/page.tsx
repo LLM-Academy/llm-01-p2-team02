@@ -1,11 +1,16 @@
 "use client";
 
-/** AI 비서(챗봇). 질문 낱말로 답을 고르고, 숫자와 가맹점은 Supabase 데이터에서 가져와요. */
+/**
+ * AI 비서(챗봇). 질문은 AI 비서 서버(Supabase Edge Function `assistant`)로 보내요.
+ * 서버가 소비 분석·가맹점·캐시백 규칙을 DB에서 찾아 답하고, 답에 나온 가게를 카드로 같이 줘요.
+ * 서버를 못 쓰면(설정 없음·오류) 예전처럼 질문 낱말로 앱 안 답을 골라요.
+ */
 import { useEffect, useRef, useState } from "react";
 import { CAT, KWU, SUG, UPN, type UpKey } from "@/data/mockup";
 import { useNearMerchants } from "@/lib/merchantsApi";
 import { dist, p1, stats, UP_KEYS, won, type AnswerKind } from "@/lib/cashback";
 import { useApp, type AppState } from "@/lib/appState";
+import type { AiReply } from "@/lib/assistantApi";
 import { Screen, TabBar, TopBar } from "@/components/AppFrame";
 import { AppIcon, Icon } from "@/components/Icon";
 
@@ -59,6 +64,18 @@ function Answer({ k, q, S }: { k: AnswerKind; q?: string; S: AppState }) {
   }
 }
 
+/** AI 비서 서버의 답: 글 + 가게 카드 + 답변 근거 */
+function AiAnswer({ ai }: { ai: AiReply }) {
+  const { openSheet } = useApp();
+  const paras = ai.answer.split(/\n+/).map((x) => x.trim()).filter(Boolean);
+  return <>
+    {paras.map((t, i) => <p key={i}>{t}</p>)}
+    {ai.places.length > 0 && <div className="acts mer">{ai.places.map((x) =>
+      <button key={x.id} onClick={() => openSheet("merchant", x.id)}><span><b>{x.n}</b><small>{x.t}{x.d >= 0 ? ` · ${dist(x.d)}` : x.dong ? ` · ${x.dong}` : ""}</small></span><em className="num">캐시백 {x.r}%</em></button>)}</div>}
+    {ai.evidence.length > 0 && <details className="xs t3"><summary>답변 근거</summary>{ai.evidence.map((e, i) => <p key={i}>{e.tool}: {e.summary}</p>)}</details>}
+  </>;
+}
+
 export default function AssistantPage() {
   const { S, set, ask, openSheet, showToast } = useApp();
   const [q, setQ] = useState("");
@@ -75,7 +92,7 @@ export default function AssistantPage() {
         <div className="hello"><AppIcon s={44} /><h3>무엇을 챙겨드릴까요?</h3><p className="t2">소비 내역 분석부터 가맹점 찾기까지 물어보세요.</p></div>
         {S.chat.map((m, i) => m.r === "u"
           ? <div key={i} className="mu"><p>{m.t}</p></div>
-          : <div key={i} className="ma"><AppIcon s={28} /><div className="mab"><Answer k={m.k} q={m.q} S={S} /></div></div>)}
+          : <div key={i} className="ma"><AppIcon s={28} /><div className="mab">{m.ai ? <AiAnswer ai={m.ai} /> : <Answer k={m.k} q={m.q} S={S} />}</div></div>)}
         {S.typing
           ? <div className="ma"><AppIcon s={28} /><div className="mab typing" aria-label="답변 작성 중"><i /><i /><i /></div></div>
           : <div className="sug"><small className="t3">이런 것도 물어보세요</small>{SUG.map((s) => <button key={s} onClick={() => ask(s)}>{s}</button>)}</div>}

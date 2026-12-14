@@ -10,8 +10,10 @@ import { hasSupabase } from "@/lib/supabase";
 import { useRouter } from "next/navigation";
 import { type CatKey, type Tx, type UpKey } from "@/data/mockup";
 import { classifyU, route as routeQ, type AnswerKind, type TmFilter, type UpRow } from "@/lib/cashback";
+import { askAssistant, type AiReply } from "@/lib/assistantApi";
 
-export type ChatMsg = { r: "u"; t: string } | { r: "a"; k: AnswerKind; q?: string };
+/** 답: ai 가 있으면 AI 비서 서버의 답, 없으면 앱 안 규칙 답(k) */
+export type ChatMsg = { r: "u"; t: string } | { r: "a"; k: AnswerKind; q?: string; ai?: AiReply };
 export interface UpState { stage: "idle" | "parsing" | "review" | "done" | "error"; rows: UpRow[]; file: string; err: string; added: number; dup: number; prog: number; months: string }
 export interface AppState {
   tx: Tx[]; demo?: "supabase"; /** 더미를 불러오는 중 */ loading?: boolean; saved: string[]; region: string; utype: string;
@@ -83,6 +85,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [toast, setToast] = useState<Toast | null>(null);
   const tRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const typingRef = useRef(false);
+  const sRef = useRef(S);
+  useEffect(() => { sRef.current = S; }, [S]);
 
   const set = useCallback((fn: (d: AppState) => void) => setS((s) => { const d = structuredClone(s); fn(d); return d; }), []);
   const pop = useCallback((t: Toast, ms: number) => { setToast(t); clearTimeout(tRef.current); tRef.current = setTimeout(() => setToast(null), ms); }, []);
@@ -97,10 +101,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setS((s) => ({ ...s, chat: [...s.chat, { r: "u", t: q }], typing: true }));
     setSheet(null);
     if (window.location.pathname !== "/assistant") router.push("/assistant");
-    setTimeout(() => {
+    const done = (ai: AiReply | null) => {
       typingRef.current = false;
-      setS((s) => ({ ...s, typing: false, chat: [...s.chat, { r: "a", k: routeQ(q), q }] }));
-    }, 700);
+      setS((s) => ({ ...s, typing: false, chat: [...s.chat, { r: "a", k: routeQ(q), q, ...(ai ? { ai } : {}) }] }));
+    };
+    // AI 비서 서버에 묻고, 안 되면(설정 없음·오류) 앱 안 규칙 답으로
+    if (hasSupabase) {
+      askAssistant(q, { utype: sRef.current.utype, region: sRef.current.region }).then(done, () => done(null));
+    } else {
+      setTimeout(() => done(null), 700);
+    }
   }, [router]);
 
   const value = useMemo<Ctx>(() => ({
