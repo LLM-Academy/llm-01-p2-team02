@@ -68,15 +68,18 @@ AI 비서 화면은 `web/src/lib/assistantApi.ts`의 함수 하나만 부르면 
 ```ts
 import { askAssistant } from "@/lib/assistantApi";
 
-const reply = await askAssistant("나 대흥동 카페갈건데 추천해줘", { utype: "일반 사용자", region: "중구" });
-// reply = null 이면 실패(설정 없음·오류) → 화면은 기존 낱말 답을 보여 줌
-// reply.answer   : 답 글
-// reply.places   : 가게 카드(Place). 누르면 기존 가게 시트가 열림
-// reply.evidence : 답변 근거 [{ tool, summary }]
+const res = await askAssistant("나 대흥동 카페갈건데 추천해줘", { utype: "일반 사용자", region: "중구" });
+// res.err 가 있으면 실패(설정 없음·오류·하루 질문 수 초과). 사용자에게 보여 줄 이유 글이에요
+//   → 화면은 이유와 기본 안내, '다시 물어보기' 버튼을 보여 줌
+// res.ai.answer   : 답 글(**굵게**, '- ' 목록이 섞여 있어 화면에서 모양을 만들어 줌)
+// res.ai.places   : 가게 카드(Place). 누르면 기존 가게 시트가 열림
+// res.ai.evidence : 답변 근거 [{ tool, summary }]
+// res.ai.noLoc    : 가까운 곳을 물었는데 위치를 못 얻었으면 true
 ```
 
-- 처음 질문할 때 내 결제 내역이 비어 있으면 한결 더미 내역을 자동으로 한 번 넣어요.
-- 위치는 '시연용 고정 위치'가 켜져 있거나 이미 허용했을 때만 보내요. 새로 묻지 않고, 서버에 저장하지 않아요.
+- 질문할 때 서버의 내 결제 내역 건수가 앱과 다르면 한결 더미 내역을 다시 맞춰 넣어요(오늘까지의 결제만).
+- 위치는 고정 위치가 켜져 있거나 이미 허용했을 때 보내요. '주변·근처·가까운'을 물었을 때만 위치 권한을 새로 물어요. 서버에 저장하지 않아요.
+- 지난 대화는 `fetchPast()`로 7일 치를 읽어 '이전 대화'에 보여 줘요.
 
 소비 분석 숫자가 필요한 다른 화면에서는 이렇게 부를 수 있어요(선택).
 

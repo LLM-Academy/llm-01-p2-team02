@@ -26,10 +26,11 @@ export const placeRate = (p: { good?: boolean }, utype: string) => rateOn(ruleNo
 export const cashback = (amount: number, rate: number) => Math.round((amount * rate) / 100);
 
 /**
- * 결제마다 받은(cbr)·놓친(cbm) 캐시백을 채워요. 팀 데이터(hangyeol_transactions)와 같은 방식이고,
- * 2026-12-14에 일반 시민 기준 7~12월 합계가 데이터 값과 모두 같은 것을 확인했어요.
+ * 결제마다 받은(cbr)·놓친(cbm) 캐시백을 채워요. 팀 데이터(hangyeol_transactions)와 챗봇 서버(cashback_month)와 같은 방식이고,
+ * 2026-12-14에 일반 시민 기준 7~12월 결제가 데이터 값과 한 건도 다르지 않은 것을 확인했어요.
  * - 받은 캐시백: 온통대전 결제를 시간 순서대로, 그날의 월 한도까지 그날 요율로
- * - 놓친 캐시백: 가맹점에서 다른 카드로 낸 결제를, 온통대전으로 쓰고 남은 한도까지 시간 순서대로
+ * - 놓친 캐시백: 가맹점 결제를 모두 온통대전으로 냈을 때 받을 돈 - 받은 캐시백.
+ *   이때 앞선 카드 결제가 한도를 먼저 채워 뒤의 온통대전 결제가 한도 밖으로 밀리면, 그만큼을 바로 앞 카드 결제에서 빼요
  */
 export function applyCashback(txs: Tx[], utype: string): Tx[] {
   const at = (t: Tx) => ymdOf(t.y, t.m, t.d) + t.h;
@@ -37,14 +38,21 @@ export function applyCashback(txs: Tx[], utype: string): Tx[] {
   txs.forEach((t) => { const k = `${t.y}-${t.m}`; months.set(k, [...(months.get(k) ?? []), t]); });
   const out = new Map<string, { cbr: number; cbm: number }>();
   months.forEach((L) => {
-    const onAll = sum(L.filter((t) => t.p === "on" && t.mem), (t) => t.a);
-    let on = 0, card = 0;
-    [...L].sort((a, b) => at(a).localeCompare(at(b))).forEach((t) => {
+    const cards: { cbr: number; cbm: number }[] = [];
+    let on = 0, all = 0;
+    [...L].sort((a, b) => at(a).localeCompare(at(b)) || a.a - b.a).forEach((t) => {
+      const v = { cbr: 0, cbm: 0 };
+      out.set(t.id, v);
+      if (!t.mem) return;
       const rule = ruleOn(ymdOf(t.y, t.m, t.d)), rate = rateOn(rule, utype, t.good, !!t.app);
-      let cbr = 0, cbm = 0;
-      if (t.mem && t.p === "on") { const v = Math.max(0, Math.min(t.a, rule.monthlyLimit - on)); on += v; cbr = cashback(v, rate); }
-      else if (t.mem) { const v = Math.max(0, Math.min(t.a, rule.monthlyLimit - onAll - card)); card += v; cbm = cashback(v, rate); }
-      out.set(t.id, { cbr, cbm });
+      const room = (used: number) => Math.max(0, Math.min(t.a, rule.monthlyLimit - used)), ifAll = room(all);
+      all += ifAll;
+      if (t.p !== "on") { v.cbm = cashback(ifAll, rate); cards.push(v); return; }
+      const real = room(on);
+      on += real;
+      v.cbr = cashback(real, rate);
+      let cut = v.cbr - cashback(ifAll, rate);
+      for (let i = cards.length - 1; i >= 0 && cut > 0; i--) { const c = Math.min(cards[i].cbm, cut); cards[i].cbm -= c; cut -= c; }
     });
   });
   return txs.map((t) => ({ ...t, ...out.get(t.id) }));
