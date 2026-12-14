@@ -95,6 +95,8 @@ function On({ S, t }: { S: AppState; t: Stats }) {
   const { set, go } = useApp();
   if (!t.tx.length) return <NoMonth set={set} />;
   const ms = monthsData(S.tx, (s) => s.on), tot = monthsData(S.tx);
+  /** 그래프에서 누른 달로 화면 전체를 바꿔요. 월별 탭·리포트의 그래프와 같아요 */
+  const pick = (m: number) => set((d) => { d.an.m = m; });
   return (
     <>
       <section className="sec kf" style={{ paddingTop: 18 }}>
@@ -120,7 +122,7 @@ function On({ S, t }: { S: AppState; t: Stats }) {
         {S.an.onv === "month" ? (
           <>
             <p className="sub">결제 내역이 있는 달의 온통대전 결제 금액이에요.</p>
-            <BarChart ms={ms} sel={S.an.m} extra={<div className="bc-x bc-r">{ms.map((x) => { const T = tot.find((y) => y.m === x.m); return <span key={x.m} className="num">{p1(x.v, T ? T.v : 0)}%</span>; })}</div>} />
+            <BarChart ms={ms} sel={S.an.m} onPick={pick} extra={<div className="bc-x bc-r">{ms.map((x) => { const T = tot.find((y) => y.m === x.m); return <span key={x.m} className="num pick" onClick={() => pick(x.m)}>{p1(x.v, T ? T.v : 0)}%</span>; })}</div>} />
             <p className="t3 xs" style={{ marginTop: 6 }}>아랫줄 %는 그달 총 지출 중 온통대전 비율이에요.</p>
           </>
         ) : (
