@@ -48,7 +48,9 @@ AI 비서가 어떻게 만들어져 있는지, 화면에서 어떻게 쓰는지,
 |---|---|
 | `spending_analysis` | 한 달 소비 분석: 받은·놓친 캐시백, 남은 한도, 업종별, 자주 간 가게 |
 | `my_spending_preferences` | 소비 취향 요약(최근 90일) |
-| `load_sample_transactions` / `clear_sample_transactions` | 한결 더미 결제 내역을 로그인 사용자 내역으로 넣기 / 지우기 |
+| `payment_rows` | 분석할 결제의 입구. 사용자의 실제 결제가 있으면 그것, 없으면 **원본 더미 데이터 `hangyeol_transactions`를 그대로** 읽어요(복사하지 않음) |
+| `cashback_by_payment` | 결제 한 건마다 받은·놓친 캐시백. **앱 화면과 AI 비서가 모두 이 계산**을 써요 |
+| `load_sample_transactions` | 예전 복사 방식용. 지금은 아무것도 복사하지 않아요(예전 앱 호환용으로 이름만 남김) |
 | `nearby_merchants` | 내 주변 가맹점 |
 | `recommend_alternatives` | 대체 가맹점(팀원이 만든 함수) |
 
@@ -77,15 +79,15 @@ const res = await askAssistant("나 대흥동 카페갈건데 추천해줘", { u
 // res.ai.noLoc    : 가까운 곳을 물었는데 위치를 못 얻었으면 true
 ```
 
-- 질문할 때 서버의 내 결제 내역 건수가 앱과 다르면 한결 더미 내역을 다시 맞춰 넣어요(오늘까지의 결제만).
+- 서버는 원본 더미 데이터를 바로 읽어요. 사용자마다 복사본을 만들지 않아요.
 - 위치는 고정 위치가 켜져 있거나 이미 허용했을 때 보내요. '주변·근처·가까운'을 물었을 때만 위치 권한을 새로 물어요. 서버에 저장하지 않아요.
 - 지난 대화는 `fetchPast()`로 7일 치를 읽어 '이전 대화'에 보여 줘요.
 
 소비 분석 숫자가 필요한 다른 화면에서는 이렇게 부를 수 있어요(선택).
 
 ```ts
-await supabase.rpc("load_sample_transactions");           // 예시 데이터 넣기
-const { data } = await supabase.rpc("spending_analysis"); // 소비 분석 결과
+const { data } = await supabase.rpc("spending_analysis");      // 한 달 소비 분석
+const { data: rows } = await supabase.rpc("cashback_by_payment"); // 결제마다 받은·놓친 캐시백(ref = 원본 tx_id)
 ```
 
 ### 필요한 설정

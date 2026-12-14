@@ -10,6 +10,7 @@ import { hasSupabase } from "@/lib/supabase";
 import { useRouter } from "next/navigation";
 import { type CatKey, type Tx, type UpKey } from "@/data/mockup";
 import { applyCashback, classifyU, route as routeQ, type AnswerKind, type TmFilter, type UpRow } from "@/lib/cashback";
+import { fetchServerCashback } from "@/lib/cashbackApi";
 import { askAssistant, fetchPast, type AiReply, type AskResult, type PastQa } from "@/lib/assistantApi";
 
 /** 답: ai 가 있으면 AI 비서 서버의 답, 없으면 실패한 이유(err)와 앱 안 기본 안내(k) */
@@ -82,6 +83,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
     fetchPast().then((past) => { if (!off) setS((s) => ({ ...s, past })); });
     return () => { off = true; };
   }, []);
+  /**
+   * 받은·놓친 캐시백은 서버 계산(cashback_by_payment)으로 바꿔 끼워요. 결제를 불러온 뒤, 사용자 유형을 바꿀 때마다.
+   * 서버 값이 오기 전이나 못 받으면 앱 안 계산(applyCashback) 값을 그대로 보여 줘요.
+   */
+  const loaded = S.today !== "" && S.tx.length > 0;
+  useEffect(() => {
+    if (!loaded) return;
+    let off = false;
+    const utype = S.utype;
+    fetchServerCashback(utype).then((cb) => {
+      if (off || !cb) return;
+      setS((s) => (s.utype !== utype ? s : { ...s, tx: s.tx.map((t) => (cb.has(t.id) ? { ...t, ...cb.get(t.id)! } : t)) }));
+    });
+    return () => { off = true; };
+  }, [loaded, S.utype]);
   const [sheet, setSheet] = useState<Ctx["sheet"]>(null);
   const [toast, setToast] = useState<Toast | null>(null);
   const tRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
