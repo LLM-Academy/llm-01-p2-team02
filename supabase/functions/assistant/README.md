@@ -91,5 +91,5 @@ const { data, error } = await supabase.functions.invoke("assistant", {
 - 모델: `claude-opus-5-5`, effort `medium`. 안전 분류기 거절 시 서버 쪽 대체 모델 시도(`fallbacks: "default"`)를 켜 두었어요.
 - 지침(스킬)은 프롬프트 캐시를 써서 두 번째 질문부터 입력 비용이 줄어요.
 - 대화는 `chat_messages`에 저장되고 7일 뒤 자동으로 지워져요(DB 예약 작업). 위치는 저장하지 않아요.
-- 소비 분석은 DB 함수 `spending_analysis` 결과를 그대로 써요. 받은·놓친 캐시백, 월 한도, 업종(팀의 19개 업종)이 소비 분석 화면과 같아요. 예시 데이터는 앱이 `supabase.rpc('load_sample_transactions')`로 넣고, 답에는 "예시 데이터 기준"이라고 밝혀요.
+- 소비 분석은 DB 함수 `spending_analysis` 결과를 그대로 써요. 받은·놓친 캐시백, 월 한도, 업종(팀의 19개 업종)이 소비 분석 화면과 같아요. 실제 결제 내역이 없는 사용자는 원본 더미 데이터(`hangyeol_transactions`)를 그대로 분석하고, 답에는 "예시 데이터 기준"이라고 밝혀요.
 - 온통대전 충전·발급·고객센터 안내는 `skills/chaenggyeosyu/ontong-guide.md`(공식 누리집 2026-12-11 확인분)에 있는 내용만 답해요. 충전 한도·지급 시점처럼 확인하지 못한 것은 고객센터·누리집으로 안내해요.

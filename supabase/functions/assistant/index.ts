@@ -4,7 +4,7 @@
 //   헤더: Authorization: Bearer <로그인(익명 포함) 사용자의 access token>
 //   본문: { mode?: "chat" | "suggestions", message, location?: { lat, lng }, user_type?, region_gu? }
 //   소비 분석은 DB 함수 spending_analysis 결과를 그대로 쓴다(소비 분석 화면과 같은 숫자).
-//   예시 데이터는 앱이 rpc('load_sample_transactions') 로 사용자 결제 내역에 넣는다.
+//   실제 결제 내역이 없는 사용자는 원본 더미 데이터(hangyeol_transactions)를 그대로 분석한다(payment_rows).
 //   응답(chat): { answer, places: PlaceCard[], evidence: Evidence[] }
 //   응답(suggestions): { greeting, suggestions: { label, message }[] }
 //
