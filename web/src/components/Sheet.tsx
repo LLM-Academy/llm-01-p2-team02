@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CAT, CO, GU, UT, type CatKey, type Place } from "@/data/mockup";
 import { rateOn, ruleNow, ruleOn, ymdOf } from "@/data/rules";
-import { applyCashback, cashback, dist, distLabel, fmt, maxCashback, merIc, p1, placeRate, stats, sum, won } from "@/lib/cashback";
+import { applyCashback, cashback, dist, distLabel, fmt, maxCashback, merIc, p1, placeRate, stats, sum, won, wd } from "@/lib/cashback";
 import { LIVE } from "@/lib/merchantsApi";
 import { kakaoMarkerUrl, kakaoSearchUrl } from "@/lib/mapLink";
 import { PlaceLink } from "@/components/MapLink";
@@ -195,13 +195,26 @@ function SheetBody() {
         <div className="calc"><span className="num">{L.map((x) => fmt(x.a)).join(" + ")} = {won(sum(L, (x) => x.a))}</span><br />놓친 예상 캐시백 <b>{won(sum(L, (x) => x.cbm ?? 0))}</b></div>
         <Note>가맹점에서 다른 카드로 낸 결제에 그날의 캐시백률을 적용했어요.</Note></SheetShell>;
     }
-    case "history":
+    case "history": {
+      const hm = (d: Date) => `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
       return <SheetShell title="이전 대화">
-        {S.past.length ? S.past.map((h) => { const t = new Date(h.at); return (
-          <button key={h.id} className="trow" onClick={() => { set((d) => { d.chat.push({ r: "u", t: h.q }, { r: "a", k: "none", q: h.q, ai: { answer: h.a, places: [], evidence: [] } }); }); closeSheet(); }}>
-            <Icon n="chat" s={20} /><div className="f1"><b>{h.q}</b><small>{t.getMonth() + 1}월 {t.getDate()}일 {String(t.getHours()).padStart(2, "0")}:{String(t.getMinutes()).padStart(2, "0")}</small></div><Icon n="right" s={16} w={2} /></button>); })
+        {S.past.length ? S.past.map((c) => {
+          const a = new Date(c.start), b = new Date(c.end), same = hm(a) === hm(b);
+          const day = `${a.getMonth() + 1}월 ${a.getDate()}일 (${wd(a.getFullYear(), a.getMonth() + 1, a.getDate())}) ${hm(a)}`;
+          const on = !!S.conv && c.id === S.conv;
+          return (
+            <button key={c.id} className="trow" onClick={() => {
+              set((d) => {
+                d.chat = c.msgs.flatMap((m) => [{ r: "u" as const, t: m.q }, { r: "a" as const, k: "none" as const, q: m.q, ai: { answer: m.a, places: [], evidence: [] } }]);
+                d.conv = c.legacy ? "" : c.id; // 예전 기록은 번호가 없어서 이어 물으면 새 채팅창으로 저장돼요
+              });
+              closeSheet();
+            }}>
+              <Icon n="chat" s={20} /><div className="f1"><b>{day}{on ? " · 지금 대화" : ""}</b><small>질문 {c.msgs.length}개{same ? "" : ` · ${hm(b)}까지`}</small></div><Icon n="right" s={16} w={2} /></button>);
+        })
           : <Empty ic="chat" t="지난 대화가 없어요" d="AI 비서에게 물어보면 여기에 7일 동안 남아요." />}
-        <Note ic="clock">대화는 작성 시점부터 7일 동안 보관되고, 그 뒤에는 자동으로 지워져요.</Note></SheetShell>;
+        <Note ic="clock">대화는 채팅창별로 묶여 7일 동안 보관되고, 그 뒤에는 자동으로 지워져요.</Note></SheetShell>;
+    }
     case "link":
       return <SheetShell title="연동">
         <p className="t2 sm" style={{ marginBottom: 10 }}>카드·계좌 연결은 기관마다 따로 동의를 받아요. 연결된 결제 내역을 불러와요.</p>

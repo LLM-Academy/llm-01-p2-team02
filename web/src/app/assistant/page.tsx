@@ -108,7 +108,7 @@ export default function AssistantPage() {
     <Screen label="AI 비서">
       <TopBar title="AI 비서" right={<span className="rt">
         <button className="ib" onClick={wait(() => openSheet("history"))} aria-label="이전 대화"><Icon n="history" /></button>
-        <button className="ib" onClick={wait(() => { set((d) => { d.chat = []; }); showToast("새 대화를 시작했어요"); })} aria-label="새 대화"><Icon n="newchat" /></button>
+        <button className="ib" onClick={wait(() => { set((d) => { d.chat = []; d.conv = ""; }); showToast("새 대화를 시작했어요"); })} aria-label="새 대화"><Icon n="newchat" /></button>
       </span>} />
       <div className="bd chat" aria-live="polite" ref={bd}>
         <div className="hello"><AppIcon s={44} /><h3>무엇을 챙겨드릴까요?</h3><p className="t2">소비 내역 분석부터 가맹점 찾기까지 물어보세요.</p></div>
