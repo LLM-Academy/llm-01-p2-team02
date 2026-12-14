@@ -36,6 +36,7 @@ supabase/seed/geocode_cache.csv
 supabase/seed/keyword_matches.csv
 supabase/seed/kakao_extra_coords.csv
 supabase/seed/merchants_seed.local*.csv
+supabase/seed/kakao_alive_cache.csv
 
 # Python 캐시
 __pycache__/
