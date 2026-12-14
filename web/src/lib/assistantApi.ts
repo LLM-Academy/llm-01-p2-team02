@@ -3,15 +3,12 @@
 /**
  * AI 비서 서버(Supabase Edge Function `assistant`) 연결.
  * - 답·숫자·가맹점은 서버의 Claude 가 DB 도구(소비 분석 spending_analysis, 대체 가맹점, 캐시백 규칙)로 만들어요.
- * - 서버가 내 결제 내역을 보려면 결제 내역 표(transactions)에 내 내역이 있어야 해요.
- *   그래서 질문할 때 화면의 결제 건수와 다르면 rpc('load_sample_transactions')로 오늘까지의 한결 내역을 다시 넣어요.
- *   (날이 바뀌면 건수가 늘어서 자동으로 맞춰져요.)
+ * - 서버는 내 실제 결제 내역이 없으면 원본 더미 데이터(hangyeol_transactions)를 그대로 분석해요. 복사하지 않아요.
  * - 위치는 서버에 저장하지 않아요. '시연용 고정 위치'가 켜져 있거나 위치 권한을 이미 허용했을 때만 보내요(새로 묻지 않음).
  * - 실패하면 이유(err)를 돌려줘요 → 화면은 이유와 함께 앱 안 기본 안내를 보여 줘요.
  */
 import { U2C, UPN, type Place, type UpKey } from "@/data/mockup";
 import { LIVE } from "@/lib/merchantsApi";
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabase } from "@/lib/supabase";
 import { FIXED_KEY, FIXED_LOCATION } from "@/lib/useLocation";
 
@@ -67,17 +64,6 @@ async function findLocation(near: boolean): Promise<{ lat: number; lng: number }
   }
 }
 
-/** 서버의 내 결제 내역을 지금까지의 한결 내역과 맞춰요. 건수가 같으면 아무것도 안 해요 */
-async function syncSample(sb: SupabaseClient): Promise<void> {
-  const [mine, all] = await Promise.all([
-    sb.from("transactions").select("id", { count: "exact", head: true }),
-    sb.from("hangyeol_transactions_geo").select("tx_id", { count: "exact", head: true }).lte("approved_at", new Date().toISOString()).gt("amount", 0),
-  ]);
-  if (mine.error) { console.warn("[assistant] 결제 내역 확인 실패:", mine.error.message); return; }
-  if ((mine.count ?? 0) > 0 && (all.error || mine.count === all.count)) return;
-  const { error } = await sb.rpc("load_sample_transactions");
-  if (error) console.warn("[assistant] 결제 내역 맞추기 실패:", error.message);
-}
 
 const TIMEOUT_MS = 60_000;
 const BUSY = "AI 비서가 잠시 응답하지 않아요. 조금 뒤에 다시 물어봐 주세요.";
@@ -107,7 +93,6 @@ export async function fetchPast(): Promise<PastQa[]> {
 export async function askAssistant(message: string, opts: { utype: string; region: string }): Promise<AskResult> {
   const sb = await getSupabase();
   if (!sb) return { err: BUSY };
-  await syncSample(sb);
   const near = NEAR.test(message), location = await findLocation(near);
   const { data, error } = await sb.functions.invoke("assistant", {
     timeout: TIMEOUT_MS,

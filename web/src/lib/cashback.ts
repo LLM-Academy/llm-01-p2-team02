@@ -26,7 +26,9 @@ export const placeRate = (p: { good?: boolean }, utype: string) => rateOn(ruleNo
 export const cashback = (amount: number, rate: number) => Math.round((amount * rate) / 100);
 
 /**
- * 결제마다 받은(cbr)·놓친(cbm) 캐시백을 채워요. 팀 데이터(hangyeol_transactions)와 챗봇 서버(cashback_month)와 같은 방식이고,
+ * [예비 계산] 결제마다 받은(cbr)·놓친(cbm) 캐시백을 채워요.
+ * 실제 값은 서버(cashback_by_payment)가 계산해서 appState 가 바꿔 끼워요(cashbackApi.ts).
+ * 이 함수는 서버 값이 오기 전, 서버를 못 쓸 때, 사용자가 올린 파일 결제에만 쓰여요. 계산 방식은 서버·팀 데이터(hangyeol_transactions)와 같고,
  * 2026-12-14에 일반 시민 기준 7~12월 결제가 데이터 값과 한 건도 다르지 않은 것을 확인했어요.
  * - 받은 캐시백: 온통대전 결제를 시간 순서대로, 그날의 월 한도까지 그날 요율로
  * - 놓친 캐시백: 가맹점 결제를 모두 온통대전으로 냈을 때 받을 돈 - 받은 캐시백.
