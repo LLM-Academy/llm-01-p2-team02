@@ -1,7 +1,7 @@
 # AI 비서(챗봇) 안내서
 
 AI 비서가 어떻게 만들어져 있는지, 화면에서 어떻게 쓰는지, 화면 작업을 할 때 무엇을 조심해야 하는지 정리한 문서예요.
-(작성: 2026-12-14 · 서버 코드는 `feat/ai-assistant` 브랜치, 화면 연결은 `feat/assistant-ui` 브랜치)
+(작성: 2026-12-14 · 서버 코드는 `supabase/functions`, DB는 `supabase/migrations`, 화면은 `web/`)
 
 ---
 
@@ -50,7 +50,6 @@ AI 비서가 어떻게 만들어져 있는지, 화면에서 어떻게 쓰는지,
 | `my_spending_preferences` | 소비 취향 요약(최근 90일) |
 | `payment_rows` | 분석할 결제의 입구. 사용자의 실제 결제가 있으면 그것, 없으면 **원본 더미 데이터 `hangyeol_transactions`를 그대로** 읽어요(복사하지 않음) |
 | `cashback_by_payment` | 결제 한 건마다 받은·놓친 캐시백. **앱 화면과 AI 비서가 모두 이 계산**을 써요 |
-| `load_sample_transactions` | 예전 복사 방식용. 지금은 아무것도 복사하지 않아요(예전 앱 호환용으로 이름만 남김) |
 | `nearby_merchants` | 내 주변 가맹점 |
 | `recommend_alternatives` | 대체 가맹점(팀원이 만든 함수) |
 
