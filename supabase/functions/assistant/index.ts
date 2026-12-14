@@ -41,6 +41,8 @@ const RequestBody = z.object({
     .nullish(),
   user_type: z.enum(USER_TYPES).nullish(),
   region_gu: z.enum(GU_LIST).nullish(),
+  // 채팅창 번호. 같은 채팅창의 대화만 기억한다. 없으면(예전 앱) 최근 7일 대화를 기억한다
+  conversation_id: z.string().uuid().nullish(),
 });
 
 function reply(status: number, body: unknown) {
@@ -111,11 +113,14 @@ Deno.serve(async (req) => {
 
   // 4. 최근 7일 대화 불러오기 (오래된 것부터)
   const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
-  const { data: historyRows, error: historyError } = await db
+  const conversationId = body.conversation_id ?? null;
+  let historyQuery = db
     .from("chat_messages")
     .select("id, role, content")
     .eq("user_id", userId)
-    .gte("created_at", weekAgo)
+    .gte("created_at", weekAgo);
+  if (conversationId) historyQuery = historyQuery.eq("conversation_id", conversationId);
+  const { data: historyRows, error: historyError } = await historyQuery
     // 질문과 답은 한 번에 저장돼 시각(created_at)이 같다 → 저장 순서(id)로 한 번 더 정렬해야 질문 → 답 순서가 지켜진다
     .order("created_at", { ascending: false })
     .order("id", { ascending: false })
@@ -193,8 +198,8 @@ Deno.serve(async (req) => {
 
   // 7. 대화 저장 (질문 원문과 답만. 위치·앱 정보는 저장하지 않는다)
   const { error: saveError } = await db.from("chat_messages").insert([
-    { user_id: userId, role: "user", content: message },
-    { user_id: userId, role: "assistant", content: answer },
+    { user_id: userId, role: "user", content: message, conversation_id: conversationId },
+    { user_id: userId, role: "assistant", content: answer, conversation_id: conversationId },
   ]);
   if (saveError) console.error("대화 저장 실패", saveError.message);
 

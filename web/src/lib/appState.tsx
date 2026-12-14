@@ -11,7 +11,7 @@ import { useRouter } from "next/navigation";
 import { type CatKey, type Tx, type UpKey } from "@/data/mockup";
 import { applyCashback, route as routeQ, type AnswerKind, type TmFilter } from "@/lib/cashback";
 import { fetchServerCashback } from "@/lib/cashbackApi";
-import { askAssistant, fetchPast, type AiReply, type AskResult, type PastQa } from "@/lib/assistantApi";
+import { askAssistant, fetchPast, newConvId, type AiReply, type AskResult, type PastConv } from "@/lib/assistantApi";
 
 /** 답: ai 가 있으면 AI 비서 서버의 답, 없으면 실패한 이유(err)와 앱 안 기본 안내(k) */
 export type ChatMsg = { r: "u"; t: string } | { r: "a"; k: AnswerKind; q?: string; ai?: AiReply; err?: string };
@@ -19,7 +19,7 @@ export interface AppState {
   tx: Tx[]; /** 오늘(한국 시간 YYYY-MM-DD). 불러오기 전에는 빈 글자 */ today: string; /** 결제를 불러오는 중 */ loading?: boolean; /** 결제를 못 불러온 이유(있으면 다시 시도 안내) */ loadErr?: string; saved: string[]; region: string; utype: string;
   an: { tab: "month" | "cat" | "on"; m: number; onv: "cat" | "month" };
   cmp: { u?: UpKey | ""; sel: string };
-  chat: ChatMsg[]; typing: boolean; /** 지난 7일 대화(최신순) */ past: PastQa[];
+  chat: ChatMsg[]; typing: boolean; /** 지금 채팅창 번호(첫 질문 때 만들어요. 빈 글자면 아직 없음) */ conv: string; /** 지난 7일 채팅창(최신순) */ past: PastConv[];
   tm: TmFilter & { search: boolean };
   nt: { f: "all" | "benefit" | "limit" | "rec" | "report"; read: Record<string, boolean> };
   ns: { missed: boolean; limit: boolean; rec: boolean; report: boolean; night: boolean };
@@ -28,7 +28,7 @@ export interface AppState {
 export const fresh = (): AppState => ({
   tx: [], today: "", saved: [], region: "유성구", utype: "일반 사용자",
   an: { tab: "month", m: 12, onv: "cat" }, cmp: { sel: "" },
-  chat: [], typing: false, past: [],
+  chat: [], typing: false, conv: "", past: [],
   tm: { f: "all", cat: "", u: "", q: "", search: false },
   nt: { f: "all", read: { n3: true, n4: true } },
   ns: { missed: true, limit: true, rec: true, report: true, night: false },
@@ -108,15 +108,23 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setS((s) => ({ ...s, chat: [...s.chat, { r: "u", t: q }], typing: true }));
     setSheet(null);
     if (window.location.pathname !== "/assistant") router.push("/assistant");
+    const conv = sRef.current.conv || newConvId();
+    if (!sRef.current.conv) setS((s) => ({ ...s, conv }));
     const done = (res: AskResult) => {
       typingRef.current = false;
-      setS((s) => ({
-        ...s, typing: false, chat: [...s.chat, { r: "a", k: routeQ(q), q, ...res }],
-        past: "ai" in res ? [{ id: `n${Date.now()}`, q, a: res.ai.answer, at: new Date().toISOString() }, ...s.past] : s.past,
-      }));
+      setS((s) => {
+        // 이전 대화: 지금 채팅창 칸에 질문·답을 더하고 맨 위로
+        let past = s.past;
+        if ("ai" in res) {
+          const now = new Date().toISOString(), qa = { q, a: res.ai.answer };
+          const cur = past.find((c) => c.id === conv);
+          past = [cur ? { ...cur, end: now, msgs: [...cur.msgs, qa] } : { id: conv, start: now, end: now, msgs: [qa] }, ...past.filter((c) => c.id !== conv)];
+        }
+        return { ...s, typing: false, chat: [...s.chat, { r: "a", k: routeQ(q), q, ...res }], past };
+      });
     };
     // AI 비서 서버에 묻고, 안 되면 이유와 함께 앱 안 기본 안내로
-    askAssistant(q, { utype: sRef.current.utype, region: sRef.current.region })
+    askAssistant(q, { utype: sRef.current.utype, region: sRef.current.region, conv })
       .then(done, () => done({ err: "AI 비서에 연결하지 못했어요. 인터넷 연결을 확인해 주세요." }));
   }, [router, showToast]);
 
