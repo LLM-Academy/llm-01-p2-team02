@@ -17,6 +17,8 @@ export interface Merchant {
   is_good_price: boolean;
   is_location_approx: boolean;
   distance_m: number | null;
+  lat: number | null; // 가게 좌표(지도 보기용). 함수가 주지 않으면 null
+  lng: number | null;
 }
 
 export interface LatLng {
@@ -51,6 +53,8 @@ function toMerchant(row: any): Merchant {
     is_good_price: Boolean(row.is_good_price),
     is_location_approx: Boolean(row.is_location_approx),
     distance_m: row.distance_m ?? null,
+    lat: row.lat ?? null,
+    lng: row.lng ?? null,
   };
 }
 
@@ -104,6 +108,25 @@ export async function recommendAlternatives(
   return dedupeMerchants<Merchant>((data ?? []).map(toMerchant)).slice(0, limit);
 }
 
+/**
+ * 동 이름 → 구. 가맹점이 가장 많은 구를 고른다.
+ * 대동(동구·유성구)처럼 두 구에 같은 이름이 있으면 ambiguous 에 다른 구를 담는다. 모르는 동이면 null.
+ */
+export async function guOfDong(db: SupabaseClient, dong: string): Promise<{ gu: Gu; dong: string; ambiguous: Gu[] } | null> {
+  const name = dong.trim().replace(/\s+/g, "");
+  const candidates = name.endsWith("동") || name.endsWith("가") ? [name] : [name, `${name}동`];
+  for (const d of candidates) {
+    const { data, error } = await db.from("merchant_places").select("gu").eq("dong", d).limit(2000);
+    if (error) throw new Error(`동 찾기 실패: ${error.message}`);
+    if (!data?.length) continue;
+    const counts = new Map<string, number>();
+    for (const r of data) counts.set(r.gu as string, (counts.get(r.gu as string) ?? 0) + 1);
+    const sorted = [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([g]) => g as Gu);
+    return { gu: sorted[0], dong: d, ambiguous: sorted.slice(1) };
+  }
+  return null;
+}
+
 /** 가게 이름으로 온통대전 가맹점 찾기. 띄어쓰기가 달라도 찾도록 한 번 더 시도한다. */
 export async function searchMerchantsByName(
   db: SupabaseClient,
@@ -113,11 +136,10 @@ export async function searchMerchantsByName(
   const limit = opts.limit ?? 8;
   const escape = (s: string) => s.replace(/[\\%_]/g, (c) => `\\${c}`);
   const run = async (pattern: string) => {
+    // merchant_places: 온통대전 가맹점(영업 중)만 담은 팀 뷰. 좌표(lat, lng)도 숫자로 준다
     let q = db
-      .from("merchants")
-      .select("id, name, address, gu, dong, category_key, sub_type, is_franchise, is_good_price, is_location_approx")
-      .eq("is_onnuri", true)
-      .eq("is_active", true)
+      .from("merchant_places")
+      .select("id, name, address, gu, dong, category_key, category_label, sub_type, is_franchise, is_good_price, is_location_approx, lat, lng")
       .ilike("name", pattern)
       .limit(limit * 2);
     if (opts.gu) q = q.eq("gu", opts.gu);

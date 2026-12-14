@@ -70,3 +70,57 @@ export async function loadSpendingAnalysis(
   }
   return data as SpendingAnalysis;
 }
+
+/** my_spending_preferences 결과 중 비서가 쓰는 부분 */
+export interface FavoritePlace {
+  merchant_name: string;
+  merchant_id: number | null;
+  is_ontong_merchant: boolean;
+  is_good_price: boolean;
+  is_franchise: boolean;
+  via_delivery_app: boolean;
+  category_key: string | null;
+  category_label: string | null;
+  sub_type: string | null;
+  gu: string | null;
+  dong: string | null;
+  likely_gu: string | null; // 주소를 모르는 가게는 주로 가는 시간대의 동네로 추정
+  likely_dong: string | null;
+  visits_per_month: number;
+  avg_amount_krw: number;
+  monthly_spend_krw: number;
+  monthly_not_ontong_krw: number;
+  ontong_share_percent: number;
+  usual_time: string;
+}
+export interface SpendingPreferences {
+  has_data: boolean;
+  message?: string;
+  period?: { from: string; to: string; days: number };
+  monthly_spend_krw?: number;
+  home_area?: { gu: string; dong: string; count: number; share_percent: number }[];
+  area_by_time?: { slot: string; gu: string; dong: string }[];
+  franchise_share_percent?: number;
+  time_pattern?: { slot: string; count: number }[];
+  favorite_kinds?: {
+    category_key: string | null; category_label: string | null; sub_type: string | null;
+    visits_per_month: number; avg_amount_krw: number; monthly_spend_krw: number;
+    share_percent: number; franchise_percent: number; usual_time: string;
+  }[];
+  favorite_places?: FavoritePlace[];
+  notes?: string[];
+}
+
+/** 로그인한 사용자 본인의 소비 취향 요약(DB 함수 my_spending_preferences). 못 불러오면 null */
+export async function loadSpendingPreferences(userToken: string, days = 90): Promise<SpendingPreferences | null> {
+  const userDb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
+    global: { headers: { Authorization: `Bearer ${userToken}` } },
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data, error } = await userDb.rpc("my_spending_preferences", { p_days: days });
+  if (error) {
+    console.error("소비 취향 불러오기 실패", error.message);
+    return null;
+  }
+  return data as SpendingPreferences;
+}

@@ -17,7 +17,7 @@ import { z } from "zod";
 
 import { kstDate, loadCashbackRules, USER_TYPES, type UserType } from "../_shared/cashback.ts";
 import { GU_LIST } from "../_shared/categories.ts";
-import { loadSpendingAnalysis, type SpendingAnalysis } from "../_shared/spending.ts";
+import { loadSpendingAnalysis, loadSpendingPreferences, type SpendingAnalysis, type SpendingPreferences } from "../_shared/spending.ts";
 import { SKILL_TEXT } from "./skill_text.ts";
 import { buildSuggestions } from "./suggestions.ts";
 import { createTools, type Evidence, type PlaceCard } from "./tools.ts";
@@ -85,6 +85,8 @@ Deno.serve(async (req) => {
     if (!spendingCache.has(key)) spendingCache.set(key, loadSpendingAnalysis(token, userType, month));
     return spendingCache.get(key)!;
   };
+  let prefCache: Promise<SpendingPreferences | null> | null = null;
+  const getPreferences = () => (prefCache ??= loadSpendingPreferences(token));
 
   // 첫 화면 추천 질문: 퍼소나와 상태로 고르고 바로 돌려준다
   if (body.mode === "suggestions") {
@@ -137,7 +139,7 @@ Deno.serve(async (req) => {
   // 6. Claude 호출 (도구 반복은 SDK tool runner 가 맡는다)
   const places = new Map<number, PlaceCard>();
   const evidence: Evidence[] = [];
-  const tools = createTools({ db, location, userType, places, evidence, loadSpending: getSpending });
+  const tools = createTools({ db, location, userType, places, evidence, loadSpending: getSpending, loadPreferences: getPreferences });
 
   let answer: string;
   try {
@@ -190,9 +192,12 @@ Deno.serve(async (req) => {
   if (saveError) console.error("대화 저장 실패", saveError.message);
 
   // 8. 답에 이름이 나온 가게만 카드로 돌려준다 (답에 나온 순서대로)
+  // 띄어쓰기·괄호가 달라도 같은 가게로 본다(예: '카페오가다 롯데시네마' / '카페오가다롯데시네마')
+  const squash = (s: string) => s.replace(/[\s()（）·,.]/g, "");
+  const flat = squash(answer);
   const cards = [...places.values()]
-    .filter((p) => answer.includes(p.name))
-    .sort((a, b) => answer.indexOf(a.name) - answer.indexOf(b.name))
+    .filter((p) => flat.includes(squash(p.name)))
+    .sort((a, b) => flat.indexOf(squash(a.name)) - flat.indexOf(squash(b.name)))
     .slice(0, 5);
 
   return reply(200, { answer, places: cards, evidence });
