@@ -45,7 +45,7 @@ def to_row(r):
     return {
         'source': r['source'], 'source_key': r['source_key'], 'name': r['name'],
         'industry_raw': n(r['industry_raw']), 'category_key': r['category_key'],
-        'address': n(r['address']), 'gu': r['gu'], 'dong': n(r['dong']), 'sub_type': n(r['sub_type']),
+        'address': n(r['address']), 'gu': r['gu'], 'dong': n(r['dong']), 'sub_type': n(r['sub_type']), 'rec_group': n(r['rec_group']),
         'is_franchise': b(r['is_franchise']), 'is_good_price': b(r['is_good_price']),
         'is_location_approx': b(r['is_location_approx']), 'location': n(r['location']),
     }

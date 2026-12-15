@@ -178,6 +178,52 @@ def do_category(key, workers, limit):
     print(f'분류 찾음 {len(res):,}건 / 그대로 기타 {len(rows) - len(res):,}건', dict(collections.Counter(x["new_category"] for x in res).most_common()))
 
 
+# ------------------------------------------------------------------ 2-2) 세부 분류가 비어 있는 음식점 -> 카카오 음식점 분류
+FOOD_GROUP = [  # 카카오 category_name 안의 글자 -> rec_group (앞에서부터). 분식·카페는 카테고리가 달라 건드리지 않는다.
+    ('pub', r'술집|이자카야|호프|요리주점|포장마차|오뎅'), ('chicken', r'치킨'), ('chinese', r'중식'), ('japanese', r'일식|초밥|돈까스|우동|샤브'),
+    ('western', r'양식|피자|스테이크|이탈리안|햄버거'), ('fastfood', r'패스트푸드'), ('buffet', r'뷔페'),
+    ('gukbap', r'국밥|곰탕|설렁탕|감자탕|해장국|추어탕'), ('noodle', r'국수|냉면|칼국수|면요리'), ('bbq', r'육류,고기|곱창|막창|닭요리|족발|보쌈'),
+    ('raw_fish', r'해물,생선|횟집|회$|조개|장어|아구'), ('korean', r'한식|도시락|백반|찌개|전골|죽'),
+]
+
+
+def find_food(key, r):
+    gu, dong, name, addr = r['gu'], r['dong'], r['name'], r['address']
+    road = road_part(addr)
+    for q in (f'대전 {gu} {dong} {name}', f'{road} {name}' if road else ''):
+        if not q:
+            continue
+        for d in api(key, KEYWORD_URL, query=q, size=5):
+            an = d.get('address_name', '')
+            if f'대전 {gu}' not in an or not geo._similar(name, d.get('place_name', '')):
+                continue
+            rn = d.get('road_address_name', '').replace(' ', '')
+            if road and road.replace(' ', '') not in rn and dong not in an:
+                continue
+            cn = d.get('category_name', '')
+            if not cn.startswith('음식점'):
+                continue
+            for g, p in FOOD_GROUP:
+                if re.search(p, cn):
+                    return {'source_key': r['source_key'], 'name': name, 'place_name': d['place_name'], 'category_name': cn, 'new_group': g}
+    return None
+
+
+def do_food(key, workers, limit):
+    rows = [r for r in load_rows() if r.get('rec_group') == 'restaurant_other']
+    rows = rows[:limit] if limit else rows
+    print(f'음식점 세부 분류 보충 대상: {len(rows):,}건')
+    res = run(rows, lambda r: find_food(key, r), workers, '음식점')
+    import collections
+    path = os.path.join(SEED_DIR, 'kakao_food.csv')
+    if limit and os.path.exists(path):
+        path = os.path.join(SEED_DIR, 'kakao_food.sample.csv')      # 시험 실행은 본 파일을 덮어쓰지 않는다
+    with open(path, 'w', encoding='utf-8', newline='') as fh:
+        w = csv.DictWriter(fh, fieldnames=['source_key', 'name', 'place_name', 'category_name', 'new_group'])
+        w.writeheader(); w.writerows(res)
+    print(f'분류 찾음 {len(res):,}건 / 그대로 {len(rows) - len(res):,}건', dict(collections.Counter(x['new_group'] for x in res).most_common()))
+
+
 # ------------------------------------------------------------------ 3) 한 글자 이름 -> 상호
 def find_name(key, r):
     name, addr, gu = r['name'].strip(), r['address'], r['gu']
@@ -212,7 +258,7 @@ def do_names(key, workers, limit):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('mode', choices=['coords', 'category', 'names', 'all'])
+    ap.add_argument('mode', choices=['coords', 'category', 'names', 'food', 'all'])
     ap.add_argument('--limit', type=int, default=0)
     ap.add_argument('--workers', type=int, default=8)
     a = ap.parse_args()
@@ -221,6 +267,8 @@ def main():
         do_coords(key, a.workers, a.limit)
     if a.mode in ('category', 'all'):
         do_category(key, a.workers, a.limit)
+    if a.mode in ('food', 'all'):
+        do_food(key, a.workers, a.limit)
     if a.mode in ('names', 'all'):
         do_names(key, a.workers, a.limit)
 
