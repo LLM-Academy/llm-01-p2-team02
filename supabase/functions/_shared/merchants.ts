@@ -27,17 +27,32 @@ export interface LatLng {
   lng: number;
 }
 
-/** 같은 가게가 중복 등록된 경우(이름·주소가 띄어쓰기·쉼표만 다름)를 하나로 합친다. 먼저 나온 행을 남긴다. */
-export function dedupeMerchants<T extends Pick<Merchant, "name" | "address">>(rows: T[]): T[] {
+/**
+ * 같은 가게가 중복 등록된 경우를 하나로 합친다. 먼저 나온 행을 남긴다.
+ * ① 이름·주소가 띄어쓰기·쉼표만 다름 ② 이름(띄어쓰기·괄호·기호 무시)과 동이 같음
+ *    (예: '동큐 (Q) 칼국수 3000원'과 '동큐(Q)칼국수3000원', 주소만 옛 등록으로 다른 '커피광장' 두 건)
+ */
+export function dedupeMerchants<T extends Pick<Merchant, "name" | "address"> & { dong?: string | null }>(rows: T[]): T[] {
   const seen = new Set<string>();
   const norm = (s: string | null) => (s ?? "").replace(/[\s,]/g, "");
+  const nameKey = (s: string) => s.toLowerCase().replace(/[\s,.()\[\]·\-_&㈜]|\(주\)|주식회사/g, "");
   return rows.filter((r) => {
-    const k = `${norm(r.name)}|${norm(r.address)}`;
-    if (seen.has(k)) return false;
-    seen.add(k);
+    const keys = [`a|${norm(r.name)}|${norm(r.address)}`];
+    if (r.dong) keys.push(`d|${nameKey(r.name)}|${r.dong}`);
+    if (keys.some((k) => seen.has(k))) return false;
+    keys.forEach((k) => seen.add(k));
     return true;
   });
 }
+
+/**
+ * 손님이 찾아갈 가게로 보기 어려운 곳: 기관 구내식당·위탁급식 업체, 법인 사무실 이름만 있는 곳.
+ * (예: '삼주외식산업(주)국가보안기', '(주)케이티에스테이트', '학교법인 대전기독학원')
+ * 이름으로 가맹점 여부를 확인할 때는 빼지 않고, 추천 목록에서만 뺀다.
+ */
+const NOT_A_SHOP = /의료법인|사회복지법인|학교법인|재단법인|에스테이트|건설기계|외식산업|위탁급식|구내식당|직원식당|기숙사/;
+/** 놀거리(레저)에 섞인 놀거리가 아닌 업체(유통·제조·농업 법인 등) */
+const NOT_LEISURE_BUSINESS = /유통|산업|건설|상사|물류|영농|농산물|농업회사/;
 
 /**
  * 놀거리(레저)로 볼 수 없는 곳. 팀 분류의 '기타 레저'에 스터디카페(108곳)와
@@ -60,8 +75,12 @@ const EXERCISE_PLACE = new RegExp(
 export function isNotPlayPlace(name: string): boolean {
   return STUDY_PLACE.test(name) || EXERCISE_PLACE.test(name);
 }
+/** 추천에서 뺄 곳을 거른다: 모든 업종에서 회사·기관(NOT_A_SHOP), 놀거리에서는 공부·운동 시설과 놀거리가 아닌 업체. */
 export function dropNonPlayPlaces<T extends Pick<Merchant, "name">>(rows: T[], category?: string | null): T[] {
-  return category === "leisure" ? rows.filter((r) => !isNotPlayPlace(r.name)) : rows;
+  return rows.filter((r) =>
+    !NOT_A_SHOP.test(r.name) &&
+    !(category === "leisure" && (isNotPlayPlace(r.name) || NOT_LEISURE_BUSINESS.test(r.name)))
+  );
 }
 
 // deno-lint-ignore no-explicit-any

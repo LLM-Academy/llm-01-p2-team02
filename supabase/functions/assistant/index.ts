@@ -215,6 +215,8 @@ Deno.serve(async (req) => {
   const cards = [...places.values()]
     .filter((p) => flat.includes(squash(p.name)))
     .sort((a, b) => flat.indexOf(squash(a.name)) - flat.indexOf(squash(b.name)))
+    // 이름이 같은(띄어쓰기·괄호만 다른) 가게가 같은 동에 두 건 있으면 카드는 하나만
+    .filter((p, i, all) => all.findIndex((q) => squash(q.name) === squash(p.name) && q.dong === p.dong) === i)
     .slice(0, 5);
 
   return reply(200, { answer, places: cards, evidence });

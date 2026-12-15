@@ -434,13 +434,20 @@ export function createTools(ctx: ToolContext) {
       const likedSub = new Set(kinds.map((k) => k.sub_type).filter(Boolean) as string[]);
       const near = rows.filter((m) => m.distance_m != null); // 장소 기준 거리가 있는 곳만
       const pool = near.length >= limit ? near : rows;
+      // 음식을 말하지 않았으면(예: '점심 먹을 곳') 평소 자주 가는 종류를 착한가격업소보다 먼저 본다
+      const tasteFirst = !input.kind?.trim() && likedSub.size > 0;
+      const goodPrice = (m: Recommendation) => m.is_good_price ? 0 : 1;
+      const taste = (m: Recommendation) => m.sub_type && likedSub.has(m.sub_type) ? 0 : 1;
       const score = (m: Recommendation) => [
-        MATCH_RANK[m.match_level],                                     // 같은 종류 먼저
-        m.is_good_price ? 0 : 1,                                  // 착한가격업소
-        m.sub_type && likedSub.has(m.sub_type) ? 0 : 1,           // 평소 자주 가는 종류
+        MATCH_RANK[m.match_level],                                // 같은 종류 먼저
+        tasteFirst ? taste(m) : goodPrice(m),                     // 착한가격업소 (음식 미지정이면 평소 취향)
+        tasteFirst ? goodPrice(m) : taste(m),                     // 평소 취향 (음식 미지정이면 착한가격업소)
         m.is_franchise ? 1 : 0,                                   // 동네 가게
         m.distance_m ?? 99_999,                                   // 가까운 순
       ];
+      const ranking = tasteFirst
+        ? ["같은 종류", "평소 취향", "착한가격업소", "동네 가게", "거리"]
+        : ["같은 종류", "착한가격업소", "평소 취향", "동네 가게", "거리"];
       const ranked = [...pool].sort((a, b) => {
         const x = score(a), y = score(b);
         for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] - y[i];
@@ -455,7 +462,7 @@ export function createTools(ctx: ToolContext) {
       return json({
         place: { name: place.name, address: place.address, gu: place.gu, dong: place.dong },
         other_candidates: (found ?? []).slice(1).map((p) => p.name),
-        ranking: ["같은 종류", "착한가격업소", "평소 취향", "동네 가게", "거리"],
+        ranking,
         ...info,
         same_kind_found: ranked.some((m) => m.match_level === "dish" || m.match_level === "same"),
         taste: kinds.length ? kinds.slice(0, 2).map((k) => ({ sub_type: k.sub_type, visits_per_month: k.visits_per_month, avg_amount_krw: k.avg_amount_krw })) : null,
