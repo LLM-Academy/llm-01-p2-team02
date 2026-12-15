@@ -111,23 +111,28 @@ Deno.serve(async (req) => {
     return reply(429, { error: `하루 질문 수(${DAILY_LIMIT}개)를 다 썼어요. 내일 다시 물어봐 주세요.` });
   }
 
-  // 4. 최근 7일 대화 불러오기 (오래된 것부터)
+  // 4. 같은 채팅창(conversation_id)의 최근 7일 대화만 불러온다 (오래된 것부터)
+  //    채팅창 번호가 없으면(번호를 보내지 않는 예전 앱) 이전 대화를 넣지 않는다.
+  //    넣으면 다른 때 한 질문까지 한 대화로 섞여, 앞 질문에 다시 답하는 문제가 생긴다.
   const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
   const conversationId = body.conversation_id ?? null;
-  let historyQuery = db
-    .from("chat_messages")
-    .select("id, role, content")
-    .eq("user_id", userId)
-    .gte("created_at", weekAgo);
-  if (conversationId) historyQuery = historyQuery.eq("conversation_id", conversationId);
-  const { data: historyRows, error: historyError } = await historyQuery
-    // 질문과 답은 한 번에 저장돼 시각(created_at)이 같다 → 저장 순서(id)로 한 번 더 정렬해야 질문 → 답 순서가 지켜진다
-    .order("created_at", { ascending: false })
-    .order("id", { ascending: false })
-    .limit(HISTORY_LIMIT);
-  if (historyError) return reply(500, { error: "잠시 후 다시 시도해 주세요." });
+  let historyRows: { id: number; role: string; content: string }[] = [];
+  if (conversationId) {
+    const { data, error: historyError } = await db
+      .from("chat_messages")
+      .select("id, role, content")
+      .eq("user_id", userId)
+      .eq("conversation_id", conversationId)
+      .gte("created_at", weekAgo)
+      // 질문과 답은 한 번에 저장돼 시각(created_at)이 같다 → 저장 순서(id)로 한 번 더 정렬해야 질문 → 답 순서가 지켜진다
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
+      .limit(HISTORY_LIMIT);
+    if (historyError) return reply(500, { error: "잠시 후 다시 시도해 주세요." });
+    historyRows = data ?? [];
+  }
   const history: Anthropic.Beta.BetaMessageParam[] = [];
-  for (const r of (historyRows ?? []).reverse()) {
+  for (const r of [...historyRows].reverse()) {
     const role = r.role as "user" | "assistant";
     if (history.length === 0 && role !== "user") continue; // 첫 메시지는 user 여야 함
     if (history.at(-1)?.role === role) history.pop(); // 같은 쪽이 연달아 나오면(답이 저장 안 된 질문 등) 앞의 것을 버린다
