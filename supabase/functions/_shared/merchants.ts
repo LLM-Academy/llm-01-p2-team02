@@ -78,34 +78,219 @@ export async function findNearbyMerchants(
   return dedupeMerchants<Merchant>((data ?? []).map(toMerchant)).slice(0, limit);
 }
 
-/** 같은 업종(+세부 종류)의 대체 가맹점 (DB 함수 recommend_alternatives). 좌표가 없으면 같은 동 → 같은 구. */
+// ---------------------------------------------------------------------
+// 대체 가맹점 추천: 세부 그룹(merchant_groups, 예: noodle 면요리 · coffee 커피·카페)을 도구가 스스로 알아낸 뒤
+// DB 함수 recommend_alternatives(p_group …)를 부른다. 함수는 같은 그룹 → 비슷한 그룹 → 넓은 같은 류 순으로 찾는다.
+// 그룹을 모르거나 함수가 바뀌어 실패하면 오류 대신 같은 업종으로 근처·동네에서 찾는다.
+// ---------------------------------------------------------------------
+
+export interface MerchantGroup {
+  key: string;
+  label_ko: string;
+  category_key: string;
+  family: string | null;
+  broad_family: string | null;
+}
+
+/** 사용자 말 → 그룹 키. 그룹 이름(label_ko)에 없는 흔한 말만 둔다. */
+const GROUP_WORDS: Record<string, string> = {
+  칼국수: "noodle", 국수: "noodle", 냉면: "noodle", 밀면: "noodle", 막국수: "noodle", 수제비: "noodle", 콩국수: "noodle",
+  라멘: "japanese", 우동: "japanese", 초밥: "japanese", 스시: "japanese", 돈까스: "japanese", 돈가스: "japanese", 덮밥: "japanese",
+  짜장: "chinese", 짬뽕: "chinese", 탕수육: "chinese", 마라: "chinese", 중국집: "chinese",
+  피자: "western", 파스타: "western", 스테이크: "western", 브런치: "western",
+  햄버거: "fastfood", 버거: "fastfood", 샌드위치: "fastfood",
+  삼겹살: "bbq", 고깃집: "bbq", 갈비: "bbq", 곱창: "bbq", 막창: "bbq", 고기: "bbq",
+  회: "raw_fish", 횟집: "raw_fish", 해산물: "raw_fish", 조개: "raw_fish",
+  국밥: "gukbap", 해장국: "gukbap", 설렁탕: "gukbap", 감자탕: "gukbap", 순대국: "gukbap",
+  백반: "korean", 찌개: "korean", 한식: "korean", 김치찌개: "korean", 밥집: "korean",
+  술집: "pub", 호프: "pub", 맥주: "pub", 이자카야: "pub", 포차: "pub",
+  떡볶이: "snack", 김밥: "snack", 라면: "snack",
+  카페: "coffee", 커피: "coffee", 빵집: "bakery", 빵: "bakery", 케이크: "bakery", 디저트: "dessert_other",
+  쌀국수: "pho", 베트남: "pho", 태국: "pho", 인도: "pho",
+  헬스: "gym", 헬스장: "gym", 요가: "pilates_yoga", 필라테스: "pilates_yoga",
+  미용실: "hair", 이발: "hair", 네일: "nail", 목욕탕: "bath", 찜질방: "bath",
+  병원: "internal", 내과: "internal", 마트: "supermarket", 슈퍼: "supermarket", 반찬: "sidedish",
+  영화: "cinema", 노래방: "karaoke", 피시방: "arcade", PC방: "arcade", 주유: "gas_station", 정비: "car_repair",
+};
+
+let groupCache: { at: number; rows: MerchantGroup[] } | null = null;
+
+/** 세부 그룹 표(139개). 함수 인스턴스 안에서 10분 동안 재사용한다. 표가 없으면 빈 배열. */
+export async function loadGroups(db: SupabaseClient): Promise<MerchantGroup[]> {
+  if (groupCache && Date.now() - groupCache.at < 10 * 60_000) return groupCache.rows;
+  const { data, error } = await db.from("merchant_groups").select("key,label_ko,category_key,family,broad_family");
+  if (error) {
+    console.error(`merchant_groups 읽기 실패: ${error.message}`);
+    return groupCache?.rows ?? [];
+  }
+  groupCache = { at: Date.now(), rows: (data ?? []) as MerchantGroup[] };
+  return groupCache.rows;
+}
+
+export type GroupSource = "reference_merchant" | "words" | "group_name" | "same_sub_type_merchants";
+
+/**
+ * 찾을 세부 그룹을 알아낸다. 순서: ① 사용자 말(칼국수 → 면요리) ② 그룹 이름 ③ 기준 가게(원래 가던 곳)의 그룹 ④ 같은 세부 종류 가게들이 가장 많이 속한 그룹.
+ * 업종을 알면 그 업종 안의 그룹만 고른다. 못 찾으면 null.
+ */
+export async function resolveGroup(
+  db: SupabaseClient,
+  opts: { category?: string | null; kind?: string | null; referenceMerchantId?: number | null },
+): Promise<{ group: MerchantGroup; source: GroupSource } | null> {
+  const groups = await loadGroups(db);
+  if (!groups.length) return null;
+  const byKey = new Map(groups.map((g) => [g.key, g]));
+  const inCategory = (g: MerchantGroup | undefined) => g && (!opts.category || g.category_key === opts.category) ? g : undefined;
+
+  const kind = (opts.kind ?? "").replace(/\s+/g, "");
+  if (kind) {
+    const direct = inCategory(byKey.get(kind));
+    if (direct) return { group: direct, source: "group_name" };
+    // 사용자 말: 긴 낱말부터 (김치찌개가 찌개보다 먼저)
+    for (const w of Object.keys(GROUP_WORDS).sort((a, b) => b.length - a.length)) {
+      // 한 글자 말(회·빵)은 끝에 올 때만: 모듬회·소금빵 O, 회식 X
+      if (w.length === 1 ? !(kind === w || kind.endsWith(w)) : !kind.includes(w)) continue;
+      const g = inCategory(byKey.get(GROUP_WORDS[w]));
+      if (g) return { group: g, source: "words" };
+    }
+    // 그룹 이름: "커피·카페" → 커피, 카페 / "한식(백반·찌개)" → 한식, 백반, 찌개
+    let best: { g: MerchantGroup; len: number } | null = null;
+    for (const g of groups) {
+      if (!inCategory(g)) continue;
+      for (const part of g.label_ko.split(/[·()\s]/).filter((p) => p.length >= 1 && p !== "기타")) {
+        const hit = kind === part || (part.length >= 2 && kind.includes(part)) || (kind.length >= 2 && part.includes(kind));
+        if (hit && (!best || part.length > best.len)) best = { g, len: part.length };
+      }
+    }
+    if (best) return { group: best.g, source: "group_name" };
+  }
+  // 사용자 말로 못 정하면 기준 가게(원래 가던 곳)의 그룹
+  if (opts.referenceMerchantId != null) {
+    const { data } = await db.from("merchants").select("rec_group").eq("id", opts.referenceMerchantId).maybeSingle();
+    const g = inCategory(byKey.get(data?.rec_group ?? "")); // 업종이 다른 가게면 쓰지 않는다
+    if (g) return { group: g, source: "reference_merchant" };
+  }
+  if (kind) {
+    // 예전 세부 종류 글자(예: 면요리)를 받은 경우: 그 종류 가게들이 가장 많이 속한 그룹
+    if (opts.category) {
+      const { data } = await db.from("merchants").select("rec_group")
+        .eq("category_key", opts.category).eq("sub_type", opts.kind!.trim()).not("rec_group", "is", null).limit(500);
+      const counts = new Map<string, number>();
+      for (const r of data ?? []) counts.set(r.rec_group as string, (counts.get(r.rec_group as string) ?? 0) + 1);
+      const top = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+      const g = byKey.get(top ?? "");
+      if (g) return { group: g, source: "same_sub_type_merchants" };
+    }
+  }
+  return null;
+}
+
+export type MatchLevel = "same" | "family" | "broad" | "category";
+
+export interface Recommendation extends Merchant {
+  rec_group: string | null;
+  match_level: MatchLevel;
+}
+
+export interface RecommendResult {
+  merchants: Recommendation[];
+  group: { key: string; label: string; source: GroupSource } | null;
+  /** 그룹 추천을 못 써서 같은 업종으로 대신 찾았으면 그 이유 */
+  fallback: string | null;
+}
+
+/** 가게 번호로 지도용 좌표·세부 종류·폐업 의심 여부를 붙인다. (새 추천 함수는 이 값을 돌려주지 않는다) */
+async function enrich(db: SupabaseClient, ids: number[]) {
+  if (!ids.length) return { place: new Map<number, Record<string, unknown>>(), closed: new Set<number>() };
+  const [p, c] = await Promise.all([
+    db.from("merchant_places").select("id,sub_type,category_label,lat,lng").in("id", ids),
+    db.from("merchants").select("id,closure_suspect").in("id", ids),
+  ]);
+  const place = new Map<number, Record<string, unknown>>((p.data ?? []).map((r) => [Number(r.id), r]));
+  const closed = new Set<number>((c.data ?? []).filter((r) => r.closure_suspect).map((r) => Number(r.id)));
+  return { place, closed };
+}
+
+/** 같은 업종으로 대신 찾기: 좌표가 있으면 주변, 없으면 같은 동 → 같은 구. 프랜차이즈는 뒤, 착한가격업소는 앞. */
+async function categoryFallback(
+  db: SupabaseClient,
+  opts: { category: CategoryKey; gu: Gu; dong?: string | null; at?: LatLng | null; excludeId?: number | null; maxDistanceM?: number; limit: number },
+): Promise<Recommendation[]> {
+  if (opts.at) {
+    const rows = await findNearbyMerchants(db, opts.at, { category: opts.category, maxDistanceM: opts.maxDistanceM ?? 2000, limit: opts.limit + 1 });
+    return rows.filter((m) => m.id !== opts.excludeId).slice(0, opts.limit).map((m) => ({ ...m, rec_group: null, match_level: "category" }));
+  }
+  const pick = async (dong: string | null) => {
+    let q = db.from("merchant_places").select("*").eq("category_key", opts.category).eq("gu", opts.gu);
+    if (dong) q = q.eq("dong", dong);
+    if (opts.excludeId != null) q = q.neq("id", opts.excludeId);
+    const { data, error } = await q.order("is_franchise").order("is_good_price", { ascending: false }).limit(Math.min(opts.limit * 2, 120));
+    if (error) throw new Error(`가맹점 찾기 실패: ${error.message}`);
+    return (data ?? []).map(toMerchant);
+  };
+  let rows = opts.dong ? await pick(opts.dong) : [];
+  if (rows.length < opts.limit) rows = [...rows, ...(await pick(null))];
+  return dedupeMerchants(rows).slice(0, opts.limit).map((m) => ({ ...m, rec_group: null, match_level: "category" }));
+}
+
+/**
+ * 대체 가맹점. kind(사용자 말, 예: 칼국수·커피) 또는 기준 가게(excludeId)로 세부 그룹을 알아내 추천 함수를 부른다.
+ * 결과는 같은 그룹 → 비슷한 그룹 → 넓은 같은 류 순이며, 폐업 의심 가게는 맨 뒤로 보낸다.
+ */
 export async function recommendAlternatives(
   db: SupabaseClient,
   opts: {
     category: CategoryKey;
     gu: Gu;
     dong?: string | null;
-    subType?: string | null;
+    kind?: string | null;
     at?: LatLng | null;
     excludeId?: number | null;
     maxDistanceM?: number;
     limit?: number;
   },
-): Promise<Merchant[]> {
+): Promise<RecommendResult> {
   const limit = opts.limit ?? 10;
+  const resolved = await resolveGroup(db, { category: opts.category, kind: opts.kind, referenceMerchantId: opts.excludeId });
+  const fallback = async (reason: string): Promise<RecommendResult> => ({
+    merchants: await categoryFallback(db, { ...opts, limit }),
+    group: resolved ? { key: resolved.group.key, label: resolved.group.label_ko, source: resolved.source } : null,
+    fallback: reason,
+  });
+  if (!resolved) return fallback(opts.kind ? `'${opts.kind}'에 맞는 세부 그룹을 찾지 못해 같은 업종으로 찾음` : "종류를 몰라 같은 업종으로 찾음");
+
   const { data, error } = await db.rpc("recommend_alternatives", {
-    p_category: opts.category,
+    p_group: resolved.group.key,
     p_gu: opts.gu,
     p_dong: opts.dong ?? null,
-    p_sub_type: opts.subType ?? null,
     p_lat: opts.at?.lat ?? null,
     p_lng: opts.at?.lng ?? null,
     p_exclude_id: opts.excludeId ?? null,
     p_max_distance_m: opts.maxDistanceM ?? 2000,
     p_limit: Math.min(limit * 2, 120),
   });
-  if (error) throw new Error(`recommend_alternatives 실패: ${error.message}`);
-  return dedupeMerchants<Merchant>((data ?? []).map(toMerchant)).slice(0, limit);
+  if (error) {
+    console.error(`recommend_alternatives 실패: ${error.message}`);
+    return fallback("세부 그룹 추천이 잠시 안 돼 같은 업종으로 찾음");
+  }
+  // deno-lint-ignore no-explicit-any
+  const raw = (data ?? []) as any[];
+  const { place, closed } = await enrich(db, raw.map((r) => Number(r.id)));
+  const rows: Recommendation[] = raw.map((r) => {
+    const extra = place.get(Number(r.id)) ?? {};
+    return {
+      ...toMerchant({ ...r, ...extra }),
+      rec_group: r.rec_group ?? null,
+      match_level: (["same", "family", "broad"].includes(r.match_level) ? r.match_level : "broad") as MatchLevel,
+    };
+  });
+  // 함수 순서는 그대로 두고 폐업 의심만 뒤로
+  const ordered = [...rows.filter((m) => !closed.has(m.id)), ...rows.filter((m) => closed.has(m.id))];
+  return {
+    merchants: dedupeMerchants(ordered).slice(0, limit),
+    group: { key: resolved.group.key, label: resolved.group.label_ko, source: resolved.source },
+    fallback: null,
+  };
 }
 
 /**

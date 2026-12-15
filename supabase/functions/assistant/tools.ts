@@ -15,6 +15,8 @@ import {
   searchMerchantsByName,
   type LatLng,
   type Merchant,
+  type Recommendation,
+  type RecommendResult,
 } from "../_shared/merchants.ts";
 import type { SpendingAnalysis, SpendingPreferences } from "../_shared/spending.ts";
 import { searchPlace } from "../_shared/places.ts";
@@ -104,6 +106,24 @@ function forModel(ctx: ToolContext, rows: Merchant[]) {
 
 const json = (v: unknown) => JSON.stringify(v);
 
+const MATCH_TEXT = { same: "같은 종류", family: "비슷한 종류", broad: "넓게 같은 류", category: "같은 업종" } as const;
+
+/** 추천 결과에 '얼마나 같은 종류인지'를 붙여 모델에게 준다. */
+function recForModel(ctx: ToolContext, rows: Recommendation[]) {
+  return forModel(ctx, rows).map((m, i) => ({ ...m, kind_match: MATCH_TEXT[rows[i].match_level] }));
+}
+
+/** 그룹을 어떻게 정했는지, 같은 종류가 모자라 넓혔는지 모델과 근거에 알려 줄 요약. */
+function groupInfo(r: RecommendResult) {
+  const sameCount = r.merchants.filter((m) => m.match_level === "same").length;
+  return {
+    searched_kind: r.group?.label ?? null,
+    kind_found_by: r.group ? { words: "사용자 말", group_name: "종류 이름", reference_merchant: "원래 가게 종류", same_sub_type_merchants: "같은 세부 종류 가게" }[r.group.source] : null,
+    same_kind_count: sameCount,
+    widened: r.fallback ? r.fallback : sameCount < r.merchants.length ? "같은 종류가 모자라 비슷한 종류도 포함" : null,
+  };
+}
+
 export function createTools(ctx: ToolContext) {
   const findNearby = betaZodTool({
     name: "find_nearby_merchants",
@@ -147,11 +167,12 @@ export function createTools(ctx: ToolContext) {
   const recommend = betaZodTool({
     name: "recommend_alternative_merchants",
     description:
-      "같은 업종(세부 종류를 주면 그 종류만)의 대체 온통대전 가맹점을 찾는다. 사용자 위치가 있으면 반경 안을 가까운 순으로, " +
+      "대체 온통대전 가맹점을 찾는다. kind(사용자 말, 예: 칼국수)나 원래 가게(exclude_merchant_id)로 세부 그룹(예: 면요리)을 도구가 스스로 알아내 " +
+      "같은 종류 → 비슷한 종류(예: 국밥·한식) 순으로 찾는다. 사용자 위치가 있으면 반경 안을 가까운 순으로, " +
       "없으면 같은 동 → 같은 구 순서로 넓혀 찾는다. 프랜차이즈는 뒤로 보낸다. " +
       "사용자가 '대흥동 카페'처럼 동네를 말하면 dong 에 그 동을 넣고 near_me=false 로 부른다(지금 위치가 아니라 그 동네에서 찾음). " +
       "구를 모르면 gu 를 비워도 된다(동으로 찾음). " +
-      "특정 가게 대신 갈 곳을 찾을 때는 먼저 search_merchants_by_name 으로 업종·세부 종류·구·동·id 를 확인한 뒤 넣는다.",
+      "특정 가게 대신 갈 곳을 찾을 때는 먼저 search_merchants_by_name 으로 업종·구·동·id 를 확인한 뒤 넣는다.",
     inputSchema: z.object({
       category: categoryEnum.describe("업종 키"),
       gu: guEnum.optional().describe("기준 구. 모르면 비우고 dong 만 넣어도 된다"),
@@ -160,7 +181,7 @@ export function createTools(ctx: ToolContext) {
       around_lat: z.number().min(36).max(37).optional().describe("기준 장소 위도. find_place 로 찾은 장소 기준으로 찾을 때"),
       around_lng: z.number().min(127).max(128).optional().describe("기준 장소 경도. around_lat 과 함께"),
 
-      sub_type: z.string().max(30).optional().describe("세부 종류 (예: 커피, 치킨). 모르면 비움"),
+      kind: z.string().max(30).optional().describe("찾는 종류를 사용자 말 그대로 (예: 칼국수, 커피, 삼겹살, 빵집). 도구가 세부 그룹을 스스로 찾는다. 모르면 비움"),
       exclude_merchant_id: z.number().int().optional().describe("결과에서 뺄 가게 id (원래 가게)"),
       max_distance_m: z.number().int().min(100).max(5000).optional().describe("위치가 있을 때 반경(m). 기본 2000"),
       limit: z.number().int().min(1).max(20).optional().describe("최대 개수. 기본 10"),
@@ -186,24 +207,26 @@ export function createTools(ctx: ToolContext) {
       const at = input.around_lat != null && input.around_lng != null
         ? { lat: input.around_lat, lng: input.around_lng }
         : input.near_me === false ? null : ctx.location;
-      const rows = await recommendAlternatives(ctx.db, {
+      const result = await recommendAlternatives(ctx.db, {
         category: input.category,
         gu,
         dong,
-        subType: input.sub_type ?? null,
+        kind: input.kind ?? null,
         at,
         excludeId: input.exclude_merchant_id ?? null,
         maxDistanceM: input.max_distance_m ?? 2000,
         limit: input.limit ?? 10,
       });
+      const rows = result.merchants;
       remember(ctx, rows);
       const usedLocation = Boolean(at);
+      const info = groupInfo(result);
       ctx.evidence.push({
         tool: "대체 가맹점 추천",
-        summary: `${gu}${dong ? ` ${dong}` : ""}, 업종 ${rows[0]?.category_label ?? input.category}` +
-          `${input.sub_type ? `(${input.sub_type})` : ""}, ${input.around_lat != null ? "찾은 장소 기준" : usedLocation ? "내 위치 기준" : "동·구 기준"} → ${rows.length}곳`,
+        summary: `${gu}${dong ? ` ${dong}` : ""}, ${info.searched_kind ? `종류 ${info.searched_kind}(${info.kind_found_by})` : `업종 ${rows[0]?.category_label ?? input.category}`}, ` +
+          `${input.around_lat != null ? "찾은 장소 기준" : usedLocation ? "내 위치 기준" : "동·구 기준"} → ${rows.length}곳${info.widened ? ` · ${info.widened}` : ""}`,
       });
-      return json({ area: { gu, dong }, area_note: areaNote, used_location: usedLocation, count: rows.length, merchants: forModel(ctx, rows) });
+      return json({ area: { gu, dong }, area_note: areaNote, used_location: usedLocation, ...info, count: rows.length, merchants: recForModel(ctx, rows) });
     },
   });
 
@@ -364,7 +387,7 @@ export function createTools(ctx: ToolContext) {
     inputSchema: z.object({
       place: z.string().trim().min(2).max(40).describe("기준 장소 이름. 사용자가 말한 동네도 같이 (예: 둔산동 그린컴퓨터아트학원)"),
       category: categoryEnum.describe("업종 키 (예: restaurant, cafe)"),
-      sub_type: z.string().max(30).optional().describe("세부 종류 (예: 면요리, 커피). 칼국수·국수는 면요리"),
+      kind: z.string().max(30).optional().describe("찾는 종류를 사용자 말 그대로 (예: 칼국수, 커피). 도구가 세부 그룹을 스스로 찾는다"),
       limit: z.number().int().min(1).max(5).optional().describe("추천 개수. 기본 3"),
     }),
     run: async (input) => {
@@ -391,19 +414,18 @@ export function createTools(ctx: ToolContext) {
         maxDistanceM: 1500,
         limit: 60, // 반경 안 같은 종류를 넉넉히 받아 아래에서 순위를 정한다(착한가격업소가 멀어도 빠지지 않게)
       };
-      let rows = await recommendAlternatives(ctx.db, { ...base, subType: input.sub_type ?? null });
-      let sameKind = Boolean(input.sub_type);
-      if (rows.length === 0 && input.sub_type) {
-        rows = await recommendAlternatives(ctx.db, { ...base, subType: null });
-        sameKind = false;
-      }
+      const result = await recommendAlternatives(ctx.db, { ...base, kind: input.kind ?? null });
+      const rows = result.merchants;
+      const info = groupInfo(result);
       // 평소 취향: 결제 내역에서 자주 가는 세부 종류, 그 종류의 프랜차이즈 비율
       const kinds = (prefs?.has_data ? prefs.favorite_kinds ?? [] : []).filter((k) => k.category_key === input.category);
       const likedSub = new Set(kinds.map((k) => k.sub_type).filter(Boolean) as string[]);
       const near = rows.filter((m) => m.distance_m != null); // 장소 기준 거리가 있는 곳만
       const pool = near.length >= limit ? near : rows;
-      const score = (m: Merchant) => [
-        m.is_good_price ? 0 : 1,                                  // 착한가격업소 먼저
+      const level = { same: 0, family: 1, broad: 2, category: 1 } as const;
+      const score = (m: Recommendation) => [
+        level[m.match_level],                                     // 같은 종류 먼저
+        m.is_good_price ? 0 : 1,                                  // 착한가격업소
         m.sub_type && likedSub.has(m.sub_type) ? 0 : 1,           // 평소 자주 가는 종류
         m.is_franchise ? 1 : 0,                                   // 동네 가게
         m.distance_m ?? 99_999,                                   // 가까운 순
@@ -417,15 +439,16 @@ export function createTools(ctx: ToolContext) {
       ctx.evidence.push({
         tool: "장소 기준 추천",
         summary: `'${input.place}' → ${place.name}(${place.gu ?? ""} ${place.dong ?? ""}), ` +
-          `${rows[0]?.category_label ?? input.category}${input.sub_type ? `(${input.sub_type})` : ""} ${ranked.length}곳`,
+          `${info.searched_kind ?? rows[0]?.category_label ?? input.category} ${ranked.length}곳${info.widened ? ` · ${info.widened}` : ""}`,
       });
       return json({
         place: { name: place.name, address: place.address, gu: place.gu, dong: place.dong },
         other_candidates: (found ?? []).slice(1).map((p) => p.name),
         ranking: ["같은 종류", "착한가격업소", "평소 취향", "동네 가게", "거리"],
-        same_kind_found: sameKind,
+        ...info,
+        same_kind_found: ranked.some((m) => m.match_level === "same"),
         taste: kinds.length ? kinds.slice(0, 2).map((k) => ({ sub_type: k.sub_type, visits_per_month: k.visits_per_month, avg_amount_krw: k.avg_amount_krw })) : null,
-        merchants: forModel(ctx, ranked).map((m, i) => ({
+        merchants: recForModel(ctx, ranked).map((m, i) => ({
           rank: i + 1,
           ...m,
           matches_taste: Boolean(ranked[i].sub_type && likedSub.has(ranked[i].sub_type!)),
@@ -494,14 +517,15 @@ export function createTools(ctx: ToolContext) {
           maxDistanceM: 2000,
           limit: 15,
         };
-        let rows = await recommendAlternatives(ctx.db, { ...base, subType: f.sub_type });
-        let sameKind = Boolean(f.sub_type);
-        if (rows.length === 0 && f.sub_type) {
-          rows = await recommendAlternatives(ctx.db, { ...base, subType: null });
-          sameKind = false;
-        }
+        const result = await recommendAlternatives(ctx.db, { ...base, kind: f.sub_type ?? f.merchant_name });
+        let rows = result.merchants;
+        const sameKind = rows.some((m) => m.match_level === "same");
         // 평소 프랜차이즈를 가면 프랜차이즈 가맹점을, 동네 가게를 가면 동네 가게를 먼저
-        rows = [...rows].sort((a, b) => Number(b.is_franchise === f.is_franchise) - Number(a.is_franchise === f.is_franchise)).slice(0, 3);
+        const lv = { same: 0, family: 1, broad: 2, category: 1 } as const;
+        rows = [...rows].sort((a, b) =>
+          lv[a.match_level] - lv[b.match_level] ||
+          Number(b.is_franchise === f.is_franchise) - Number(a.is_franchise === f.is_franchise)
+        ).slice(0, 3);
         const franchiseMatched = rows.some((m) => m.is_franchise === f.is_franchise);
         remember(ctx, rows);
         suggestions.push({
@@ -509,11 +533,11 @@ export function createTools(ctx: ToolContext) {
           action: "switch_to_member",
           action_text: "온통대전 가맹점이 아니라서 비슷한 가맹점으로 바꾸면 캐시백을 받음",
           matched_by: [
-            sameKind ? "같은 세부 종류" : "같은 업종(같은 세부 종류 가맹점 없음)",
+            sameKind ? `같은 종류(${result.group?.label ?? f.sub_type ?? f.category_label})` : result.fallback ? "같은 업종" : `비슷한 종류(같은 종류 가맹점 없음)`,
             f.is_franchise ? (franchiseMatched ? "평소처럼 프랜차이즈" : "프랜차이즈 가맹점이 없어 동네 가게") : "평소처럼 동네 가게",
             ctx.location ? "내 위치 근처" : `${base.dong ?? gu} 근처(${f.dong ? "그 가게 동네" : `주로 ${f.usual_time}에 가는 동네`})`,
           ],
-          alternatives: forModel(ctx, rows).map((m) => ({
+          alternatives: recForModel(ctx, rows).map((m) => ({
             ...m,
             est_monthly_extra_cashback_krw: Math.floor(f.monthly_not_ontong_krw * m.cashback_rate_percent / 100),
           })),
