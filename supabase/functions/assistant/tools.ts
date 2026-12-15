@@ -111,7 +111,10 @@ const MATCH_RANK = { dish: 0, same: 0, same_unsure: 1, category: 1 } as const;
 
 /** 추천 결과에 '얼마나 같은 종류인지'를 붙여 모델에게 준다. */
 function recForModel(ctx: ToolContext, rows: Recommendation[]) {
-  return forModel(ctx, rows).map((m, i) => ({ ...m, kind_match: MATCH_TEXT[rows[i].match_level] }));
+  return forModel(ctx, rows).map((m, i) => ({
+    ...m,
+    kind_match: MATCH_TEXT[rows[i].match_level] + (rows[i].dish_source === "kakao" ? "(카카오 지도 분류로 확인)" : ""),
+  }));
 }
 
 /** 그룹을 어떻게 정했는지, 같은 종류가 모자라 넓혔는지 모델과 근거에 알려 줄 요약. */
@@ -128,7 +131,7 @@ function groupInfo(r: RecommendResult) {
       : r.merchants.length === 0
       ? `근처에 ${r.dish ?? r.group?.label ?? "같은 종류"} 가맹점이 없음. 다른 음식으로 바꿔 추천하지 말고 없다고 말할 것`
       : r.dish && unsure > 0
-      ? `이름에 '${r.dish}'가 든 가게가 ${sameCount}곳뿐이라 같은 ${r.group?.label ?? "종류"} 가게(${r.dish}를 파는지 메뉴 확인 필요) ${unsure}곳을 뒤에 붙임`
+      ? `이름·카카오 지도 분류로 '${r.dish}' 가게로 확인된 곳이 ${sameCount}곳뿐이라 같은 ${r.group?.label ?? "종류"} 가게(${r.dish}를 파는지 메뉴 확인 필요) ${unsure}곳을 뒤에 붙임`
       : null,
   };
 }

@@ -46,3 +46,41 @@ export async function searchPlace(query: string): Promise<FoundPlace[] | null> {
       };
     });
 }
+
+// ---------------------------------------------------------------------
+// 가맹점의 카카오 음식 분류 (예: "음식점 > 한식 > 국수 > 칼국수"). 가게 이름에 음식명이 없을 때만 질문 시점에 확인한다.
+// 결과는 DB·GitHub에 저장하지 않고 함수 인스턴스 메모리에만 잠깐 둔다(팀 규칙: 카카오 자료는 약관 확인 전 저장·공개하지 않음).
+// ---------------------------------------------------------------------
+const categoryMemo = new Map<string, string | null>();
+const squash = (s: string) => s.replace(/[\s()\[\].,·\-]/g, "").replace(/(본점|직영점|[가-힣A-Za-z0-9]+점)$/, "");
+
+/** 가게 이름(+좌표)으로 카카오 음식점 분류를 찾는다. 같은 가게로 보이는 결과가 없거나 키가 없으면 null. */
+export async function kakaoFoodCategory(name: string, at: { lat: number; lng: number } | null): Promise<string | null> {
+  const key = Deno.env.get("KAKAO_REST_API_KEY");
+  if (!key) return null;
+  const memoKey = `${name}|${at?.lat?.toFixed(4) ?? ""}`;
+  if (categoryMemo.has(memoKey)) return categoryMemo.get(memoKey)!;
+  const p = new URLSearchParams({ query: name, category_group_code: "FD6", size: "5" });
+  if (at) { p.set("x", String(at.lng)); p.set("y", String(at.lat)); p.set("radius", "500"); }
+  else { p.set("x", "127.3845"); p.set("y", "36.3504"); p.set("radius", "20000"); }
+  try {
+    const res = await fetch(`https://dapi.kakao.com/v2/local/search/keyword.json?${p}`, {
+      headers: { Authorization: `KakaoAK ${key}` }, signal: AbortSignal.timeout(1500),
+    });
+    if (!res.ok) return null;
+    const j = await res.json();
+    const me = squash(name);
+    // deno-lint-ignore no-explicit-any
+    const doc = (j.documents ?? []).find((d: any) => {
+      if (!String(d.address_name ?? "").startsWith("대전")) return false;
+      const them = squash(String(d.place_name));
+      return them.includes(me) || me.includes(them) || (me.length >= 3 && them.slice(0, 3) === me.slice(0, 3));
+    });
+    const cat = doc ? String(doc.category_name) : null;
+    categoryMemo.set(memoKey, cat);
+    if (categoryMemo.size > 3000) categoryMemo.delete(categoryMemo.keys().next().value!);
+    return cat;
+  } catch {
+    return null;
+  }
+}
