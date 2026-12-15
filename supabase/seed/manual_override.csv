@@ -1,15 +1,26 @@
-source_key_prefix,name,address_hint,category_key,rec_group,sub_type,reason
-2c7195,쌍둥이네,서구 둔산남로98-11,snack,snack,분식,"떡볶이(분식), 카카오 확인"
-610bf4,쌍둥이네,중구 평촌로105번길53-1,snack,snack,분식,"마늘떡볶이, 여러 사이트 일치"
-3c1d1a,아지트,중구 대종로295번길5,snack,snack,분식,김밥·퓨전(분식)
-13f96a,아지트,중구 목동로22번길78,restaurant,pub,주점,호프·요리주점(카카오)
-fac3f3,아지트,대덕구 중리북로37번길7,etc,etc_other,,소품샵/중고 소매
-270d49,하루,서구 갈마로70,mart,sidedish,,반찬가게(카카오)
-3a9bf8,하루,서구 계룡로553번안길63,cafe,coffee,커피,카페하루(블로그 다수)
-5e324d,소담,대덕구 석봉로38번길30,cafe,coffee,커피,카페소담(카카오)
-8aedb5,오아시스,유성구 자운로97번길410,cafe,coffee,커피,커피숍(두리찾기·다이닝코드)
-5ef6ca,오아시스,중구 목척8길11,cafe,coffee,커피,카페(블로그 다수)
-7a50b9,다미,서구 탄방로108-23,culture,workshop,,다미칠보공방(미술·공예)
-7c5063,다미,서구 만년남로11번길55,cafe,bakery,베이커리,수제쿠키 전문점(제과)
-853c4a,쿠라쿠라,서구 동서대로1063번길40 (내동점),cafe,dessert_other,,카카오: 카페 > 생과일전문점
-c905e6,이삭,동구 동서대로1689 (이삭토스트 대전터미널점),snack,snack,분식,카카오: 이삭토스트=분식
+source_key_prefix,name,address_hint,category_key,rec_group,sub_type,reason,new_name
+2c7195,쌍둥이네,서구 둔산남로98-11,snack,snack,분식,"떡볶이(분식), 카카오 확인",
+610bf4,쌍둥이네,중구 평촌로105번길53-1,snack,snack,분식,"마늘떡볶이, 여러 사이트 일치",
+3c1d1a,아지트,중구 대종로295번길5,snack,snack,분식,김밥·퓨전(분식),
+13f96a,아지트,중구 목동로22번길78,restaurant,pub,주점,호프·요리주점(카카오),
+fac3f3,아지트,대덕구 중리북로37번길7,etc,etc_other,,소품샵/중고 소매,
+270d49,하루,서구 갈마로70,mart,sidedish,,반찬가게(카카오),
+3a9bf8,하루,서구 계룡로553번안길63,cafe,coffee,커피,카페하루(블로그 다수),
+5e324d,소담,대덕구 석봉로38번길30,cafe,coffee,커피,카페소담(카카오),
+8aedb5,오아시스,유성구 자운로97번길410,cafe,coffee,커피,커피숍(두리찾기·다이닝코드),
+5ef6ca,오아시스,중구 목척8길11,cafe,coffee,커피,카페(블로그 다수),
+7a50b9,다미,서구 탄방로108-23,culture,workshop,,다미칠보공방(미술·공예),
+7c5063,다미,서구 만년남로11번길55,cafe,bakery,베이커리,수제쿠키 전문점(제과),
+853c4a,쿠라쿠라,서구 동서대로1063번길40 (내동점),cafe,dessert_other,,카카오: 카페 > 생과일전문점,
+c905e6,이삭,동구 동서대로1689 (이삭토스트 대전터미널점),snack,snack,분식,카카오: 이삭토스트=분식,
+a1c71c,필름컷 스튜디오,서구 둔산대로117번길66,culture,photo,,"사진 스튜디오(카카오에 없음, 이름으로 판단)",
+36503c,클라쓰로그(CLASSLOG),서구 관저중로84번길9-13,etc,etc_other,,카카오: 공간대여,
+dabd10,아리움,중구 보문산공원로469,leisure,themepark,,카카오: 대전아쿠아리움(같은 주소지),대전 아쿠아리움
+047a5e,소소필름협동조합,대덕구 한남로61,culture,culture_other,,영화관 아님(협동조합),
+880039,한국연극협회 대전광역시지회,중구 중앙로32,culture,culture_other,,협회: 관람 장소 아님,
+d3a196,한국문화공연협회대전,중구 목척5길38,culture,culture_other,,협회: 관람 장소 아님,
+cdc831,(사)한빛사랑예술원,서구 문정로10번길50,culture,culture_other,,카카오에 없음,
+0c3567,(주)아트먼트,유성구 왕가봉로2번길86,culture,culture_other,,카카오에 없음,
+27d66d,다함쿱 사회적협동조합,동구 대전로448번길70,culture,culture_other,,카카오에 없음,
+bfab61,라이노컴퍼니,중구 대종로505번길28,culture,culture_other,,카카오에 없음,
+5031a2,(주)아신아트컴퍼니,중구 대종로471,culture,culture_other,,카카오에 없음,

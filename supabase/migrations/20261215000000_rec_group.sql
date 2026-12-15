@@ -156,7 +156,8 @@ insert into public.merchant_groups (key, label_ko, category_key, family, sort_or
   ('parcel', '택배', 'etc', 'parcel', 136),
   ('repair_misc', '수리·수선', 'etc', 'repair_misc', 137),
   ('used_goods', '중고품', 'etc', 'used_goods', 138),
-  ('etc_other', '기타', 'etc', 'etc_other', 139)
+  ('etc_other', '기타', 'etc', 'etc_other', 139),
+  ('nightlife', '유흥·단란주점', 'restaurant', 'nightlife', 140)
 on conflict (key) do update set label_ko = excluded.label_ko, category_key = excluded.category_key,
   family = excluded.family, sort_order = excluded.sort_order;
 

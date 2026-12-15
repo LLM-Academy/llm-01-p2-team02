@@ -440,6 +440,7 @@ GROUPS = [
     ('repair_misc', '수리·수선', 'etc', ''),
     ('used_goods', '중고품', 'etc', ''),
     ('etc_other', '기타', 'etc', ''),
+    ('nightlife', '유흥·단란주점', 'restaurant', 'nightlife'),   # 룸살롱 등. 포차·술집의 대체로 나오지 않게 주점과 분리 (사용자 확정 2026-12-15)
 ]
 GROUP_CAT = {g[0]: g[2] for g in GROUPS}
 
@@ -519,7 +520,7 @@ RESTAURANT_NAME_KW = [
     ('raw_fish', r'굴세상|굴보쌈|오징어|매운탕|메기|참치|조개|꽃게|대게|아구|쭈꾸미|주꾸미|낙지|생선|해물|송어|민물|장어'),
     ('noodle', r'칼국|국시|우동|냉면|짬뽕|면가|라면'),
     ('gukbap', r'추어|탕$|해장|곰탕|국밥|수육|순대'),
-    ('korean', r'샤브|복집|복어|명태|두찜|뽈|도시락|집밥|밥집|밥상|한식|백반|볶음밥|비빔|덮밥|찜닭|닭도리|불백|불고기|두루치기|제육|쌈|한정식|가든|정식'),
+    ('korean', r'샤[브부]|복집|복어|명태|두찜|뽈|도시락|집밥|밥집|밥상|한식|백반|볶음밥|비빔|덮밥|찜닭|닭도리|불백|불고기|두루치기|제육|쌈|한정식|가든|정식'),
 ]
 # 사용자가 직접 알려준 상호별 분류 (2026-12-15). 지점명이 붙은 것('게다 둔산점')도 같은 가게로 본다.
 MANUAL_GROUP = {'게다': 'pub', '교반': 'korean', '미소야': 'japanese', '별미일번지': 'bbq', '푸줏간': 'bbq'}
@@ -543,6 +544,8 @@ def rec_group_of(cat, name, industry, sub_type):
         return manual_group(name)
     if cat == 'restaurant' and '쌀국수' in name and not manual_group(name):
         return 'pho'
+    if cat == 'restaurant' and (u in {ns('유흥주점'), ns('단란주점')} or re.search(r'룸의정석|룸살롱|가라오케|봉마담|노래주점|나이트클럽|단란', name)):
+        return 'nightlife'
     if cat in ('restaurant', 'cafe', 'snack'):
         g = GROUP_BY_SUB.get(sub_type)
         if g and (GROUP_CAT[g] == cat or (cat, GROUP_CAT[g]) == ('snack', 'snack')):
@@ -762,19 +765,21 @@ for o in out:
     o['rec_group'] = rec_group_of(o['category_key'], o['name'], o['industry_raw'], o['sub_type'])
     if o['category_key'] == 'restaurant':
         # 사용자 확정 2026-12-15: 샤브샤브는 한식, 만두 가게는 분식(만두전골·칼국수·국밥 등 식사류는 그대로), 쌀국수는 별도 그룹
-        if '샤브' in o['name'] and o['rec_group'] in ('japanese', 'noodle', 'restaurant_other'):
+        if re.search('샤[브부]', o['name']) and o['rec_group'] in ('japanese', 'noodle', 'restaurant_other'):
             o['rec_group'] = 'korean'
     if o['rec_group'] == 'restaurant_other' and o['source_key'] in KFOOD:     # 카카오 분류로 알 수 있는 음식점
         o['rec_group'] = KFOOD[o['source_key']]
     if o['category_key'] == 'restaurant' and '만두' in o['name'] and not re.search(r'전골|칼국|국밥|샤브|탕|국수|냉면|족발|고기|갈비|삼겹|막창|곱창', o['name']) and o['rec_group'] not in ('pub', 'chinese'):
         o['category_key'], o['sub_type'], o['rec_group'] = 'snack', '분식', 'snack'
-    if o['category_key'] == 'restaurant' and '샤브' in o['name']:
+    if o['category_key'] == 'restaurant' and re.search('샤[브부]', o['name']):
         o['rec_group'] = 'korean'
     if o['category_key'] in ('restaurant', 'cafe', 'snack') and SNACK_BRAND.search(o['name']):
         o['category_key'], o['sub_type'], o['rec_group'] = 'snack', '분식', 'snack'
     _m = MANUAL.get(o['source_key'][:6])
     if _m:
         o['category_key'], o['rec_group'], o['sub_type'] = _m['category_key'], _m['rec_group'], _m['sub_type']
+        if _m.get('new_name'):
+            o['name'] = _m['new_name']
         _manual_hit.add(_m['source_key_prefix'])
 
 if set(MANUAL) - _manual_hit:
