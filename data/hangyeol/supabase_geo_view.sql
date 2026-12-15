@@ -1,27 +1,26 @@
 -- 한결 결제 내역에 가게 좌표를 붙인 뷰 (2026-12-11 Supabase에 적용함)
 -- 지도(카카오맵)에는 hangyeol_transactions_geo 의 lat / lng 를 쓴다.
--- 가맹점 좌표 = merchant_places, 비가맹점(N01~N04) 좌표 = hangyeol_nonmerchants (좌표 값은 저장소에 없음, 팀 DB에만 있음)
+-- 가맹점 좌표 = merchant_places, 비가맹점(N01~N04) 좌표 = hangyeol_nonmerchants (nonmerchants.csv 와 같은 값)
 
 create table if not exists public.hangyeol_nonmerchants (
   store_ref text primary key,
   store_name text not null,
   address text,
   dong text,
-  lat double precision not null,
-  lng double precision not null,
+  lat double precision,
+  lng double precision,
   coord_note text
 );
 alter table public.hangyeol_nonmerchants enable row level security;
 create policy "hangyeol_nonmerchants read for all" on public.hangyeol_nonmerchants
   for select to anon, authenticated using (true);
 
--- 비가맹점 4곳(N01~N04)의 좌표 값은 저장소에 넣지 않는다.
---   좌표는 카카오 로컬 API 결과(같은 건물 가맹점 좌표)라, 약관 확인 전까지 공개 저장소에 올리지 않기로 팀이 정했다.
---   팀 Supabase 의 hangyeol_nonmerchants 표에는 이미 들어 있어 앱 지도는 그대로 동작한다.
---   새 DB를 만들 때는 각자 아래 모양으로 좌표를 넣는다(값은 저장소에 올리지 않기).
---   insert into public.hangyeol_nonmerchants (store_ref, store_name, address, dong, lat, lng, coord_note) values
---    ('N01','스타벅스 대전둔산점','대전 서구 대덕대로 189','둔산동', <위도>, <경도>, '같은 건물 가맹점 좌표'), ...
---   on conflict (store_ref) do nothing;
+insert into public.hangyeol_nonmerchants (store_ref, store_name, address, dong, lat, lng, coord_note) values
+ ('N01','스타벅스 대전둔산점','대전 서구 대덕대로 189','둔산동',null,null,'같은 건물(대덕대로189) 가맹점 좌표'),
+ ('N02','이마트 둔산점','대전 서구 둔산북로 41','둔산동',null,null,'같은 건물(둔산북로41) 가맹점 좌표'),
+ ('N03','롯데시네마 대전센트럴','대전 서구 대덕대로 216','둔산동',null,null,'같은 건물(대덕대로216) 가맹점 좌표'),
+ ('N04','롯데백화점 대전점','대전 서구 계룡로 598','괴정동',null,null,'같은 건물(계룡로598) 가맹점 좌표')
+on conflict (store_ref) do nothing;
 
 create or replace view public.hangyeol_transactions_geo with (security_invoker = true) as
 select t.*,
