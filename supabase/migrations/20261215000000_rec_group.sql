@@ -4,6 +4,7 @@
 --   * merchants.rec_group : 가게마다 붙는 세부 그룹 (scripts/build_merchants.py 가 계산 -> upload_merchants.py 로 올림)
 --   * recommend_alternatives : 같은 rec_group 먼저, 부족하면 같은 family 까지만. 카테고리 전체로는 넓히지 않는다.
 --       (예: 롯데시네마 -> 영화관·공연장. 웨딩·점술·사진관은 같은 '도서/문화/공연'이어도 나오지 않는다.)
+--   * 정확한 좌표가 없는 가게(대략 위치·좌표 없음)는 거리를 계산하지 않고 맨 뒤에 둔다. 후보에서 빼지는 않는다(다른 후보가 없을 때도 정직하게 보여준다).
 --   * 한결 결제내역 뷰에도 rec_group 열을 붙인다 (백화점 -> department, 영화관 -> cinema ...).
 -- 실행 순서: 이 파일(SQL Editor) -> python -I scripts/upload_merchants.py (rec_group 채우기)
 -- =====================================================================
@@ -213,7 +214,8 @@ as $$
       case when m.rec_group = w.key then 'same'
            when mg.family = w.family then 'family'
            else 'broad' end as match_level,
-      case when me.pt is not null and m.location is not null
+      -- 대략 위치(같은 동 평균)는 거리를 믿을 수 없으므로 거리를 계산하지 않는다 -> '근처(near)'로도 잡히지 않는다
+      case when me.pt is not null and m.location is not null and not m.is_location_approx
            then st_distance(m.location, me.pt)::int end as dist
     from public.merchants m
     join public.merchant_groups mg on mg.key = m.rec_group
@@ -238,6 +240,7 @@ as $$
   from tiered t
   where t.tier is not null
   order by
+    (t.is_location_approx or t.lat is null),                     -- 정확한 좌표가 없는 가게(대략 위치·좌표 없음)는 맨 뒤로
     case t.match_level when 'same' then 0 when 'family' then 1 else 2 end,   -- 같은 그룹 -> 비슷한 그룹 -> 넓은 같은 류
     t.is_franchise,                                              -- 프랜차이즈는 뒤로
     case t.tier when 'near' then 0 when 'dong' then 1 else 2 end,
