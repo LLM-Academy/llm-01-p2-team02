@@ -36,9 +36,21 @@
 
 - 최종 기획안: [`docs/ontong-assistant/02_planning_doc.md`](docs/ontong-assistant/02_planning_doc.md) · [PDF](docs/ontong-assistant/ontong_assistant_plan.pdf)
 - 챗봇 안내서: [`docs/ai-assistant-guide.md`](docs/ai-assistant-guide.md)
-- 발표자료·시연 영상: _12/17 제출 후 링크 추가_
+- 발표자료: _12/17 제출 후 링크 추가_ · 영상: 아래 [광고·시연 영상](#영상)
 
 ---
+
+## 영상
+
+### 광고 영상 (20초)
+
+https://github.com/user-attachments/assets/83ce53b8-131d-495c-873c-c035e3d0d1e7
+
+### 시연 영상 (3분)
+
+한결이 12월에 챙겼슈?를 쓰며 막혔던 질문을 하나씩 물어보는 장면이에요.
+
+👉 여기에 시연 영상 mp4 파일을 끌어다 놓고, 이 줄은 지우기
 
 ## 1. 왜 만들었나
 
