@@ -174,6 +174,8 @@ create index if not exists merchants_rec_group_idx on public.merchants (rec_grou
 -- 추천 함수: 인자가 바뀌므로(p_sub_type -> p_group) 예전 함수를 지우고 새로 만든다
 drop function if exists public.recommend_alternatives(text, text, text, text, double precision, double precision, bigint, int, int);
 
+drop function if exists public.recommend_alternatives(text, text, text, double precision, double precision, bigint, int, int);  -- 다시 실행해도 되도록(반환 열이 바뀌면 create or replace 가 안 된다)
+
 create or replace function public.recommend_alternatives(
   p_group           text,
   p_gu              text,
@@ -187,7 +189,9 @@ create or replace function public.recommend_alternatives(
 returns table (
   id bigint, name text, address text, gu text, dong text, category_key text, rec_group text,
   is_franchise boolean, is_good_price boolean, is_location_approx boolean,
-  distance_m int, area_tier text, match_level text    -- 'same' 같은 그룹 / 'family' 비슷한 그룹 / 'broad' 넓은 같은 류
+  distance_m int, area_tier text,
+  match_level text,    -- 'same' 같은 그룹 / 'family' 비슷한 그룹 / 'broad' 넓은 같은 류
+  lat double precision, lng double precision   -- 지도 보기 버튼용 (20261211000100 에서 추가한 열을 그대로 유지)
 )
 language sql
 stable
@@ -203,6 +207,8 @@ as $$
     select
       m.id, m.name, m.address, m.gu, m.dong, m.category_key, m.rec_group,
       m.is_franchise, m.is_good_price, m.is_location_approx,
+      extensions.st_y(m.location::extensions.geometry) as lat,
+      extensions.st_x(m.location::extensions.geometry) as lng,
       case when m.rec_group = w.key then 'same'
            when mg.family = w.family then 'family'
            else 'broad' end as match_level,
@@ -227,7 +233,7 @@ as $$
   )
   select t.id, t.name, t.address, t.gu, t.dong, t.category_key, t.rec_group,
          t.is_franchise, t.is_good_price, t.is_location_approx,
-         t.dist as distance_m, t.tier as area_tier, t.match_level
+         t.dist as distance_m, t.tier as area_tier, t.match_level, t.lat, t.lng
   from tiered t
   where t.tier is not null
   order by
