@@ -1,9 +1,10 @@
 -- =====================================================================
 -- 추천용 세부 그룹(rec_group) — 화면 카테고리는 19개 그대로, 백엔드에서만 더 잘게 나눈다
---   * merchant_groups : 세부 그룹 138개. family 가 같으면 '비슷한 결'(영화관↔공연장, 주점↔포차·술집·바, 한식↔국밥·고기 …)로 넉넉하게 본다.
+--   * merchant_groups : 세부 그룹 140개. family 가 같으면 '비슷한 결'(영화관↔공연장, 주점↔포차·술집·바, 한식↔국밥·고기 …)로 넉넉하게 본다.
 --   * merchants.rec_group : 가게마다 붙는 세부 그룹 (scripts/build_merchants.py 가 계산 -> upload_merchants.py 로 올림)
 --   * recommend_alternatives : 같은 rec_group 먼저, 부족하면 같은 family 까지만. 카테고리 전체로는 넓히지 않는다.
 --       (예: 롯데시네마 -> 영화관·공연장. 웨딩·점술·사진관은 같은 '도서/문화/공연'이어도 나오지 않는다.)
+--   * 정렬: 범위(근처 1km -> 같은 동 -> 같은 구) -> 같은 그룹 우선 -> 프랜차이즈 뒤로 -> 250m 단위 거리 구간 안에서는 착한가격업소 먼저 -> 가까운 순.
 --   * 정확한 좌표가 없는 가게(대략 위치·좌표 없음)는 거리를 계산하지 않고 맨 뒤에 둔다. 후보에서 빼지는 않는다(다른 후보가 없을 때도 정직하게 보여준다).
 --   * 한결 결제내역 뷰에도 rec_group 열을 붙인다 (백화점 -> department, 영화관 -> cinema ...).
 -- 실행 순서: 이 파일(SQL Editor) -> python -I scripts/upload_merchants.py (rec_group 채우기)
@@ -185,7 +186,7 @@ create or replace function public.recommend_alternatives(
   p_lat             double precision default null,
   p_lng             double precision default null,
   p_exclude_id      bigint           default null,
-  p_max_distance_m  int              default 2000,
+  p_max_distance_m  int              default 1000,
   p_limit           int              default 10
 )
 returns table (
@@ -241,11 +242,12 @@ as $$
   where t.tier is not null
   order by
     (t.is_location_approx or t.lat is null),                     -- 정확한 좌표가 없는 가게(대략 위치·좌표 없음)는 맨 뒤로
+    case t.tier when 'near' then 0 when 'dong' then 1 else 2 end, -- 가까운 범위 먼저: 근처(1km) -> 같은 동 -> 같은 구
     case t.match_level when 'same' then 0 when 'family' then 1 else 2 end,   -- 같은 그룹 -> 비슷한 그룹 -> 넓은 같은 류
     t.is_franchise,                                              -- 프랜차이즈는 뒤로
-    case t.tier when 'near' then 0 when 'dong' then 1 else 2 end,
-    t.dist nulls last,
-    t.is_good_price desc,
+    coalesce(t.dist / 250, 100000),                              -- 250m 단위로 '비슷한 거리'를 묶는다
+    t.is_good_price desc,                                        -- 비슷한 거리 안에서는 착한가격업소 먼저
+    t.dist nulls last,                                           -- 그다음 가까운 순
     t.id
   limit greatest(p_limit, 1)
 $$;
