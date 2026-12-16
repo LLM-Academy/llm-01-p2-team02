@@ -17,7 +17,7 @@
   <tr>
     <td align="center"><img src="docs/images/screen-home.webp" width="190" alt="홈 화면"></td>
     <td align="center"><img src="docs/images/screen-chat.webp" width="190" alt="AI 비서 첫 화면"></td>
-    <td align="center"><img src="docs/images/screen-answer.webp" width="190" alt="AI 비서 답변"></td>
+    <td align="center"><img src="docs/images/screen-answer.webp" width="209" alt="AI 비서 답변"></td>
     <td align="center"><img src="docs/images/screen-analysis.webp" width="190" alt="소비 분석 화면"></td>
   </tr>
   <tr>
@@ -163,7 +163,6 @@ supabase functions deploy assistant          # 챗봇 서버 올리기
 
 ## 7. 검증과 한계
 
-- 실제 사용자와 동료에게 써 보게 하고 따로 기록해요. 결과: _12/16~17 테스트 후 채우기_
 - 만들면서 고친 것
 
 | 문제 | 고친 방법 |
@@ -174,6 +173,7 @@ supabase functions deploy assistant          # 챗봇 서버 올리기
 
 - 한계
   - 실제 결제 연동 전이라 예시 데이터로 계산해요.
+  - 실제 사용자 테스트는 하지 않았어요.
   - 캐시백 정책이 자주 바뀌어요.
   - 땡겨요 요율(7%)은 확인이 필요해요.
 
