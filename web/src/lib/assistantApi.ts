@@ -21,7 +21,7 @@ export interface PlaceCard {
 }
 export interface Evidence { tool: string; summary: string }
 /** noLoc: 가까운 곳을 물었는데 위치를 못 얻은 답 */
-export interface AiReply { answer: string; places: Place[]; evidence: Evidence[]; noLoc?: boolean }
+export interface AiReply { answer: string; places: Place[]; evidence: Evidence[]; noLoc?: boolean; /** 이 답에 이어서 물어볼 만한 질문 */ next?: string[] }
 export type AskResult = { ai: AiReply } | { err: string };
 /** 지난 대화 한 묶음(서버에 7일 동안 보관) */
 
@@ -158,5 +158,6 @@ export async function askAssistant(message: string, opts: { utype: string; regio
     places: ((data.places ?? []) as PlaceCard[]).map(toPlace),
     evidence: (data.evidence ?? []) as Evidence[],
     noLoc: near && !location,
+    next: ((data.next_questions ?? []) as unknown[]).filter((x): x is string => typeof x === "string" && !!x),
   } };
 }

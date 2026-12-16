@@ -5,7 +5,7 @@
 //   본문: { mode?: "chat" | "suggestions", message, location?: { lat, lng }, user_type?, region_gu? }
 //   소비 분석은 DB 함수 spending_analysis 결과를 그대로 쓴다(소비 분석 화면과 같은 숫자).
 //   실제 결제 내역이 없는 사용자는 원본 더미 데이터(hangyeol_transactions)를 그대로 분석한다(payment_rows).
-//   응답(chat): { answer, places: PlaceCard[], evidence: Evidence[] }
+//   응답(chat): { answer, places: PlaceCard[], evidence: Evidence[], next_questions: string[] }
 //   응답(suggestions): { greeting, suggestions: { label, message }[] }
 //
 // 흐름: 사용자 확인 → 최근 7일 대화 불러오기 → Claude(스킬 지침 + 도구 4개)로 답 만들기 → 대화 저장
@@ -44,6 +44,41 @@ const RequestBody = z.object({
   // 채팅창 번호. 같은 채팅창의 대화만 기억한다. 없으면(예전 앱) 최근 7일 대화를 기억한다
   conversation_id: z.string().uuid().nullish(),
 });
+
+// Claude 가 돌려줄 최종 답의 모양: 답 글 + 이어서 물어볼 만한 질문
+const ANSWER_SCHEMA = {
+  type: "object",
+  properties: {
+    answer: { type: "string", description: "사용자에게 보여 줄 답 글. 답변 형식 지침을 그대로 따른다" },
+    next_questions: {
+      type: "array",
+      items: { type: "string" },
+      description: "이 답에 이어서 사용자가 누를 만한 질문 3개. '이어질 질문' 지침을 따른다. 알맞은 것이 없으면 빈 배열",
+    },
+  },
+  required: ["answer", "next_questions"],
+  additionalProperties: false,
+};
+const NEXT_MAX = 3;
+const AnswerShape = z.object({ answer: z.string(), next_questions: z.array(z.string()) });
+
+/** 최종 답(JSON)을 읽는다. 중간에 잘려 JSON 이 깨졌으면 null */
+function readAnswer(text: string, asked: string[]): { answer: string; next: string[] } | null {
+  try {
+    const out = AnswerShape.parse(JSON.parse(text));
+    const key = (s: string) => s.replace(/[\s?.!~]/g, "");
+    const seen = new Set(asked.map(key)); // 이미 한 질문은 다시 권하지 않는다
+    const next: string[] = [];
+    for (const q of out.next_questions.map((s) => s.trim())) {
+      if (!q || q.length > 40 || seen.has(key(q)) || next.length >= NEXT_MAX) continue;
+      seen.add(key(q));
+      next.push(q);
+    }
+    return { answer: out.answer.trim(), next };
+  } catch {
+    return null;
+  }
+}
 
 function reply(status: number, body: unknown) {
   return new Response(JSON.stringify(body), {
@@ -159,11 +194,12 @@ Deno.serve(async (req) => {
   const tools = createTools({ db, location, userType, places, evidence, loadSpending: getSpending, loadPreferences: getPreferences });
 
   let answer: string;
+  let nextQuestions: string[] = [];
   try {
     const final = await anthropic.beta.messages.toolRunner({
       model: MODEL,
       max_tokens: 16000,
-      output_config: { effort: "medium" },
+      output_config: { effort: "medium", format: { type: "json_schema", schema: ANSWER_SCHEMA } },
       // 안전 분류기가 거절하면 서버가 다른 모델로 다시 시도한다.
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default",
@@ -182,10 +218,12 @@ Deno.serve(async (req) => {
 
     if (final.stop_reason === "refusal") {
       answer = "이 질문에는 답하기 어려워요. 온통대전 가맹점이나 캐시백에 대해 물어봐 주세요.";
-    } else if (!text) {
-      answer = "답을 정리하지 못했어요. 질문을 조금 바꿔서 다시 물어봐 주세요.";
     } else {
-      answer = text;
+      const asked = [...historyRows.filter((r) => r.role === "user").map((r) => r.content), message];
+      const parsed = readAnswer(text, asked);
+      if (!parsed?.answer) console.error("답 형식 오류", final.stop_reason, text.length);
+      answer = parsed?.answer || "답을 정리하지 못했어요. 질문을 조금 바꿔서 다시 물어봐 주세요.";
+      nextQuestions = parsed?.answer ? parsed.next : [];
     }
   } catch (err) {
     if (err instanceof Anthropic.RateLimitError) {
@@ -219,5 +257,5 @@ Deno.serve(async (req) => {
     .filter((p, i, all) => all.findIndex((q) => squash(q.name) === squash(p.name) && q.dong === p.dong) === i)
     .slice(0, 5);
 
-  return reply(200, { answer, places: cards, evidence });
+  return reply(200, { answer, places: cards, evidence, next_questions: nextQuestions });
 });

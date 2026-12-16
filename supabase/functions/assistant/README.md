@@ -56,9 +56,11 @@ const { data, error } = await supabase.functions.invoke("assistant", {
       "map_url": "https://map.naver.com/p/search/..."
     }
   ],
-  "evidence": [{ "tool": "주변 가맹점 찾기", "summary": "반경 1000m, 업종 카페/베이커리 → 10곳" }]
+  "evidence": [{ "tool": "주변 가맹점 찾기", "summary": "반경 1000m, 업종 카페/베이커리 → 10곳" }],
+  "next_questions": ["오픈스페이스에서 5천 원 쓰면 캐시백은?", "궁동에 빵집도 추천해 줘", "이번 달 남은 한도는 얼마야?"]
 }
 ```
+- `next_questions`: 이 답에 이어서 물어볼 만한 질문(0~3개). 답 아래 버튼으로 보여 주고, 누르면 그대로 질문으로 보내요. 비어 있으면 첫 화면 추천 질문을 보여 줘요.
 - `answer`: 말풍선에 그대로 보여 줘요.
 - `places`: 답에 이름이 나온 가게만, 나온 순서대로 최대 5곳. 가게 카드(저장·지도 보기)에 써요.
 - `evidence`: 시안의 '답변 근거 확인'에 써요.
