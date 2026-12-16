@@ -18,6 +18,13 @@ export interface SuggestionInput {
 
 const MAX = 6;
 
+/** 받침에 맞춰 은/는을 붙인다. 한글로 끝나지 않으면(예: GS25) '은(는)' */
+function withTopic(word: string): string {
+  const code = word.trim().charCodeAt(word.trim().length - 1) - 0xac00;
+  if (!(code >= 0 && code <= 11171)) return `${word}은(는)`;
+  return `${word}${code % 28 ? "은" : "는"}`;
+}
+
 /** 자주 간 가게(3번 이상) 중 아직 온통대전으로 다 내지 않은 곳: 대체 가맹점을 물어볼 만한 곳 */
 function frequentPlace(s: SpendingAnalysis | null) {
   return s?.repeats?.find((m) => !m.always_paid_with_ontong) ?? null;
@@ -36,7 +43,7 @@ export function buildSuggestions(input: SuggestionInput): { greeting: string; su
     add("내 소비 패턴 분석", "이번 달 내 소비 패턴 분석해 줘");
     if (fav) {
       const word = fav.category_key === "cafe" ? "카페" : fav.merchant_name;
-      add(`자주 가던 ${word}는 어디로 대체해?`, `자주 가던 ${fav.merchant_name} 대신 갈 만한 온통대전 가맹점 알려줘`);
+      add(`자주 가던 ${withTopic(word)} 어디로 대체해?`, `자주 가던 ${fav.merchant_name} 대신 갈 만한 온통대전 가맹점 알려줘`);
     }
   } else {
     add("결제 내역은 어떻게 연결해?", "내 결제 내역은 어떻게 연결해?");
