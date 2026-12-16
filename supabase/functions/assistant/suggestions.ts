@@ -38,15 +38,13 @@ export function buildSuggestions(input: SuggestionInput): { greeting: string; su
   const hasSpending = Boolean(input.spending?.has_data && (input.spending.payment_count ?? 0) > 0);
   const fav = frequentPlace(input.spending);
 
-  // 1. 내 소비: 결제 내역이 있으면 분석·대체 가게, 없으면 연결 방법
+  // 1. 내 소비: 결제 내역이 있으면 분석·대체 가게(카드·계좌 연결은 아직 없는 기능이라 권하지 않는다)
   if (hasSpending) {
     add("내 소비 패턴 분석", "이번 달 내 소비 패턴 분석해 줘");
     if (fav) {
       const word = fav.category_key === "cafe" ? "카페" : fav.merchant_name;
       add(`자주 가던 ${withTopic(word)} 어디로 대체해?`, `자주 가던 ${fav.merchant_name} 대신 갈 만한 온통대전 가맹점 알려줘`);
     }
-  } else {
-    add("결제 내역은 어떻게 연결해?", "내 결제 내역은 어떻게 연결해?");
   }
 
   // 2. 퍼소나별 질문
