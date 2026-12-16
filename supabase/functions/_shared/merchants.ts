@@ -27,16 +27,60 @@ export interface LatLng {
   lng: number;
 }
 
-/** 같은 가게가 중복 등록된 경우(이름·주소가 띄어쓰기·쉼표만 다름)를 하나로 합친다. 먼저 나온 행을 남긴다. */
-export function dedupeMerchants<T extends Pick<Merchant, "name" | "address">>(rows: T[]): T[] {
+/**
+ * 같은 가게가 중복 등록된 경우를 하나로 합친다. 먼저 나온 행을 남긴다.
+ * ① 이름·주소가 띄어쓰기·쉼표만 다름 ② 이름(띄어쓰기·괄호·기호 무시)과 동이 같음
+ *    (예: '동큐 (Q) 칼국수 3000원'과 '동큐(Q)칼국수3000원', 주소만 옛 등록으로 다른 '커피광장' 두 건)
+ */
+export function dedupeMerchants<T extends Pick<Merchant, "name" | "address"> & { dong?: string | null }>(rows: T[]): T[] {
   const seen = new Set<string>();
   const norm = (s: string | null) => (s ?? "").replace(/[\s,]/g, "");
+  const nameKey = (s: string) => s.toLowerCase().replace(/[\s,.()\[\]·\-_&㈜]|\(주\)|주식회사/g, "");
   return rows.filter((r) => {
-    const k = `${norm(r.name)}|${norm(r.address)}`;
-    if (seen.has(k)) return false;
-    seen.add(k);
+    const keys = [`a|${norm(r.name)}|${norm(r.address)}`];
+    if (r.dong) keys.push(`d|${nameKey(r.name)}|${r.dong}`);
+    if (keys.some((k) => seen.has(k))) return false;
+    keys.forEach((k) => seen.add(k));
     return true;
   });
+}
+
+/**
+ * 손님이 찾아갈 가게로 보기 어려운 곳: 기관 구내식당·위탁급식 업체, 법인 사무실 이름만 있는 곳.
+ * (예: '삼주외식산업(주)국가보안기', '(주)케이티에스테이트', '학교법인 대전기독학원')
+ * 이름으로 가맹점 여부를 확인할 때는 빼지 않고, 추천 목록에서만 뺀다.
+ */
+const NOT_A_SHOP = /의료법인|사회복지법인|학교법인|재단법인|에스테이트|건설기계|외식산업|위탁급식|구내식당|직원식당|기숙사/;
+/** 놀거리(레저)에 섞인 놀거리가 아닌 업체(유통·제조·농업 법인 등) */
+const NOT_LEISURE_BUSINESS = /유통|산업|건설|상사|물류|영농|농산물|농업회사/;
+
+/**
+ * 놀거리(레저)로 볼 수 없는 곳. 팀 분류의 '기타 레저'에 스터디카페(108곳)와
+ * 운동 시설(필라테스 256 · 요가 114 · 헬스/짐 · PT · 테니스 · 복싱 등)이 섞여 있어 놀거리 추천에서 뺀다.
+ * 운동 시설은 원래 스포츠 업종(헬스·피트니스, 필라테스·요가 그룹)이 따로 있다.
+ * 친구와 같이 노는 곳(볼링, 스크린골프·스크린야구, 클라이밍, 당구, PC방, 노래방 등)은 남긴다.
+ */
+const STUDY_PLACE = /스터디|독서실|공부|자습|study/i;
+const EXERCISE_PLACE = new RegExp(
+  [
+    "필라테스", "요가", "헬스", "휘트니스", "피트니스", "퍼스널", "피티", "크로스핏", "보디빌딩", "체형교정",
+    "복싱", "무에타이", "주짓수", "태권도", "합기도", "검도", "체육관", "발레", "댄스", "무용", "수영",
+    "테니스", "탁구", "배드민턴", "스쿼시", "풋살", "축구", "농구", "승마", "fitness", "gym",
+    "(^|[^a-z])pt([^a-z]|$)",
+    "(?<!스크린)골프",
+    "(?<!클라이밍)짐",
+  ].join("|"),
+  "i",
+);
+export function isNotPlayPlace(name: string): boolean {
+  return STUDY_PLACE.test(name) || EXERCISE_PLACE.test(name);
+}
+/** 추천에서 뺄 곳을 거른다: 모든 업종에서 회사·기관(NOT_A_SHOP), 놀거리에서는 공부·운동 시설과 놀거리가 아닌 업체. */
+export function dropNonPlayPlaces<T extends Pick<Merchant, "name">>(rows: T[], category?: string | null): T[] {
+  return rows.filter((r) =>
+    !NOT_A_SHOP.test(r.name) &&
+    !(category === "leisure" && (isNotPlayPlace(r.name) || NOT_LEISURE_BUSINESS.test(r.name)))
+  );
 }
 
 // deno-lint-ignore no-explicit-any
@@ -72,11 +116,12 @@ export async function findNearbyMerchants(
     p_category: opts.category ?? null,
     p_max_distance_m: opts.maxDistanceM ?? 1000,
     // 중복을 걸러 낸 뒤에도 개수가 모자라지 않게 넉넉히 받는다.
-    p_limit: Math.min(limit * 2, 50),
+    // 놀거리는 스터디카페·운동 시설을 빼고도 모자라지 않게 더 받는다.
+    p_limit: Math.min(limit * (opts.category === "leisure" ? 4 : 2), 60),
     p_prefer_benefit: opts.preferBenefit ?? false,
   });
   if (error) throw new Error(`nearby_merchants 실패: ${error.message}`);
-  return dedupeMerchants<Merchant>((data ?? []).map(toMerchant)).slice(0, limit);
+  return dropNonPlayPlaces(dedupeMerchants<Merchant>((data ?? []).map(toMerchant)), opts.category).slice(0, limit);
 }
 
 // ---------------------------------------------------------------------
@@ -367,9 +412,9 @@ async function categoryFallback(
     let q = db.from("merchant_places").select("*").eq("category_key", opts.category).eq("gu", opts.gu);
     if (dong) q = q.eq("dong", dong);
     if (opts.excludeId != null) q = q.neq("id", opts.excludeId);
-    const { data, error } = await q.order("is_franchise").order("is_good_price", { ascending: false }).limit(Math.min(opts.limit * 2, 120));
+    const { data, error } = await q.order("is_franchise").order("is_good_price", { ascending: false }).limit(Math.min(opts.limit * (opts.category === "leisure" ? 4 : 2), 120));
     if (error) throw new Error(`가맹점 찾기 실패: ${error.message}`);
-    return (data ?? []).map(toMerchant);
+    return dropNonPlayPlaces((data ?? []).map(toMerchant), opts.category);
   };
   let rows = opts.dong ? await pick(opts.dong) : [];
   if (rows.length < opts.limit) rows = [...rows, ...(await pick(null))];
@@ -460,7 +505,8 @@ export async function recommendAlternatives(
   // 같은 음식 먼저, 폐업 의심은 맨 뒤로
   const rank = (m: Recommendation) => (closed.has(m.id) ? 10 : 0) + (m.match_level === "same_unsure" ? 1 : 0);
   const ordered = rows.map((m, i) => ({ m, i })).sort((a, b) => rank(a.m) - rank(b.m) || a.i - b.i).map((x) => x.m);
-  return { merchants: dedupeMerchants(ordered).slice(0, limit), group, dish: dish?.dish ?? null, fallback: null };
+  const kept = dropNonPlayPlaces(dedupeMerchants(ordered), resolved.group.category_key);
+  return { merchants: kept.slice(0, limit), group, dish: dish?.dish ?? null, fallback: null };
 }
 
 /**
