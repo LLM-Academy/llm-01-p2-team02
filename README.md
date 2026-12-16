@@ -36,7 +36,7 @@
 
 - 최종 기획안: [`docs/ontong-assistant/02_planning_doc.md`](docs/ontong-assistant/02_planning_doc.md) · [PDF](docs/ontong-assistant/ontong_assistant_plan.pdf)
 - 챗봇 안내서: [`docs/ai-assistant-guide.md`](docs/ai-assistant-guide.md)
-- 발표자료: _12/17 제출 후 링크 추가_ · 영상: 아래 [광고·시연 영상](#영상)
+- 발표자료: _12/17 제출 후 링크 추가_ · 영상: 아래 [광고 영상](#영상)
 
 ---
 
@@ -45,12 +45,6 @@
 ### 광고 영상 (20초)
 
 https://github.com/user-attachments/assets/83ce53b8-131d-495c-873c-c035e3d0d1e7
-
-### 시연 영상 (3분)
-
-한결이 12월에 챙겼슈?를 쓰며 막혔던 질문을 하나씩 물어보는 장면이에요.
-
-👉 여기에 시연 영상 mp4 파일을 끌어다 놓고, 이 줄은 지우기
 
 ## 1. 왜 만들었나
 
@@ -100,7 +94,7 @@ https://github.com/user-attachments/assets/83ce53b8-131d-495c-873c-c035e3d0d1e7
 - 캐시백 규칙표는 사람이 온통대전 공식 공지를 보고 관리해요 → [`skills/chaenggyeosyu/benefit-rules.md`](skills/chaenggyeosyu/benefit-rules.md)
 - 규칙이 바뀌었는지는 매주 자동으로 확인해요. 바꿀 때는 사람이 승인해요 (`supabase/functions/rule-watch`, `rule-review`).
 - 추천 기준은 팀이 정했어요. 공통 규칙은 **착한가격업소 먼저, 그다음 가까운 순**이에요. 화면마다 세부 순서는 이래요.
-  - 혜택 비교 화면(대신 갈 가맹점): 1km 안 → 같은 동 → 같은 구 순서로 가까운 곳을 먼저 보여 주고, 그 안에서 같은 종류를 앞에 둬요. 거리가 비슷하면(250m 단위) 착한가격업소를 앞에 둬요. 위치가 대략인 가게는 맨 뒤예요.
+  - 혜택 비교 화면(대신 갈 가맹점): 1km 안 → 같은 동 → 같은 구 순서로 가까운 곳을 먼저 보여 주고, 그 안에서 같은 종류를 앞에 둬요. 프랜차이즈는 뒤로 보내요. 거리가 비슷하면(250m 단위) 착한가격업소를 앞에 둬요. 위치가 대략인 가게는 맨 뒤예요.
   - AI 비서(순위를 물을 때): 같은 음식 → 착한가격업소 → 평소 취향 → 프랜차이즈가 아닌 동네 가게 → 거리 순서예요.
 - 확인할 수 없는 질문에는 AI가 단정하지 않고 공식 창구로 안내해요.
 
