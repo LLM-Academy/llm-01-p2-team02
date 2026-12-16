@@ -21,10 +21,9 @@ export interface PlaceCard {
 }
 export interface Evidence { tool: string; summary: string }
 /** noLoc: 가까운 곳을 물었는데 위치를 못 얻은 답 */
-export interface AiReply { answer: string; places: Place[]; evidence: Evidence[]; noLoc?: boolean }
+export interface AiReply { answer: string; places: Place[]; evidence: Evidence[]; noLoc?: boolean; /** 이 답에 이어서 물어볼 만한 질문 */ next?: string[] }
 export type AskResult = { ai: AiReply } | { err: string };
 /** 지난 대화 한 묶음(서버에 7일 동안 보관) */
-export interface PastQa { id: string; q: string; a: string; at: string }
 
 const GU = ["동구", "중구", "서구", "유성구", "대덕구"];
 /** 앱의 사용자 유형 → 서버의 사용자 유형 */
@@ -78,19 +77,65 @@ async function reasonOf(error: unknown): Promise<string> {
   return BUSY;
 }
 
-/** 지난 7일 대화를 최신순으로 가져와요. 질문과 답은 한 번에 저장돼서 차례로 짝지어요 */
-export async function fetchPast(): Promise<PastQa[]> {
+/** 이전 대화 한 칸 = 채팅창 하나. 질문·답을 차례로 담고, 시작·마지막 시각으로 구분해요 */
+export interface PastConv { id: string; start: string; end: string; msgs: { q: string; a: string }[]; legacy?: boolean }
+/** 채팅창 번호(서버가 같은 채팅창의 대화만 기억해요) */
+export const newConvId = () =>
+  typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID()
+    : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (c) => (Number(c) ^ (Math.random() * 16) >> (Number(c) / 4)).toString(16));
+const GAP_MS = 30 * 60 * 1000; // 채팅창 번호가 없는 예전 기록은 30분 안에 이어진 질문끼리 한 채팅창으로
+
+/** 지난 7일 대화를 채팅창별로 묶어 최신 채팅창부터 가져와요 */
+export async function fetchPast(): Promise<PastConv[]> {
   const sb = await getSupabase();
   if (!sb) return [];
-  const { data, error } = await sb.from("chat_messages").select("id,role,content,created_at").order("id", { ascending: false }).limit(60);
+  const { data, error } = await sb.from("chat_messages").select("id,role,content,created_at,conversation_id").order("id", { ascending: false }).limit(200);
   if (error) { console.warn("[assistant] 지난 대화 불러오기 실패:", error.message); return []; }
-  const L = [...(data ?? [])].reverse(), out: PastQa[] = [];
-  L.forEach((r, i) => { const n = L[i + 1]; if (r.role === "user" && n?.role === "assistant") out.push({ id: String(r.id), q: r.content, a: n.content, at: r.created_at }); });
-  return out.reverse();
+  const L = [...(data ?? [])].reverse();
+  const byId = new Map<string, PastConv>();
+  let legacy: PastConv | null = null;
+  L.forEach((r, i) => {
+    const n = L[i + 1];
+    if (r.role !== "user" || n?.role !== "assistant") return; // 질문과 답은 한 번에 저장돼서 차례로 짝지어요
+    const at = r.created_at as string, qa = { q: r.content as string, a: n.content as string };
+    const cid = r.conversation_id as string | null;
+    if (cid) {
+      const c = byId.get(cid) ?? { id: cid, start: at, end: at, msgs: [] };
+      c.msgs.push(qa); c.end = at; byId.set(cid, c);
+      return;
+    }
+    if (!legacy || Date.parse(at) - Date.parse(legacy.end) > GAP_MS) {
+      legacy = { id: `old-${r.id}`, start: at, end: at, msgs: [], legacy: true };
+      byId.set(legacy.id, legacy);
+    }
+    legacy.msgs.push(qa); legacy.end = at;
+  });
+  return [...byId.values()].sort((a, b) => Date.parse(b.end) - Date.parse(a.end));
+}
+
+/** 추천 질문: label 은 버튼 글, message 는 눌렀을 때 보내는 질문 */
+export interface Suggestion { label: string; message: string }
+/** 추천 질문을 서버에서 받아 와요(소비 내역·사용자 유형·위치·시간대에 맞춰 골라 줘요. 위치 권한은 새로 묻지 않아요). 못 받으면 null */
+export async function fetchSuggestions(utype: string): Promise<Suggestion[] | null> {
+  try {
+    const sb = await getSupabase();
+    if (!sb) return null;
+    const location = await findLocation(false);
+    const { data, error } = await sb.functions.invoke("assistant", {
+      timeout: 6000,
+      body: { mode: "suggestions", user_type: USER_TYPE[utype] ?? "일반 시민", location: location ?? undefined },
+    });
+    if (error) throw error;
+    const L = ((data?.suggestions ?? []) as Suggestion[]).filter((x) => x?.label && x?.message);
+    return L.length ? L : null;
+  } catch (e) {
+    console.warn("[assistant] 추천 질문 불러오기 실패 → 기본 질문으로:", (e as Error)?.message);
+    return null;
+  }
 }
 
 /** 질문을 서버로 보내 답을 받아요 */
-export async function askAssistant(message: string, opts: { utype: string; region: string }): Promise<AskResult> {
+export async function askAssistant(message: string, opts: { utype: string; region: string; conv: string }): Promise<AskResult> {
   const sb = await getSupabase();
   if (!sb) return { err: BUSY };
   const near = NEAR.test(message), location = await findLocation(near);
@@ -101,6 +146,7 @@ export async function askAssistant(message: string, opts: { utype: string; regio
       user_type: USER_TYPE[opts.utype] ?? "일반 시민",
       region_gu: GU.includes(opts.region) ? opts.region : undefined,
       location: location ?? undefined,
+      conversation_id: opts.conv, // 같은 채팅창의 대화만 기억해요
     },
   });
   if (error || !data?.answer) {
@@ -112,5 +158,6 @@ export async function askAssistant(message: string, opts: { utype: string; regio
     places: ((data.places ?? []) as PlaceCard[]).map(toPlace),
     evidence: (data.evidence ?? []) as Evidence[],
     noLoc: near && !location,
+    next: ((data.next_questions ?? []) as unknown[]).filter((x): x is string => typeof x === "string" && !!x),
   } };
 }
