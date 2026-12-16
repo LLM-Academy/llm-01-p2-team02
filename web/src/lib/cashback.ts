@@ -16,6 +16,8 @@ export const walkMin = (m: number) => Math.max(1, Math.ceil(m / 80));
 /** 예: "692m · 걸어서 약 9분". 2km가 넘으면 거리만 */
 export const distLabel = (p: { d: number; approx?: boolean }) =>
   p.d < 0 ? "거리 정보 없음" : p.d < 30 && !p.approx ? "바로 옆" : `${p.approx ? "약 " : ""}${dist(p.d)}${p.d <= 2000 ? ` · 걸어서 약 ${walkMin(p.d)}분` : ""}`;
+/** 가게 종류 이름: 세부 그룹(예: 면요리)이 있으면 그것, 없으면 업종·세부 종류(예: 카페·커피) */
+export const kindLabel = (p: { t: string; sub?: string; gl?: string }) => p.gl ?? (p.sub && p.sub !== p.t ? `${p.t}·${p.sub}` : p.t);
 export const dist = (m: number) =>(m >= 1000 ? (m / 1000).toFixed(1).replace(/\.0$/, "") + "km" : m + "m");
 export const man = (v: number) => (v / 10000).toFixed(1) + "만";
 export const sum = <T,>(a: T[], f: (x: T) => number) => a.reduce((s, x) => s + f(x), 0);

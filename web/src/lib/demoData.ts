@@ -39,7 +39,7 @@ export async function fetchDemoTx(): Promise<{ tx: Tx[]; today: string } | null>
       .gt("amount", 0)
       .order("approved_at", { ascending: false })
       .limit(2000),
-    sb.from("hangyeol_transactions_categorized").select("tx_id,category_key").limit(2000),
+    sb.from("hangyeol_transactions_categorized").select("tx_id,category_key,rec_group,rec_group_label").limit(2000),
     sb.from("cashback_rules").select("valid_from,valid_to,rate_citizen,rate_youth,rate_welfare,rate_good_price,rate_delivery_app,monthly_limit_krw").eq("status", "active"),
   ]);
   if (geo.error || !geo.data?.length) {
@@ -54,6 +54,8 @@ export async function fetchDemoTx(): Promise<{ tx: Tx[]; today: string } | null>
     good: Number(x.rate_good_price), delivery: Number(x.rate_delivery_app ?? 7),
   })));
   const U = new Map((cat.data ?? []).map((r) => [r.tx_id as string, r.category_key as UpKey]));
+  /** 추천용 세부 그룹(rec_group)과 이름 */
+  const G = new Map((cat.data ?? []).map((r) => [r.tx_id as string, { g: (r.rec_group as string | null) ?? undefined, gl: (r.rec_group_label as string | null) ?? undefined }]));
 
   const tx = (geo.data as GeoRow[]).map((r): Tx => {
     const k = new Date(new Date(r.approved_at).getTime() + 9 * 3600e3); // 한국 시간
@@ -66,6 +68,7 @@ export async function fetchDemoTx(): Promise<{ tx: Tx[]; today: string } | null>
       mem: !!r.is_onton_merchant, good: !!r.is_good_price,
       gu: guOf(r.store_address), dong: r.store_dong ?? null, lat: r.lat ?? undefined, lng: r.lng ?? undefined,
       addr: r.store_address ?? undefined, app: r.order_app ?? undefined, mid: r.merchant_id ?? undefined,
+      g: G.get(r.tx_id)?.g, gl: G.get(r.tx_id)?.gl,
     };
   });
   return { tx, today };

@@ -51,6 +51,8 @@ export interface Tx {
   mem?: boolean; good?: boolean;
   /** Supabase 결제(hangyeol_transactions)에서 온 칸: 가게 위치, 가맹점 id. 받은(cbr)·놓친(cbm) 캐시백은 applyCashback이 채워요 */
   gu?: string; dong?: string | null; lat?: number; lng?: number; mid?: number; cbr?: number; cbm?: number; addr?: string; /** 배달 주문 앱(예: 배달의민족, 땡겨요). 없으면 매장 결제 */ app?: string;
+  /** 추천용 세부 그룹(백엔드 rec_group, 예: bakery)과 그 이름(예: 제과·베이커리). 대체 가맹점을 이 그룹 기준으로 찾아요 */
+  g?: string; gl?: string;
 }
 // 결제 내역은 Supabase(hangyeol_transactions)에서만 가져와요. 앱 안에 만든 가상 결제는 없어요.
 
@@ -58,6 +60,10 @@ export interface Place {
   id: string; n: string; c: CatKey; u: UpKey; t: string; d: number; why: string; hrs: string; amt?: number;
   /** 백엔드 칸: 세부 종류, 대략 위치, 프랜차이즈, 착한가격업소, 주소 */
   sub?: string; approx?: boolean; fr?: boolean; good?: boolean; addr?: string; live?: boolean; lat?: number; lng?: number; dong?: string;
+  /** 결제한 가게와 얼마나 같은지: same 같은 세부 그룹 / family 비슷한 그룹 / broad 넓은 같은 류(한·중·일·양식 등) */
+  lv?: "same" | "family" | "broad";
+  /** 세부 그룹 이름(예: 면요리, 제과·베이커리). 있으면 업종 이름 대신 보여 줘요 */
+  gl?: string;
 }
 // 가맹점은 Supabase(merchants, recommend_alternatives)에서만 가져와요. 앱 안에 만든 가상 가게는 없어요.
 

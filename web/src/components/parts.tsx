@@ -3,7 +3,7 @@
 /** 여러 화면이 같이 쓰는 조각: 업종 칩, 가맹점 줄, 결제 줄, 막대그래프, 도넛 */
 import { useEffect, useRef } from "react";
 import { CAT, UP, UPN, type Place, type Tx, type UpKey } from "@/data/mockup";
-import { distLabel, man, merIc, placeRate, sum, won } from "@/lib/cashback";
+import { distLabel, kindLabel, man, merIc, placeRate, sum, won } from "@/lib/cashback";
 import { useApp } from "@/lib/appState";
 import { Icon } from "@/components/Icon";
 
@@ -41,7 +41,7 @@ export function MerchantRow({ m, why, save, sel }: { m: Place; why?: boolean; sa
       <span className="ico"><Icon n={merIc(m)} s={20} /></span>
       <div className="f1">
         <b>{m.n}</b>
-        <small>{m.good && <span className="gp">착한가격</span>}{m.t} · {distLabel(m)}</small>
+        <small>{m.good && <span className="gp">착한가격</span>}{kindLabel(m)} · {distLabel(m)}</small>
         {why && <span className="why">{m.why}</span>}
       </div>
       <span className="rate num">캐시백 {placeRate(m, S.utype)}%</span>

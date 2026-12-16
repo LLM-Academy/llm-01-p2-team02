@@ -8,7 +8,7 @@ import { useParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { rateOn, ruleNow, ruleOn, ymdOf } from "@/data/rules";
 import { CAT, txPlace, type Place, type Tx } from "@/data/mockup";
-import { cashback, cmpSel, distLabel, placeRate, wd, won } from "@/lib/cashback";
+import { cashback, cmpSel, distLabel, kindLabel, placeRate, wd, won } from "@/lib/cashback";
 import { fetchAlternatives } from "@/lib/merchantsApi";
 import { PlaceLink } from "@/components/MapLink";
 import { hasSupabase } from "@/lib/supabase";
@@ -67,6 +67,8 @@ function CompareInner() {
   const alts = C.L, u = C.u, amt = tx.a, got = tx.cbr ?? 0, then = rateOn(ruleOn(ymdOf(tx.y, tx.m, tx.d)), S.utype), today = rateOn(ruleNow(), S.utype);
   const ex = (p: Place) => cashback(amt, placeRate(p, S.utype)), exp = ex(sel), plain = cashback(amt, placeRate({}, S.utype));
   const max = Math.max(...alts.map(ex), exp, got, 1);
+  /** 결제한 가게와 같은 업종을 보고 있고, 세부 그룹(예: 면요리)으로 찾은 목록인지 */
+  const grp = !!tx.gl && u === tx.u && alts.some((a) => a.lv);
 
   return (
     <Screen label="혜택 비교">
@@ -90,7 +92,7 @@ function CompareInner() {
         <div className="gap" />
         <section className="sec">
           <div className="sh"><h3>주변 대체 가맹점</h3><span className="t3 sm">{alts.length}곳</span></div>
-          <p className="sub">결제한 가게 근처의 온통대전 가맹점을 업종별로 볼 수 있어요. 캐시백이 더 높은 착한가격업소를 먼저 보여 줘요. 가게나 지도의 번호를 누르면 자세히 보기와 지도 보기가 나와요.</p>
+          <p className="sub">{grp ? `결제한 가게 가까이에서 같은 ${tx.gl} 가게를 먼저, 모자라면 비슷한 업종까지 보여 줘요. 비슷한 거리라면 캐시백이 더 높은 착한가격업소를 앞에 둬요.` : "결제한 가게 근처의 온통대전 가맹점을 업종별로 볼 수 있어요. 캐시백이 더 높은 착한가격업소를 먼저 보여 줘요."} 가게나 지도의 번호를 누르면 자세히 보기와 지도 보기가 나와요.</p>
           <div className="basesw" role="group" aria-label="추천 기준">
             <button className={base === "paid" ? "on" : ""} aria-pressed={base === "paid"} onClick={() => { set((d) => { d.cmp.sel = ""; }); setBase("paid"); }}>결제한 곳 주변</button>
             <button className={base === "me" ? "on" : ""} aria-pressed={base === "me"} onClick={() => { set((d) => { d.cmp.sel = ""; }); setBase("me"); }}>내 위치 주변</button>
@@ -109,8 +111,8 @@ function CompareInner() {
                 <div key={a.id} className={`altw${on ? " on" : ""}`}>
                   <button className={`alt${on ? " on" : ""}`} role="radio" aria-checked={on} onClick={() => set((d) => { d.cmp.sel = a.id; })}>
                     <span className="no">{i + 1}</span>
-                    <div className="f1"><b>{a.n}</b><small>{a.sub ? `${a.t}·${a.sub}` : a.t} · {distLabel(a)} · 캐시백 {placeRate(a, S.utype)}%</small>
-                      {(a.good || a.fr || a.approx) && <span className="atags">{a.good && <span className="tag o">착한가격{ex(a) > plain ? ` +${won(ex(a) - plain)} 더` : ""}</span>}{a.fr && <span className="tag">프랜차이즈</span>}{a.approx && <span className="tag">대략 위치</span>}</span>}</div>
+                    <div className="f1"><b>{a.n}</b><small>{kindLabel(a)} · {distLabel(a)} · 캐시백 {placeRate(a, S.utype)}%</small>
+                      {(a.good || a.fr || a.approx || (a.lv && a.lv !== "same")) && <span className="atags">{a.good && <span className="tag o">착한가격{ex(a) > plain ? ` +${won(ex(a) - plain)} 더` : ""}</span>}{a.lv === "family" && <span className="tag">비슷한 업종</span>}{a.lv === "broad" && <span className="tag">다른 메뉴</span>}{a.fr && <span className="tag">프랜차이즈</span>}{a.approx && <span className="tag">대략 위치</span>}</span>}</div>
                     <div className="ae"><small>예상 캐시백</small><b className="num">{won(ex(a))}</b></div>
                   </button>
                   {on && <div className="altact"><button type="button" className="mapgo" onClick={() => openSheet("merchant", `a:${tx.id}:${a.id}`)}><Icon n="store" s={18} /><span>자세히 보기</span></button><PlaceLink className="mapgo" name={a.n} addr={a.addr} lat={a.lat} lng={a.lng} dong={a.dong} onOpen={() => naver(a.n, false)}><Icon n="map" s={18} /><span>지도 보기</span><small>카카오맵</small></PlaceLink></div>}
@@ -119,7 +121,7 @@ function CompareInner() {
             }) : <p className="t3 sm" style={{ padding: "8px 0 4px" }}>이 업종은 근처 가맹점이 없어요. 다른 업종을 골라 보세요.</p>}
           </div>
           <p className="t3 xs" style={{ marginTop: 6 }}>
-            {loading ? "온통대전 가맹점 정보를 불러오는 중이에요…" : liveL ? "온통대전 가맹점 공공데이터 기준이에요. 착한가격업소를 앞에, 그다음은 가까운 순서로 보여 줘요. 걸어서 걸리는 시간은 직선거리로 어림한 값이에요." : "가맹점 정보를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요."}
+            {loading ? "온통대전 가맹점 정보를 불러오는 중이에요…" : liveL ? `온통대전 가맹점 공공데이터 기준이에요. ${grp ? "1km 안 → 같은 동 → 같은 구 순서로, 그 안에서 같은 종류를 먼저 보여 줘요. 거리가 비슷하면(250m 단위) 착한가격업소를 앞에 둬요. 위치가 대략인 가게는 맨 뒤예요." : "착한가격업소를 앞에, 그다음은 가까운 순서로 보여 줘요."} 걸어서 걸리는 시간은 직선거리로 어림한 값이에요.` : "가맹점 정보를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요."}
           </p>
         </section>
         <div className="gap" />

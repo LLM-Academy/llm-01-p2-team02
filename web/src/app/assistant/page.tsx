@@ -8,7 +8,7 @@
 import { useEffect, useRef, useState } from "react";
 import { CAT, KWU, SUG, UPN, type UpKey } from "@/data/mockup";
 import { useNearMerchants } from "@/lib/merchantsApi";
-import { distLabel, p1, placeRate, stats, UP_KEYS, won, type AnswerKind } from "@/lib/cashback";
+import { distLabel, kindLabel, p1, placeRate, stats, UP_KEYS, won, type AnswerKind } from "@/lib/cashback";
 import { rateOn, ruleNow } from "@/data/rules";
 import { useApp, type AppState } from "@/lib/appState";
 import { fetchSuggestions, type AiReply, type Suggestion } from "@/lib/assistantApi";
@@ -151,7 +151,7 @@ function Near({ q, S }: { q?: string; S: AppState }) {
   if (!anchor) return <p>결제 내역이 없어서 기준 위치를 정할 수 없어요.</p>;
   return <>
     <p>최근 결제한 {anchor.dong ?? anchor.gu ?? "곳"} 근처에서 캐시백을 받을 수 있는 {ks.length ? ks.map((x) => UPN[x]).join("·") + " " : `${UPN[anchor.u]} `}가맹점이에요.</p>
-    {L === null ? <p className="xs t3">가맹점을 불러오는 중이에요.</p> : L.length ? <div className="acts mer">{L.map((x) => <button key={x.id} onClick={() => openSheet("merchant", x.id)}><span><b>{x.n}</b><small>{x.good ? "착한가격 · " : ""}{x.t} · {distLabel(x)}</small></span><em className="num">캐시백 {placeRate(x, S.utype)}%</em></button>)}</div> : <p className="xs t3">근처에 맞는 가맹점이 없어요.</p>}
+    {L === null ? <p className="xs t3">가맹점을 불러오는 중이에요.</p> : L.length ? <div className="acts mer">{L.map((x) => <button key={x.id} onClick={() => openSheet("merchant", x.id)}><span><b>{x.n}</b><small>{x.good ? "착한가격 · " : ""}{kindLabel(x)} · {distLabel(x)}</small></span><em className="num">캐시백 {placeRate(x, S.utype)}%</em></button>)}</div> : <p className="xs t3">근처에 맞는 가맹점이 없어요.</p>}
     <p className="xs t3">가게를 누르면 가게 정보와 길찾기를 볼 수 있어요.</p>
   </>;
 }

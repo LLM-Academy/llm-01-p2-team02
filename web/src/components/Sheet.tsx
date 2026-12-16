@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CAT, CO, GU, UT, type CatKey, type Place } from "@/data/mockup";
 import { rateOn, ruleNow, ruleOn, ymdOf } from "@/data/rules";
-import { applyCashback, cashback, dist, distLabel, fmt, maxCashback, merIc, p1, placeRate, stats, sum, won, wd } from "@/lib/cashback";
+import { applyCashback, cashback, dist, distLabel, fmt, kindLabel, maxCashback, merIc, p1, placeRate, stats, sum, won, wd } from "@/lib/cashback";
 import { LIVE } from "@/lib/merchantsApi";
 import { kakaoMarkerUrl, kakaoSearchUrl } from "@/lib/mapLink";
 import { PlaceLink } from "@/components/MapLink";
@@ -13,7 +13,7 @@ import { useApp, type AppState } from "@/lib/appState";
 import { Empty, Note } from "@/components/AppFrame";
 import { AppIcon, Icon, MapMark } from "@/components/Icon";
 import { openOutside, promptInstall, useInstall, type InstallEnv } from "@/lib/install";
-import { MerchantRow, TxRow } from "@/components/parts";
+import { MerchantRow, TxRow, useOpenTx } from "@/components/parts";
 
 /** 시트 껍데기: 손잡이, 제목, 닫기, 본문, 아래 버튼 */
 export function SheetShell({ title, children, foot }: { title: ReactNode; children: ReactNode; foot?: ReactNode }) {
@@ -88,10 +88,13 @@ function merById(S: AppState, id: string): Place | null {
   const tx = S.tx.find((t) => t.id === tid), a = tx && LIVE.get(mid);
   return a && tx ? { ...a, id, why: a.live ? `${a.t} 업종 · ${distLabel(a)}` : `${tx.n}에서 ${dist(a.d)} 거리, ${a.t} 업종`, amt: tx.a } : null;
 }
+/** 저장은 가게 번호로 해요. 혜택 비교에서 연 가게("a:결제id:가게id")도 가게id로 저장해야 저장한 가맹점 목록에서 찾을 수 있어요 */
+const placeKey = (id: string) => (id.startsWith("a:") ? id.split(":")[2] || id : id);
 
 function SheetBody() {
   const app = useApp();
   const { S, set, sheet, closeSheet, openSheet, showToast, naver, ask, go } = app;
+  const openTx = useOpenTx();
   if (!sheet) return null;
   const b = sheet.b ?? "";
   const t = stats(S.tx, 2026, S.an.m);
@@ -118,24 +121,25 @@ function SheetBody() {
       const L = t.tx.filter((x) => x.c === k).sort((a, z) => z.d - a.d || z.h.localeCompare(a.h));
       return <SheetShell title={<>{CAT[k].n} <span className="num">{won(c.v)}</span></>} foot={<button className="btn pri" onClick={() => toTm({ cat: k, ym: 202600 + S.an.m })}>결제 내역에서 보기</button>}>
         <div className="cmp2" style={{ marginBottom: 4 }}><div><small className="t2">결제</small><b className="num">{c.n}건</b><small className="t3">온통대전 {c.onN}건</small></div><div><small className="t2">놓친 예상 캐시백</small><b className="num o">{won(c.miss)}</b><span className="tag o">예상</span></div></div>
-        <div style={{ margin: "0 -22px" }}>{L.map((x) => <TxRow key={x.id} x={x} />)}</div></SheetShell>;
+        {/* 결제 내역 화면과 똑같이: 누르면 혜택 비교(근처 가맹점) 화면, 이미 온통대전이면 캐시백 안내 */}
+        <div style={{ margin: "0 -22px" }}>{L.map((x) => <TxRow key={x.id} x={x} onClick={() => openTx(x, true)} />)}</div></SheetShell>;
     }
     case "month":
       return <SheetShell title="기간 선택"><div className="opts" role="radiogroup">{[12, 11, 10, 9, 8, 7].map((m) => <Radio key={m} on={S.an.m === m} l={`2026년 ${m}월`} d={(() => { const n = S.tx.filter((x) => x.y === 2026 && x.m === m).length; return n ? `결제 ${n}건` : "결제 내역이 없어요"; })()} onClick={() => { set((d) => { d.an.m = m; }); closeSheet(); }} />)}</div></SheetShell>;
     case "merchant": {
       const m0 = merById(S, b);
       if (!m0) return <SheetShell title="가게 정보"><Empty ic="store" t="가게 정보를 찾을 수 없어요" d="추천 목록을 다시 불러온 뒤 눌러 주세요." /></SheetShell>;
-      const m = m0, sv = S.saved.includes(m.id), amt = m.amt || 20000, r = placeRate(m, S.utype), more = cashback(amt, r) - cashback(amt, placeRate({}, S.utype));
+      const m = m0, key = placeKey(m.id), sv = S.saved.includes(key), amt = m.amt || 20000, r = placeRate(m, S.utype), more = cashback(amt, r) - cashback(amt, placeRate({}, S.utype));
       const share = async () => {
         const msg = await shareOut(m.n, `${m.n} (${m.t})\n온통대전으로 내면 캐시백 ${r}%${m.good ? " · 착한가격업소" : ""}${m.addr ? `\n${m.addr}` : ""}`,
           m.lat != null && m.lng != null ? kakaoMarkerUrl(m.n, m.lat, m.lng) : kakaoSearchUrl(m.n, m.addr));
         if (msg) showToast(msg);
       };
       return <SheetShell title={m.n} foot={<>
-        <button className="btn sec" onClick={() => { set((d) => { d.saved = sv ? d.saved.filter((x) => x !== m.id) : [...d.saved, m.id]; }); showToast(sv ? "저장을 해제했어요" : "저장한 가맹점에 담았어요"); }}>{sv ? "저장 해제" : "저장"}</button>
+        <button className="btn sec" onClick={() => { set((d) => { d.saved = sv ? d.saved.filter((x) => x !== key) : [...d.saved, key]; }); showToast(sv ? "저장을 해제했어요" : "저장한 가맹점에 담았어요"); }}>{sv ? "저장 해제" : "저장"}</button>
         <button className="btn sec" onClick={share}><Icon n="share" s={20} />공유</button>
         <PlaceLink className="btn pri" name={m.n} addr={m.addr} lat={m.lat} lng={m.lng} dong={m.dong} onOpen={() => naver(m.n, false)}><Icon n="map" s={20} />지도 보기</PlaceLink></>}>
-        <div className="md-top"><span className="ico ico-l"><Icon n={merIc(m)} s={24} /></span><div className="f1"><b>{m.sub ? `${m.t}·${m.sub}` : m.t} · {distLabel(m)}</b><small className="t3">{m.addr ?? `대전 ${S.region}`}</small></div></div>
+        <div className="md-top"><span className="ico ico-l"><Icon n={merIc(m)} s={24} /></span><div className="f1"><b>{kindLabel(m)} · {distLabel(m)}</b><small className="t3">{m.addr ?? `대전 ${S.region}`}</small></div></div>
         <MerchantLocation id={m.id} name={m.n} lat={m.lat} lng={m.lng} />
         <div className="md-rate"><div><small className="t2">캐시백</small><b className="num o">{r}%</b>{m.good ? <span className="tag o">착한가격업소</span> : <span className="tag">일반 가맹점</span>}</div>
           <div><small className="t2">{won(amt)} 결제 시</small><b className="num">{won(cashback(amt, r))}</b><span className="tag">예상</span></div></div>
@@ -144,7 +148,7 @@ function SheetBody() {
         <Note>공공데이터포털 &apos;대전광역시_온통대전 가맹점 정보&apos; 기준이에요. 영업시간은 가게에 확인해 주세요. 걸어서 걸리는 시간은 직선거리로 어림한 값이에요.</Note></SheetShell>;
     }
     case "saved": {
-      const L = S.saved.map((id) => LIVE.get(id)).filter((m): m is Place => !!m);
+      const L = [...new Set(S.saved.map(placeKey))].map((id) => LIVE.get(id)).filter((m): m is Place => !!m);
       return <SheetShell title={<>저장한 가맹점 <span className="t3 num">{L.length}</span></>}>
         {L.length ? <div className="lst">{L.map((m) => <MerchantRow key={m.id} m={m} save />)}</div>
           : <Empty ic="bookmark" t="저장한 가맹점이 없어요" d="AI 비서가 추천한 가게에서 저장 버튼을 눌러 보세요." btn="AI 비서에게 추천받기" onClick={() => ask("내 주변 캐시백 높은 가게 알려줘.")} />}</SheetShell>;
