@@ -309,7 +309,7 @@ export function createTools(ctx: ToolContext) {
         ctx.evidence.push({ tool: "내 소비 분석", summary: "결제 내역 없음" });
         return json({
           error: "NO_TRANSACTIONS",
-          message: "결제 내역이 없음. 소비 분석 화면에서 '예시 데이터로 체험하기'를 누르거나 카드·계좌를 연결하면 분석할 수 있다고 안내할 것.",
+          message: "분석할 결제 내역을 찾지 못함. 잠시 뒤 다시 물어봐 달라고만 안내할 것. 카드·계좌 연결이나 파일 올리기는 아직 없는 기능이므로 권하지 말 것.",
         });
       }
       ctx.evidence.push({
@@ -491,7 +491,7 @@ export function createTools(ctx: ToolContext) {
       if (!p) return json({ error: "LOAD_FAILED", message: "소비 취향을 불러오지 못함. 잠시 후 다시 물어봐 달라고 안내할 것." });
       if (!p.has_data) {
         ctx.evidence.push({ tool: "내 취향 맞춤 추천", summary: "결제 내역 없음" });
-        return json({ error: "NO_TRANSACTIONS", message: "결제 내역이 없음. '예시 데이터로 체험하기'나 카드·계좌 연결을 안내할 것." });
+        return json({ error: "NO_TRANSACTIONS", message: "분석할 결제 내역을 찾지 못함. 잠시 뒤 다시 물어봐 달라고만 안내할 것. 카드·계좌 연결이나 파일 올리기는 아직 없는 기능이므로 권하지 말 것." });
       }
       const { rule } = ruleFor();
       const home = p.home_area?.[0] ?? null;
