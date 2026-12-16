@@ -21,7 +21,7 @@ export interface PlaceCard {
 }
 export interface Evidence { tool: string; summary: string }
 /** noLoc: 가까운 곳을 물었는데 위치를 못 얻은 답 */
-export interface AiReply { answer: string; places: Place[]; evidence: Evidence[]; noLoc?: boolean }
+export interface AiReply { answer: string; places: Place[]; evidence: Evidence[]; noLoc?: boolean; /** 이 답에 이어서 물어볼 만한 질문 */ next?: string[] }
 export type AskResult = { ai: AiReply } | { err: string };
 /** 지난 대화 한 묶음(서버에 7일 동안 보관) */
 
@@ -113,6 +113,27 @@ export async function fetchPast(): Promise<PastConv[]> {
   return [...byId.values()].sort((a, b) => Date.parse(b.end) - Date.parse(a.end));
 }
 
+/** 추천 질문: label 은 버튼 글, message 는 눌렀을 때 보내는 질문 */
+export interface Suggestion { label: string; message: string }
+/** 추천 질문을 서버에서 받아 와요(소비 내역·사용자 유형·위치·시간대에 맞춰 골라 줘요. 위치 권한은 새로 묻지 않아요). 못 받으면 null */
+export async function fetchSuggestions(utype: string): Promise<Suggestion[] | null> {
+  try {
+    const sb = await getSupabase();
+    if (!sb) return null;
+    const location = await findLocation(false);
+    const { data, error } = await sb.functions.invoke("assistant", {
+      timeout: 6000,
+      body: { mode: "suggestions", user_type: USER_TYPE[utype] ?? "일반 시민", location: location ?? undefined },
+    });
+    if (error) throw error;
+    const L = ((data?.suggestions ?? []) as Suggestion[]).filter((x) => x?.label && x?.message);
+    return L.length ? L : null;
+  } catch (e) {
+    console.warn("[assistant] 추천 질문 불러오기 실패 → 기본 질문으로:", (e as Error)?.message);
+    return null;
+  }
+}
+
 /** 질문을 서버로 보내 답을 받아요 */
 export async function askAssistant(message: string, opts: { utype: string; region: string; conv: string }): Promise<AskResult> {
   const sb = await getSupabase();
@@ -137,5 +158,6 @@ export async function askAssistant(message: string, opts: { utype: string; regio
     places: ((data.places ?? []) as PlaceCard[]).map(toPlace),
     evidence: (data.evidence ?? []) as Evidence[],
     noLoc: near && !location,
+    next: ((data.next_questions ?? []) as unknown[]).filter((x): x is string => typeof x === "string" && !!x),
   } };
 }

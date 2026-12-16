@@ -11,7 +11,7 @@ import { useNearMerchants } from "@/lib/merchantsApi";
 import { distLabel, p1, placeRate, stats, UP_KEYS, won, type AnswerKind } from "@/lib/cashback";
 import { rateOn, ruleNow } from "@/data/rules";
 import { useApp, type AppState } from "@/lib/appState";
-import type { AiReply } from "@/lib/assistantApi";
+import { fetchSuggestions, type AiReply, type Suggestion } from "@/lib/assistantApi";
 import { FIXED_KEY, FIXED_LOCATION } from "@/lib/useLocation";
 import { Screen, TabBar, TopBar } from "@/components/AppFrame";
 import { AppIcon, Icon } from "@/components/Icon";
@@ -93,16 +93,30 @@ function AiAnswer({ ai, q }: { ai: AiReply; q?: string }) {
   </>;
 }
 
+/** 서버에서 추천 질문을 못 받았을 때 보여 줄 기본 질문 */
+const BASIC: Suggestion[] = SUG.map((s) => ({ label: s, message: s }));
+
 export default function AssistantPage() {
   const { S, set, ask, openSheet, showToast } = useApp();
   const [q, setQ] = useState("");
+  const [sug, setSug] = useState<Suggestion[] | null>(null); // null = 불러오는 중
   const bd = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    let on = true;
+    fetchSuggestions(S.utype).then((L) => { if (on) setSug(L ?? BASIC); });
+    return () => { on = false; };
+  }, [S.utype]);
   const n = S.chat.length;
   // 답이 길어도 첫 줄부터 읽게, 마지막 질문을 화면 위쪽에 맞춰요
   useEffect(() => {
     const el = bd.current, last = el ? [...el.querySelectorAll<HTMLElement>(".mu")].pop() : null;
     if (el && last) el.scrollTop += last.getBoundingClientRect().top - el.getBoundingClientRect().top - 12;
   }, [n, S.typing]);
+  // 답에 이어지는 질문이 있으면 그것을, 없으면(첫 화면·오류·지난 대화) 처음 추천 질문 가운데 아직 안 물어본 것을 보여 줘요
+  const last = S.chat[n - 1];
+  const next = last?.r === "a" ? last.ai?.next ?? [] : [];
+  const asked = new Set(S.chat.filter((m) => m.r === "u").map((m) => m.t));
+  const chips = next.length ? next.map((t) => ({ label: t, message: t })) : (sug ?? []).filter((s) => !asked.has(s.message));
   const wait = (fn: () => void) => () => (S.typing ? showToast("답을 만들고 있어요. 잠시만 기다려 주세요") : fn());
   return (
     <Screen label="AI 비서">
@@ -117,7 +131,7 @@ export default function AssistantPage() {
           : <div key={i} className="ma"><AppIcon s={28} /><div className="mab">{m.ai ? <AiAnswer ai={m.ai} q={m.q} /> : <>{m.err && <p className="aierr"><Icon n="alert" s={16} /><span>{m.err}</span></p>}<Answer k={m.k} q={m.q} S={S} />{m.err && m.q && <button className="btn sm sec" onClick={() => ask(m.q!)}><Icon n="refresh" s={16} w={2} />다시 물어보기</button>}</>}</div></div>)}
         {S.typing
           ? <div className="ma"><AppIcon s={28} /><div className="mab"><div className="typing" aria-label="답변 작성 중"><i /><i /><i /></div><small className="t3">내역과 가맹점을 확인하고 있어요. 10초쯤 걸려요.</small></div></div>
-          : <div className="sug"><small className="t3">이런 것도 물어보세요</small>{SUG.map((s) => <button key={s} onClick={() => ask(s)}>{s}</button>)}</div>}
+          : chips.length > 0 && <div className="sug"><small className="t3">{next.length ? "이어서 물어보세요" : "이런 것도 물어보세요"}</small>{chips.map((s) => <button key={s.label} onClick={() => ask(s.message)}>{s.label}</button>)}</div>}
         <p className="keep t3">대화는 작성 시점부터 7일 동안 보관돼요.</p>
       </div>
       <form className="cin" autoComplete="off" onSubmit={(e) => { e.preventDefault(); ask(q); if (!S.typing) setQ(""); }}>
