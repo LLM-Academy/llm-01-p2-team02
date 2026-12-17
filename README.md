@@ -36,15 +36,15 @@
 
 - 최종 기획안: [`docs/ontong-assistant/02_planning_doc.md`](docs/ontong-assistant/02_planning_doc.md) · [PDF](docs/ontong-assistant/ontong_assistant_plan.pdf)
 - 챗봇 안내서: [`docs/ai-assistant-guide.md`](docs/ai-assistant-guide.md)
-- 발표자료: _12/17 제출 후 링크 추가_ · 영상: 아래 [광고 영상](#영상)
+- 발표자료: _12/17 제출 후 링크 추가_ · 영상: 아래 [시연영상](#영상)
 
 ---
 
 ## 영상
 
-### 광고 영상 (20초)
+### 시연영상
 
-https://github.com/user-attachments/assets/83ce53b8-131d-495c-873c-c035e3d0d1e7
+[▶ 시연영상 보기 (Google Drive)](https://drive.google.com/file/d/187ATMU3rxIuAq0FwRAFecewDkCWrQmMz/view?usp=sharing)
 
 ## 1. 왜 만들었나
 
