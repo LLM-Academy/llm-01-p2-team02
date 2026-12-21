@@ -8,21 +8,18 @@
 //   응답(chat): { answer, places: PlaceCard[], evidence: Evidence[], next_questions: string[] }
 //   응답(suggestions): { greeting, suggestions: { label, message }[] }
 //
-// 흐름: 사용자 확인 → 최근 7일 대화 불러오기 → Claude(스킬 지침 + 도구 4개)로 답 만들기 → 대화 저장
+// 흐름: 사용자 확인 → 최근 7일 대화 불러오기 → Claude(스킬 지침 + 도구 9개)로 답 만들기(answer.ts) → 대화 저장
 // 비밀값: ANTHROPIC_API_KEY (supabase secrets set), SUPABASE_URL·SUPABASE_SERVICE_ROLE_KEY (Supabase가 자동 제공)
 
 import Anthropic from "@anthropic-ai/sdk";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
-import { kstDate, loadCashbackRules, USER_TYPES, type UserType } from "../_shared/cashback.ts";
+import { loadCashbackRules, USER_TYPES, type UserType } from "../_shared/cashback.ts";
 import { GU_LIST } from "../_shared/categories.ts";
-import { loadSpendingAnalysis, loadSpendingPreferences, type SpendingAnalysis, type SpendingPreferences } from "../_shared/spending.ts";
-import { SKILL_TEXT } from "./skill_text.ts";
+import { answerQuestion, spendingLoaders, type AnswerResult } from "./answer.ts";
 import { buildSuggestions } from "./suggestions.ts";
-import { createTools, type Evidence, type PlaceCard } from "./tools.ts";
 
-const MODEL = "claude-opus-5-5";
 const HISTORY_LIMIT = 20; // 이전 대화에서 불러올 최대 메시지 수
 const DAILY_LIMIT = Number(Deno.env.get("ASSISTANT_DAILY_LIMIT") ?? "50"); // 사용자당 하루 질문 수
 
@@ -44,41 +41,6 @@ const RequestBody = z.object({
   // 채팅창 번호. 같은 채팅창의 대화만 기억한다. 없으면(예전 앱) 최근 7일 대화를 기억한다
   conversation_id: z.string().uuid().nullish(),
 });
-
-// Claude 가 돌려줄 최종 답의 모양: 답 글 + 이어서 물어볼 만한 질문
-const ANSWER_SCHEMA = {
-  type: "object",
-  properties: {
-    answer: { type: "string", description: "사용자에게 보여 줄 답 글. 답변 형식 지침을 그대로 따른다" },
-    next_questions: {
-      type: "array",
-      items: { type: "string" },
-      description: "이 답에 이어서 사용자가 누를 만한 질문 3개. '이어질 질문' 지침을 따른다. 알맞은 것이 없으면 빈 배열",
-    },
-  },
-  required: ["answer", "next_questions"],
-  additionalProperties: false,
-};
-const NEXT_MAX = 3;
-const AnswerShape = z.object({ answer: z.string(), next_questions: z.array(z.string()) });
-
-/** 최종 답(JSON)을 읽는다. 중간에 잘려 JSON 이 깨졌으면 null */
-function readAnswer(text: string, asked: string[]): { answer: string; next: string[] } | null {
-  try {
-    const out = AnswerShape.parse(JSON.parse(text));
-    const key = (s: string) => s.replace(/[\s?.!~]/g, "");
-    const seen = new Set(asked.map(key)); // 이미 한 질문은 다시 권하지 않는다
-    const next: string[] = [];
-    for (const q of out.next_questions.map((s) => s.trim())) {
-      if (!q || q.length > 40 || seen.has(key(q)) || next.length >= NEXT_MAX) continue;
-      seen.add(key(q));
-      next.push(q);
-    }
-    return { answer: out.answer.trim(), next };
-  } catch {
-    return null;
-  }
-}
 
 function reply(status: number, body: unknown) {
   return new Response(JSON.stringify(body), {
@@ -116,19 +78,12 @@ Deno.serve(async (req) => {
   // 캐시백 규칙은 DB 표(cashback_rules)에서 읽는다. 못 읽으면 코드의 예비 값
   await loadCashbackRules(db);
   const location = body.location ?? null;
-  const spendingCache = new Map<string, Promise<SpendingAnalysis | null>>();
-  const getSpending = (month?: string | null) => {
-    const key = month ?? "";
-    if (!spendingCache.has(key)) spendingCache.set(key, loadSpendingAnalysis(token, userType, month));
-    return spendingCache.get(key)!;
-  };
-  let prefCache: Promise<SpendingPreferences | null> | null = null;
-  const getPreferences = () => (prefCache ??= loadSpendingPreferences(token));
+  const loaders = spendingLoaders(token, userType);
 
   // 첫 화면 추천 질문: 퍼소나와 상태로 고르고 바로 돌려준다
   if (body.mode === "suggestions") {
     const hourKst = (new Date().getUTCHours() + 9) % 24;
-    return reply(200, buildSuggestions({ userType, hasLocation: Boolean(location), spending: await getSpending(), hourKst }));
+    return reply(200, buildSuggestions({ userType, hasLocation: Boolean(location), spending: await loaders.loadSpending(), hourKst }));
   }
   if (!body.message) return reply(400, { error: "질문은 1~500자로 보내 주세요." });
   const message = body.message;
@@ -176,55 +131,14 @@ Deno.serve(async (req) => {
   // 답 없이 끝난 질문이 남아 있으면 버린다(이번 질문과 섞여 두 질문에 한꺼번에 답하지 않게)
   if (history.at(-1)?.role === "user") history.pop();
 
-  // 5. 이번 질문 (앱이 아는 정보를 앞에 붙인다. 스킬 지침은 바뀌지 않게 두어 캐시가 잘 걸리게 한다.)
-  const appInfo = [
-    `오늘(한국 시간): ${kstDate()}`,
-    `사용자 위치: ${location ? "있음(앱이 도구에 넘김)" : "없음"}`,
-    `사용자 유형: ${userType}`,
-    body.region_gu ? `설정한 지역: 대전 ${body.region_gu}` : null,
-  ].filter(Boolean).join(" · ");
-  const messages: Anthropic.Beta.BetaMessageParam[] = [
-    ...history,
-    { role: "user", content: `[앱 정보] ${appInfo}\n\n${message}` },
-  ];
-
-  // 6. Claude 호출 (도구 반복은 SDK tool runner 가 맡는다)
-  const places = new Map<number, PlaceCard>();
-  const evidence: Evidence[] = [];
-  const tools = createTools({ db, location, userType, places, evidence, loadSpending: getSpending, loadPreferences: getPreferences });
-
-  let answer: string;
-  let nextQuestions: string[] = [];
+  // 5. Claude 로 답 만들기 (answer.ts: 앱 정보 붙이기, 도구 반복, 답 형식 확인, 가게 카드)
+  let result: AnswerResult;
   try {
-    const final = await anthropic.beta.messages.toolRunner({
-      model: MODEL,
-      max_tokens: 16000,
-      output_config: { effort: "medium", format: { type: "json_schema", schema: ANSWER_SCHEMA } },
-      // 안전 분류기가 거절하면 서버가 다른 모델로 다시 시도한다.
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-      system: [{ type: "text", text: SKILL_TEXT, cache_control: { type: "ephemeral" } }],
-      tools,
-      messages,
-      max_iterations: 6,
-      thread: false,
+    result = await answerQuestion({
+      anthropic, db, userType, location, regionGu: body.region_gu ?? null, message, history,
+      askedBefore: historyRows.filter((r) => r.role === "user").map((r) => r.content),
+      loaders,
     });
-
-    const text = final.content
-      .filter((b): b is Anthropic.Beta.BetaTextBlock => b.type === "text")
-      .map((b) => b.text)
-      .join("")
-      .trim();
-
-    if (final.stop_reason === "refusal") {
-      answer = "이 질문에는 답하기 어려워요. 온통대전 가맹점이나 캐시백에 대해 물어봐 주세요.";
-    } else {
-      const asked = [...historyRows.filter((r) => r.role === "user").map((r) => r.content), message];
-      const parsed = readAnswer(text, asked);
-      if (!parsed?.answer) console.error("답 형식 오류", final.stop_reason, text.length);
-      answer = parsed?.answer || "답을 정리하지 못했어요. 질문을 조금 바꿔서 다시 물어봐 주세요.";
-      nextQuestions = parsed?.answer ? parsed.next : [];
-    }
   } catch (err) {
     if (err instanceof Anthropic.RateLimitError) {
       return reply(429, { error: "지금 질문이 많아요. 잠시 후 다시 물어봐 주세요." });
@@ -238,24 +152,14 @@ Deno.serve(async (req) => {
     console.error("비서 처리 오류", err);
     return reply(500, { error: "답을 만들다 문제가 생겼어요. 잠시 후 다시 시도해 주세요." });
   }
+  const answer = result.answer;
 
-  // 7. 대화 저장 (질문 원문과 답만. 위치·앱 정보는 저장하지 않는다)
+  // 6. 대화 저장 (질문 원문과 답만. 위치·앱 정보는 저장하지 않는다)
   const { error: saveError } = await db.from("chat_messages").insert([
     { user_id: userId, role: "user", content: message, conversation_id: conversationId },
     { user_id: userId, role: "assistant", content: answer, conversation_id: conversationId },
   ]);
   if (saveError) console.error("대화 저장 실패", saveError.message);
 
-  // 8. 답에 이름이 나온 가게만 카드로 돌려준다 (답에 나온 순서대로)
-  // 띄어쓰기·괄호가 달라도 같은 가게로 본다(예: '카페오가다 롯데시네마' / '카페오가다롯데시네마')
-  const squash = (s: string) => s.replace(/[\s()（）·,.]/g, "");
-  const flat = squash(answer);
-  const cards = [...places.values()]
-    .filter((p) => flat.includes(squash(p.name)))
-    .sort((a, b) => flat.indexOf(squash(a.name)) - flat.indexOf(squash(b.name)))
-    // 이름이 같은(띄어쓰기·괄호만 다른) 가게가 같은 동에 두 건 있으면 카드는 하나만
-    .filter((p, i, all) => all.findIndex((q) => squash(q.name) === squash(p.name) && q.dong === p.dong) === i)
-    .slice(0, 5);
-
-  return reply(200, { answer, places: cards, evidence, next_questions: nextQuestions });
+  return reply(200, { answer, places: result.places, evidence: result.evidence, next_questions: result.nextQuestions });
 });
