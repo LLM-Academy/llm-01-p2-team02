@@ -36,6 +36,7 @@
 
 - 최종 기획안: [`docs/ontong-assistant/02_planning_doc.md`](docs/ontong-assistant/02_planning_doc.md) · [PDF](docs/ontong-assistant/ontong_assistant_plan.pdf)
 - 챗봇 안내서: [`docs/ai-assistant-guide.md`](docs/ai-assistant-guide.md)
+- 서비스 바로가기(AI 비서): [https://chaenggyeosyu.vercel.app/assistant](https://chaenggyeosyu.vercel.app/assistant)
 - 발표자료: _12/17 제출 후 링크 추가_ · 영상: 아래 [시연영상](#영상)
 
 ---
