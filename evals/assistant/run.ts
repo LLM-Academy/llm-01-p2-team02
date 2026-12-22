@@ -230,7 +230,7 @@ for (const r of rows) {
   byCat.set(r.category, v);
 }
 
-const stamp = new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 16).replace(/[-:T]/g, "");
+const stamp = new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 19).replace(/[-:T]/g, ""); // 초까지(같은 분에 끝난 결과가 덮어쓰지 않게)
 const name = `${stamp}_${MODEL}_${EFFORT}`;
 await Deno.mkdir(OUT, { recursive: true });
 await Deno.writeTextFile(`${OUT}/${name}.json`, JSON.stringify({ model: MODEL, effort: EFFORT, repeat: REPEAT, golden: golden.version, rows }, null, 2));

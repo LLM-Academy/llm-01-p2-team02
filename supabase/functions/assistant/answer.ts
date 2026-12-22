@@ -59,6 +59,13 @@ export function readAnswer(text: string, asked: string[]): { answer: string; nex
   }
 }
 
+/** 도구를 부르기 전에 "확인해 볼게요"처럼 할 일만 예고하고 끝난 짧은 답인지 */
+export function isPromiseOnly(answer: string): boolean {
+  const a = answer.trim();
+  if (/주시면|주세요|하시면/.test(a)) return false; // "동네를 알려 주시면 찾아 드릴게요"처럼 되묻는 답은 정상
+  return a.length > 0 && a.length <= 80 && /(볼|드릴|할|찾아볼|알아볼|살펴볼|정리할|확인할)게요[.!~]?$/.test(a);
+}
+
 /** 사용자 토큰으로 소비 분석·취향을 한 번씩만 불러오는 함수 */
 export function spendingLoaders(token: string, userType: UserType) {
   const spendingCache = new Map<string, Promise<SpendingAnalysis | null>>();
@@ -141,7 +148,7 @@ export async function answerQuestion(input: AnswerInput): Promise<AnswerResult> 
 
   const usage = { requests: 0, input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };
   /** 도구 반복은 SDK tool runner 가 맡는다. 매 요청의 토큰을 더하려고 하나씩 받는다. */
-  const ask = async (): Promise<Anthropic.Beta.BetaMessage | null> => {
+  const ask = async (msgs = messages): Promise<Anthropic.Beta.BetaMessage | null> => {
     const runner = input.anthropic.beta.messages.toolRunner({
       model,
       max_tokens: 16000,
@@ -150,7 +157,7 @@ export async function answerQuestion(input: AnswerInput): Promise<AnswerResult> 
       ...(HAS_SERVER_FALLBACK.test(model) ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const } : {}),
       system: [{ type: "text", text: SKILL_TEXT, cache_control: { type: "ephemeral" } }],
       tools,
-      messages,
+      messages: msgs,
       max_iterations: MAX_ITERATIONS,
       thread: false,
     });
@@ -173,6 +180,15 @@ export async function answerQuestion(input: AnswerInput): Promise<AnswerResult> 
   if (final && final.stop_reason !== "refusal" && !readAnswer(textOf(final), [])?.answer) {
     console.warn("답 형식 오류로 한 번 더 묻습니다", final.stop_reason);
     final = (await ask()) ?? final;
+  }
+  // 가끔 도구를 부르지 않고 "확인해 볼게요" 같은 예고만 답한다(2026-12-22 실제 서버에서 확인).
+  // 그때는 도구를 먼저 쓰라는 말을 덧붙여 한 번만 다시 묻는다.
+  if (final && final.stop_reason !== "refusal" && toolCalls.length === 0 && isPromiseOnly(readAnswer(textOf(final), [])?.answer ?? "")) {
+    console.warn("예고만 한 답이라 한 번 더 묻습니다");
+    final = (await ask([
+      ...input.history,
+      { role: "user", content: `[앱 정보] ${appInfo}\n\n${input.message}\n\n(필요한 도구를 먼저 불러 그 결과로 답할 것. "확인해 볼게요" 같은 예고만 쓰지 말 것)` },
+    ])) ?? final;
   }
   if (!final) throw new Error("Claude 응답이 없어요");
 
