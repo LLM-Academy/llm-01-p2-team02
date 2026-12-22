@@ -161,5 +161,5 @@ Deno.serve(async (req) => {
   ]);
   if (saveError) console.error("대화 저장 실패", saveError.message);
 
-  return reply(200, { answer, places: result.places, evidence: result.evidence, next_questions: result.nextQuestions });
+  return reply(200, { answer, places: result.places, course: result.course, evidence: result.evidence, next_questions: result.nextQuestions });
 });

@@ -20,6 +20,7 @@ import {
 } from "../_shared/merchants.ts";
 import type { SpendingAnalysis, SpendingPreferences } from "../_shared/spending.ts";
 import { searchPlace } from "../_shared/places.ts";
+import { planCourse } from "../_shared/course.ts";
 
 /** 앱 화면의 가게 카드에 쓰는 정보. */
 export interface PlaceCard {
@@ -41,6 +42,18 @@ export interface PlaceCard {
   lng: number | null;
 }
 
+/** 코스(데이트·나들이): 앱이 지도에 순서대로 핀과 이동 선을 그린다 */
+export interface CourseCard {
+  start: { name: string; lat: number; lng: number };
+  stops: {
+    order: number; slot: string; place_id: number; distance_from_prev_m: number;
+    est_amount_krw: number; cashback_rate_percent: number; est_cashback_krw: number;
+  }[];
+  total_amount_krw: number;
+  total_cashback_krw: number;
+  remaining_limit_krw: number | null;
+}
+
 /** 답변 근거: 어떤 도구를 어떤 조건으로 불러 몇 건을 얻었는지. */
 export interface Evidence {
   tool: string;
@@ -57,6 +70,8 @@ export interface ToolContext {
   loadSpending: (month?: string | null) => Promise<SpendingAnalysis | null>;
   /** 사용자 소비 취향 요약(DB 함수 my_spending_preferences). 못 불러오면 null */
   loadPreferences: () => Promise<SpendingPreferences | null>;
+  /** 코스를 짰으면 앱에 보낼 코스를 넘긴다 */
+  setCourse?: (course: CourseCard) => void;
 }
 
 const categoryEnum = z.enum(CATEGORY_KEYS);
@@ -588,5 +603,62 @@ export function createTools(ctx: ToolContext) {
     },
   });
 
-  return [findNearby, recommend, searchByName, cashback, spending, rules, forMe, findPlace, nearPlace];
+  const course = betaZodTool({
+    name: "plan_course",
+    description:
+      "데이트·나들이·하루 일정처럼 여러 장소를 순서대로 잇는 코스를 짜는 도구('점심부터 저녁까지 코스', '데이트 코스 추천'). " +
+      "다음 장소는 앞 장소에서 가까운 온통대전 가맹점으로 고르고, 장소마다 예상 금액·캐시백과 하루 합계, 이번 달 남은 한도를 계산해 준다. " +
+      "코스 질문에는 이 도구 하나만 부른다. stops 를 비우면 사용자의 결제 내역(평소 점심 음식, 자주 가는 카페, 놀러 가는 곳, 저녁)으로 순서와 종류를 정한다. " +
+      "사용자가 순서나 종류를 말했으면(예: '카페 갔다가 저녁') 그대로 stops 에 넣는다. " +
+      "start 에는 사용자가 말한 동네·장소(예: 둔산동, 대전역)를 넣고, 말하지 않았으면 비운다(지금 위치에서 시작).",
+    inputSchema: z.object({
+      start: z.string().trim().max(40).optional().describe("출발할 동네나 장소. 말하지 않았으면 비움"),
+      stops: z.array(z.object({
+        slot: z.string().max(10).describe("사용자에게 보일 이름 (예: 점심, 카페, 놀거리, 저녁)"),
+        category: categoryEnum.describe("업종 키"),
+        kind: z.string().max(30).optional().describe("찾는 종류를 사용자 말 그대로 (예: 파스타, 커피, 영화관)"),
+      })).max(5).optional().describe("사용자가 순서나 종류를 말했을 때만. 아니면 비움"),
+    }),
+    run: async (input) => {
+      const plan = await planCourse(ctx.db, {
+        start: input.start ?? null, location: ctx.location, stops: input.stops ?? null, userType: ctx.userType,
+        loadPreferences: ctx.loadPreferences, loadSpending: () => ctx.loadSpending(null),
+      });
+      if ("error" in plan) {
+        ctx.evidence.push({ tool: "코스 짜기", summary: plan.message });
+        return json(plan);
+      }
+      remember(ctx, plan.stops.map((s) => s.merchant));
+      ctx.setCourse?.({
+        start: { name: plan.start.name, lat: plan.start.lat, lng: plan.start.lng },
+        stops: plan.stops.map((s) => ({
+          order: s.order, slot: s.slot, place_id: s.merchant.id, distance_from_prev_m: s.distance_from_prev_m,
+          est_amount_krw: s.est_amount_krw, cashback_rate_percent: s.cashback_rate_percent, est_cashback_krw: s.est_cashback_krw,
+        })),
+        total_amount_krw: plan.total_amount_krw, total_cashback_krw: plan.total_cashback_krw, remaining_limit_krw: plan.remaining_limit_krw,
+      });
+      ctx.evidence.push({
+        tool: "코스 짜기",
+        summary: `${plan.start.name} 출발, ${plan.stops.map((s) => `${s.slot} ${s.merchant.name}`).join(" → ")} · 예상 ${plan.total_amount_krw.toLocaleString("ko-KR")}원, 캐시백 ${plan.total_cashback_krw.toLocaleString("ko-KR")}원` +
+          `${plan.stops_from === "history" ? " (결제 내역으로 순서를 정함)" : plan.stops_from === "user" ? " (말한 순서대로)" : ""}`,
+      });
+      return json({
+        start: plan.start.name,
+        stops_from: { history: "사용자의 결제 내역으로 순서와 종류를 정함", user: "사용자가 말한 순서대로", default: "결제 내역이 없어 기본 순서(점심→카페→저녁)" }[plan.stops_from],
+        stops: plan.stops.map((s) => ({
+          order: s.order, slot: s.slot, name: s.merchant.name, kind: s.merchant.sub_type ?? s.kind,
+          area: [s.merchant.gu, s.merchant.dong].filter(Boolean).join(" "),
+          distance_from_prev_m: s.distance_from_prev_m, est_amount_krw: s.est_amount_krw, amount_basis: s.amount_basis,
+          cashback_rate_percent: s.cashback_rate_percent, est_cashback_krw: s.est_cashback_krw, reasons: s.reasons,
+        })),
+        skipped: plan.skipped,
+        total_amount_krw: plan.total_amount_krw,
+        total_cashback_krw: plan.total_cashback_krw,
+        remaining_limit_krw: plan.remaining_limit_krw,
+        notes: plan.notes,
+      });
+    },
+  });
+
+  return [findNearby, recommend, searchByName, cashback, spending, rules, forMe, findPlace, nearPlace, course];
 }

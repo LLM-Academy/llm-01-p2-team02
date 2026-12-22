@@ -31,7 +31,8 @@ function loadKakao(): Promise<any> {
   return loader;
 }
 
-export interface Pin { id: string; lat: number; lng: number; label: string; kind: "paid" | "alt" | "me"; no?: number }
+/** start: 코스의 출발점(AI 비서 코스 지도) */
+export interface Pin { id: string; lat: number; lng: number; label: string; kind: "paid" | "alt" | "me" | "start"; no?: number }
 
 /** 한 곳을 크게 볼 때의 지도 단계(1~14, 작을수록 가까워요) */
 const CLOSE = 2;
@@ -40,18 +41,20 @@ function pinEl(p: Pin): HTMLButtonElement {
   const el = document.createElement("button");
   el.type = "button";
   el.className = `kpin ${p.kind}`;
-  el.textContent = p.kind === "paid" ? "결제한 곳" : p.kind === "me" ? "내 위치" : String(p.no ?? p.label);
+  el.textContent = p.kind === "paid" ? "결제한 곳" : p.kind === "me" ? "내 위치" : p.kind === "start" ? "출발" : String(p.no ?? p.label);
   el.title = p.label;
-  el.setAttribute("aria-label", p.kind === "paid" ? `결제한 가게 ${p.label}` : p.kind === "me" ? "내 위치" : p.no != null ? `${p.no}번 ${p.label}` : p.label);
+  el.setAttribute("aria-label", p.kind === "paid" ? `결제한 가게 ${p.label}` : p.kind === "me" ? "내 위치" : p.kind === "start" ? `출발 ${p.label}` : p.no != null ? `${p.no}번 ${p.label}` : p.label);
   return el;
 }
 
-export function KakaoMap({ pins, selId, onPick, height = 240, fitKey }: { pins: Pin[]; selId?: string; onPick?: (id: string) => void; height?: number; fitKey?: string }) {
+/** path: 출발점과 번호 핀을 번호 순서대로 선으로 이어요(AI 비서 코스) */
+export function KakaoMap({ pins, selId, onPick, height = 240, fitKey, path = false }: { pins: Pin[]; selId?: string; onPick?: (id: string) => void; height?: number; fitKey?: string; path?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<any>(null);
   const node = useRef<HTMLDivElement | null>(null);
   const shopOv = useRef(new Map<string, { el: HTMLButtonElement; ov: any; pos: any; kind: Pin["kind"] }>());
   const meOv = useRef<any>(null);
+  const line = useRef<any>(null);
   /** 손으로 지도를 움직였으면 true. 그 뒤로는 저절로 다시 맞추지 않아요 */
   const touched = useRef(false);
   const [drawn, setDrawn] = useState(0);
@@ -102,6 +105,18 @@ export function KakaoMap({ pins, selId, onPick, height = 240, fitKey }: { pins: 
       }
       shopOv.current.forEach((o) => o.ov.setMap(null));
       shopOv.current.clear();
+      line.current?.setMap(null);
+      line.current = null;
+      if (path) {
+        const L = now.current.pins;
+        const route = [...L.filter((p) => p.kind === "start"), ...L.filter((p) => p.kind === "alt").sort((a, b) => (a.no ?? 0) - (b.no ?? 0))];
+        if (route.length > 1) {
+          line.current = new k.maps.Polyline({
+            map: map.current, path: route.map((p) => new k.maps.LatLng(p.lat, p.lng)),
+            strokeWeight: 4, strokeColor: "#FF6B00", strokeOpacity: 0.85, strokeStyle: "solid",
+          });
+        }
+      }
       now.current.pins.filter((p) => p.kind !== "me").forEach((p) => {
         const el = pinEl(p), pos = new k.maps.LatLng(p.lat, p.lng);
         if (p.kind === "alt") el.onclick = () => now.current.onPick?.(p.id);
@@ -119,7 +134,7 @@ export function KakaoMap({ pins, selId, onPick, height = 240, fitKey }: { pins: 
       setDrawn((n) => n + 1);
     }).catch(() => { if (!off) setErr(true); });
     return () => { off = true; clearTimeout(t); };
-  }, [sig, fit]);
+  }, [sig, fit, path]);
 
   // 2) 내 위치: 움직이면 점만 옮겨요. 처음 알게 됐을 때만(손대기 전이면) 같이 보이게 맞춰요
   useEffect(() => {

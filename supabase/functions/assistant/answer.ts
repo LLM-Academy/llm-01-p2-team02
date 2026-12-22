@@ -9,7 +9,7 @@ import { kstDate, type UserType } from "../_shared/cashback.ts";
 import { loadSpendingAnalysis, loadSpendingPreferences, type SpendingAnalysis, type SpendingPreferences } from "../_shared/spending.ts";
 import type { LatLng } from "../_shared/merchants.ts";
 import { SKILL_TEXT } from "./skill_text.ts";
-import { createTools, type Evidence, type PlaceCard } from "./tools.ts";
+import { createTools, type CourseCard, type Evidence, type PlaceCard } from "./tools.ts";
 
 export type Effort = "low" | "medium" | "high" | "xhigh" | "max";
 
@@ -97,6 +97,8 @@ export interface AnswerResult {
   answer: string;
   nextQuestions: string[];
   places: PlaceCard[];
+  /** 코스를 짰으면 순서대로(앱이 지도에 이동 선을 그린다). 아니면 null */
+  course: CourseCard | null;
   evidence: Evidence[];
   /** 부른 도구 이름과 입력(부른 순서). 채점과 기록용 */
   toolCalls: { name: string; input: unknown }[];
@@ -129,9 +131,11 @@ export async function answerQuestion(input: AnswerInput): Promise<AnswerResult> 
   const places = new Map<number, PlaceCard>();
   const evidence: Evidence[] = [];
   const toolCalls: AnswerResult["toolCalls"] = [];
+  let course: CourseCard | null = null;
   const tools = createTools({
     db: input.db, location: input.location, userType: input.userType, places, evidence,
     loadSpending: input.loaders.loadSpending, loadPreferences: input.loaders.loadPreferences,
+    setCourse: (c) => { course = c; },
   }).map((t) => {
     // 도구가 불린 순서를 기록만 하고 그대로 실행한다
     const run = t.run as (args: unknown, ...rest: unknown[]) => unknown;
@@ -215,9 +219,14 @@ export async function answerQuestion(input: AnswerInput): Promise<AnswerResult> 
     // 이름이 같은(띄어쓰기·괄호만 다른) 가게가 같은 동에 두 건 있으면 카드는 하나만
     .filter((p, i, all) => all.findIndex((q) => squash(q.name) === squash(p.name) && q.dong === p.dong) === i)
     .slice(0, 5);
+  // 코스는 답에 이름이 다 안 나와도 코스 순서대로 카드를 보낸다
+  const courseCard = course as CourseCard | null;
+  const placeCards = courseCard
+    ? courseCard.stops.map((s) => places.get(s.place_id)).filter((p): p is PlaceCard => Boolean(p))
+    : cards;
 
   return {
-    answer, nextQuestions, places: cards, evidence, toolCalls,
+    answer, nextQuestions, places: placeCards, course: courseCard, evidence, toolCalls,
     stopReason: final.stop_reason ?? null, formatOk, model, usage,
     ...(formatOk ? {} : { rawText: text.slice(0, 500) }),
   };
