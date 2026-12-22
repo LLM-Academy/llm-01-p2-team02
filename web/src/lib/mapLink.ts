@@ -38,11 +38,12 @@ export function placeLink(name: string, address?: string, hint: PlaceHint = {}):
 }
 
 type LL = { lat: number; lng: number };
-/** 길찾기(카카오맵 웹). 출발지를 모르면 도착지만 넣고, 카카오맵이 지금 위치를 출발지로 잡아요 */
-export function kakaoRouteUrl(name: string, to: LL, from?: LL | null): string {
+export type Move = "walk" | "car";
+/** 길찾기(카카오맵 웹). 출발지를 알면 이동 수단(move: 도보·차량)까지 정해 열고, 모르면 도착지만 넣어 카카오맵이 지금 위치를 출발지로 잡아요 */
+export function kakaoRouteUrl(name: string, to: LL, from?: LL | null, move: Move = "walk"): string {
   const dest = `${encodeURIComponent(name.trim())},${to.lat},${to.lng}`;
-  return from ? `https://map.kakao.com/link/from/${encodeURIComponent("내 위치")},${from.lat},${from.lng}/to/${dest}` : `https://map.kakao.com/link/to/${dest}`;
+  return from ? `https://map.kakao.com/link/by/${move}/${encodeURIComponent("내 위치")},${from.lat},${from.lng}/${dest}` : `https://map.kakao.com/link/to/${dest}`;
 }
-/** 길찾기를 카카오맵 앱으로 여는 주소. 걷기로 시작해요(앱 안에서 바꿀 수 있어요) */
-export const kakaoRouteAppUrl = (to: LL, from?: LL | null): string =>
-  `kakaomap://route?${from ? `sp=${from.lat},${from.lng}&` : ""}ep=${to.lat},${to.lng}&by=FOOT`;
+/** 길찾기를 카카오맵 앱으로 여는 주소. 고른 이동 수단(도보 FOOT / 차량 CAR)으로 시작해요(앱 안에서 바꿀 수 있어요) */
+export const kakaoRouteAppUrl = (to: LL, from?: LL | null, move: Move = "walk"): string =>
+  `kakaomap://route?${from ? `sp=${from.lat},${from.lng}&` : ""}ep=${to.lat},${to.lng}&by=${move === "car" ? "CAR" : "FOOT"}`;

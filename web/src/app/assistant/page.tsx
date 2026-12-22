@@ -8,10 +8,13 @@
 import { useEffect, useRef, useState } from "react";
 import { CAT, KWU, SUG, UPN, type UpKey } from "@/data/mockup";
 import { useNearMerchants } from "@/lib/merchantsApi";
-import { distLabel, kindLabel, p1, placeRate, stats, UP_KEYS, won, type AnswerKind } from "@/lib/cashback";
+import { dist, distLabel, kindLabel, p1, placeRate, stats, UP_KEYS, won, type AnswerKind } from "@/lib/cashback";
 import { rateOn, ruleNow } from "@/data/rules";
 import { useApp, type AppState } from "@/lib/appState";
-import { fetchSuggestions, type AiReply, type Suggestion } from "@/lib/assistantApi";
+import { fetchSuggestions, type AiReply, type Course, type Suggestion } from "@/lib/assistantApi";
+import { KakaoMap, type Pin } from "@/components/KakaoMap";
+import { fetchRoute, fmtDistance, fmtDuration, type Route } from "@/lib/directions";
+import type { Place } from "@/data/mockup";
 import { FIXED_KEY, FIXED_LOCATION } from "@/lib/useLocation";
 import { Screen, TabBar, TopBar } from "@/components/AppFrame";
 import { AppIcon, Icon } from "@/components/Icon";
@@ -81,11 +84,52 @@ function RichText({ text }: { text: string }) {
   return <>{out.map((b, i) => (b.li ? <ul key={i} className="ail">{b.L.map((t, j) => <li key={j}>{bold(t)}</li>)}</ul> : <p key={i}>{bold(b.L[0])}</p>))}</>;
 }
 
-/** AI 비서 서버의 답: 글 + 가게 카드 + 답변 근거 */
+/** 코스: 지도에 출발점 → 1 → 2 → 3을 실제 걷는 길(윤현수 님의 /api/directions, TMAP 보행자 경로)로 잇고,
+ *  아래에 장소별 걷는 시간과 예상 캐시백, 하루 합계를 보여 줘요. 길을 못 찾으면 직선으로 이어요. */
+function CourseView({ c, places }: { c: Course; places: Place[] }) {
+  const { openSheet } = useApp();
+  const byId = new Map(places.map((p) => [p.id, p]));
+  const stops = c.stops.map((s) => ({ s, p: byId.get(s.placeId) }))
+    .filter((x): x is { s: Course["stops"][number]; p: Place } => Boolean(x.p && x.p.lat != null && x.p.lng != null));
+  const pts = [{ lat: c.start.lat, lng: c.start.lng }, ...stops.map(({ p }) => ({ lat: p.lat!, lng: p.lng! }))];
+  const key = pts.map((p) => `${p.lat.toFixed(5)},${p.lng.toFixed(5)}`).join("|");
+  const [route, setRoute] = useState<{ key: string; r: Route | null } | null>(null);
+  useEffect(() => {
+    if (pts.length < 2) return;
+    const ac = new AbortController();
+    fetchRoute("walk", pts, ac.signal).then((r) => { if (!ac.signal.aborted) setRoute({ key, r }); });
+    return () => ac.abort();
+  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  const r = route?.key === key ? route.r : null;
+  const loading = route?.key !== key;
+  const pins: Pin[] = [
+    { id: "start", lat: c.start.lat, lng: c.start.lng, label: c.start.name, kind: "start" },
+    ...stops.map(({ s, p }) => ({ id: p.id, lat: p.lat!, lng: p.lng!, label: `${s.slot} ${p.n}`, kind: "alt" as const, no: s.order })),
+  ];
+  const legOf = (i: number) => (r && r.legs.length === pts.length - 1 ? r.legs[i] : null);
+  return <>
+    <KakaoMap pins={pins} path={r?.path ?? (loading ? null : pts)} color="#FF6B00" height={220} onPick={(id) => openSheet("merchant", id)} />
+    <div className="acts mer">{stops.map(({ s, p }, i) => {
+      const leg = legOf(i), from = i === 0 ? (c.start.name === "내 위치" ? "내 위치에서" : `${c.start.name}에서`) : "앞 장소에서";
+      const move = leg ? `${from} 걸어서 ${fmtDuration(leg.s)} · ${fmtDistance(leg.m)}` : i > 0 ? `${from} ${dist(s.distance)}` : "";
+      return <button key={p.id} onClick={() => openSheet("merchant", p.id)}><span><b>{s.order}. {s.slot} · {p.n}</b><small>{move ? `${move} · ` : ""}{p.good ? "착한가격 · " : ""}{kindLabel(p)}</small></span><em className="num">캐시백 {won(s.cashback)}</em></button>;
+    })}</div>
+    <p className="xs t3">하루 예상 {won(c.totalAmount)} 결제 · 예상 캐시백 {won(c.totalCashback)}{c.remaining != null ? ` · 이번 달 남은 한도 ${won(c.remaining)}` : ""}{r ? ` · 걸어서 모두 ${fmtDuration(r.s)}` : !loading ? " · 길 안내를 불러오지 못해 지도에는 직선으로 이었어요" : ""}</p>
+  </>;
+}
+
+/** AI 비서 서버의 답: 글 + (지도) + 가게 카드 + 답변 근거 */
 function AiAnswer({ ai, q }: { ai: AiReply; q?: string }) {
   const { S, openSheet, ask } = useApp();
+  const pts = ai.places.filter((p) => p.lat != null && p.lng != null);
+  if (ai.course) return <>
+    <RichText text={ai.answer} />
+    <CourseView c={ai.course} places={ai.places} />
+    {ai.evidence.length > 0 && <details className="xs t3"><summary>답변 근거</summary>{ai.evidence.map((e, i) => <p key={i}>{e.tool}: {e.summary}</p>)}</details>}
+  </>;
   return <>
     <RichText text={ai.answer} />
+    {pts.length > 0 && <KakaoMap height={200} onPick={(id) => openSheet("merchant", id)} pins={pts.map((p, i) => ({ id: p.id, lat: p.lat!, lng: p.lng!, label: p.n, kind: "alt" as const, no: i + 1 }))} />}
     {ai.places.length > 0 && <div className="acts mer">{ai.places.map((x) =>
       <button key={x.id} onClick={() => openSheet("merchant", x.id)}><span><b>{x.n}</b><small>{x.good ? "착한가격 · " : ""}{x.t}{x.d >= 0 ? ` · ${distLabel(x)}` : x.dong ? ` · ${x.dong}` : ""}</small></span><em className="num">캐시백 {placeRate(x, S.utype)}%</em></button>)}</div>}
     {ai.noLoc && q && <div className="noloc"><small>위치를 쓸 수 없어서 가까운 순서로 찾지 못했어요.</small><button className="btn sm sec" onClick={() => { localStorage.setItem(FIXED_KEY, "1"); ask(q); }}><Icon n="pin" s={16} />{FIXED_LOCATION.label} 위치로 찾기</button></div>}

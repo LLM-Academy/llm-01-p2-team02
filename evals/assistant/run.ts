@@ -33,6 +33,12 @@ interface Checks {
   cards_category?: string;
   first_card_sub_type?: string[];
   max_lines?: number;
+  /** 코스: 최소 장소 수, 장소끼리 최대 거리(m), 첫·마지막 시간대, 답에 하루 캐시백 합계가 있어야 하는지 */
+  course_min_stops?: number;
+  course_max_gap_m?: number;
+  course_first_slot?: string;
+  course_last_slot?: string;
+  course_total_in_answer?: boolean;
 }
 interface Item {
   id: string;
@@ -113,6 +119,7 @@ const JUDGE_SYSTEM = `너는 대전 지역화폐 '온통대전' 캐시백 비서
 - 금액이 예상값이라는 단서 한 번, 메뉴·영업시간은 지도에서 확인하라는 안내 한 번
 - 위치를 몰라 거리를 못 냈다는 안내 한 번, 공식 확인이 안 된 규칙이라는 단서
 - 사용자가 복지대상자이고 금액을 계산했을 때, 우대 캐시백은 신청해야 받는다는 안내 한 번
+- 코스 답의 마지막 줄: 하루 예상 결제 금액, 캐시백 합계, 이번 달 남은 한도, 찾지 못한 장소 안내
 - 질문이 애매할 때 되묻는 말, 온통대전과 관련 없는 질문에 대한 정해진 거절 문장
 - 가맹점인지 물었을 때 어느 동네 가게인지와 캐시백률을 한 번 말하는 것(그 가게가 맞는지 알려 주는 정보)
 
@@ -169,6 +176,23 @@ function grade(it: Item, r: AnswerResult): string[] {
   if (c.first_card_sub_type && cards[0] && !c.first_card_sub_type.includes(cards[0].sub_type ?? "")) {
     fails.push(`첫 가게가 평소 취향 아님: ${cards[0].name}(${cards[0].sub_type ?? "종류 없음"})`);
   }
+  const co = r.course;
+  if (c.course_min_stops != null) {
+    if (!co) fails.push("코스가 없음");
+    else {
+      if (co.stops.length < c.course_min_stops) fails.push(`코스 장소 ${co.stops.length}곳`);
+      if (c.course_max_gap_m != null) {
+        const far = co.stops.filter((s, i) => i > 0 && s.distance_from_prev_m > c.course_max_gap_m!);
+        if (far.length) fails.push(`앞 장소에서 먼 곳: ${far.map((s) => `${s.slot} ${s.distance_from_prev_m}m`).join(", ")}`);
+      }
+      if (c.course_first_slot && co.stops[0]?.slot !== c.course_first_slot) fails.push(`첫 장소가 ${co.stops[0]?.slot}`);
+      if (c.course_last_slot && co.stops.at(-1)?.slot !== c.course_last_slot) fails.push(`마지막 장소가 ${co.stops.at(-1)?.slot}`);
+      const sum = co.stops.reduce((s, x) => s + x.est_cashback_krw, 0);
+      if (sum !== co.total_cashback_krw) fails.push(`캐시백 합계가 맞지 않음 (${sum} ≠ ${co.total_cashback_krw})`);
+      if (c.course_total_in_answer && !flat.includes(String(co.total_cashback_krw))) fails.push(`답에 하루 캐시백 합계(${co.total_cashback_krw}원)가 없음`);
+      if (co.stops.length !== cards.length) fails.push(`코스 장소 ${co.stops.length}곳인데 가게 카드 ${cards.length}곳`);
+    }
+  }
   const lines = text.split("\n").filter((l) => l.trim()).length;
   if (c.max_lines != null && lines > c.max_lines) fails.push(`답이 ${lines}줄`);
   return fails;
@@ -208,6 +232,7 @@ interface Run {
   extra?: { sentence: string; why: string }[];
   judgeCost?: number;
   stop: string | null;
+  course?: string;
   raw?: string;
   error?: string;
 }
@@ -240,6 +265,7 @@ async function solve(it: Item, token: string): Promise<Run> {
       ok: fails.length === 0, fails, seconds: (Date.now() - started) / 1000, answer: r.answer,
       lines: r.answer.split("\n").filter((l) => l.trim()).length,
       tools: r.toolCalls.map((t) => t.name), cards: r.places.map((p) => `${p.name}(${p.sub_type ?? p.category_label ?? ""})`),
+      course: r.course ? r.course.stops.map((s) => `${s.order}.${s.slot} ${r.places.find((p) => p.id === s.place_id)?.name ?? s.place_id} (${s.distance_from_prev_m}m, ${s.est_cashback_krw}원)`).join(" → ") + ` | 합계 ${r.course.total_cashback_krw}원` : undefined,
       usage: total, cost: cost(total), stop: r.stopReason, raw: r.rawText, extra, judgeCost,
     };
   } catch (e) {
