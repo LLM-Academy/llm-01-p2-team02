@@ -14,12 +14,10 @@ import { createTools, type Evidence, type PlaceCard } from "./tools.ts";
 export type Effort = "low" | "medium" | "high" | "xhigh" | "max";
 
 /** 챗봇 모델. 비밀값 ASSISTANT_MODEL 로 바꿀 수 있다 */
-export const DEFAULT_MODEL = Deno.env.get("ASSISTANT_MODEL") ?? "claude-haiku-5-5"; // 골든셋 33문항 100% (2026-12-22). 되돌리려면 ASSISTANT_MODEL=claude-opus-5-5
+export const DEFAULT_MODEL = Deno.env.get("ASSISTANT_MODEL") ?? "claude-haiku-5-5";
 export const DEFAULT_EFFORT = (Deno.env.get("ASSISTANT_EFFORT") ?? "medium") as Effort;
 const MAX_ITERATIONS = 6; // 한 질문에 Claude 를 부르는 최대 횟수
 
-/** 안전 분류기가 거절하면 서버가 다른 모델로 다시 묻는 기능(server-side fallback)이 있는 모델. Haiku 에는 없다 */
-const HAS_SERVER_FALLBACK = /^claude-(opus|sonnet|fable|mythos)-/;
 
 export const REFUSAL_ANSWER = "이 질문에는 답하기 어려워요. 온통대전 가맹점이나 캐시백에 대해 물어봐 주세요.";
 export const FORMAT_ERROR_ANSWER = "답을 정리하지 못했어요. 질문을 조금 바꿔서 다시 물어봐 주세요.";
@@ -153,8 +151,6 @@ export async function answerQuestion(input: AnswerInput): Promise<AnswerResult> 
       model,
       max_tokens: 16000,
       output_config: { effort, format: { type: "json_schema", schema: ANSWER_SCHEMA } },
-      // 안전 분류기가 거절하면 서버가 다른 모델로 다시 시도한다(이 기능이 있는 모델만).
-      ...(HAS_SERVER_FALLBACK.test(model) ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const } : {}),
       system: [{ type: "text", text: SKILL_TEXT, cache_control: { type: "ephemeral" } }],
       tools,
       messages: msgs,

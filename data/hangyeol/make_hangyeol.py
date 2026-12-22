@@ -23,7 +23,7 @@
   일반 카드는 비가맹점에서만 씀.
 - 배달: 7~11월은 배달의민족으로 주 2번(한 번 2~3만 원), 일반 카드. 배민은 온통대전 결제가 안 됨.
   12월은 땡겨요(공공배달앱, 온통대전 결제 가능)로 바꿔 온통대전으로 결제, 10만 원 이내, 한도 70만 원 안.
-  배달 앱 주문은 cashback_rules 의 rate_delivery_app(7%, 땡겨요 앱 표기 '대전 최대 7%')을 씀.
+  배달 앱 주문은 cashback_rules 의 rate_delivery_app(15%, 땡겨요에서 온통대전 결제. 2026-12-22 앱 표기로 팀 확인)을 씀.
 - cashback_received: 온통대전으로 낸 가맹점 결제의 캐시백 (온통대전 결제끼리 그달 한도를 시간순으로 채움).
 - cashback_missed: 일반 카드로 낸 가맹점 결제를 온통대전으로 냈다면 받았을 캐시백
   (모든 가맹점 결제가 시간순으로 그달 한도를 채운다고 보고 계산. 챗봇 cashback_month 와 같음).
@@ -308,7 +308,7 @@ summary = dict(
     person="한결 (가상 인물, 27세, 도마동 자취, 둔산동 오라클빌딩 근무, 여자친구 있음)",
     real_data="가맹점 56곳은 Supabase public.merchants 실제 행 (merchant_id = 표 id). 비가맹점 4곳은 실제 매장 (nonmerchants.csv, store_ref)",
     dec_rule="12월: 가맹점 결제는 모두 온통대전(땡겨요 배달 포함), 일반 카드는 비가맹점에서만",
-    delivery="7~11월 배달의민족(일반 카드), 12월 땡겨요(온통대전, 10만 원 이내). 땡겨요 캐시백은 cashback_rules 의 배달 요율 7% (땡겨요 앱 표기 '대전 최대 7%', 12/10 팀 확인)",
+    delivery="7~11월 배달의민족(일반 카드), 12월 땡겨요(온통대전, 10만 원 이내). 땡겨요 캐시백은 cashback_rules 의 배달 요율 15% (땡겨요에서 온통대전 결제, 2026-12-22 앱 표기로 팀 확인)",
     synthetic="결제 날짜·시간·금액은 만든 값",
     rules="챗봇 AI 규칙표(Supabase cashback_rules)를 복사한 cashback_rules.json 으로 계산. 계산 순서도 챗봇 cashback_month 와 같음",
     months={f"2026-{m:02d}": month(f"2026-{m:02d}") for m in range(7, 13)})

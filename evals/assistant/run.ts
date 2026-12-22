@@ -4,7 +4,7 @@
 //   npx -y deno run --no-lock --config supabase/functions/assistant/deno.json -A \
 //     evals/assistant/run.ts --model claude-haiku-5-5 --effort medium --repeat 3
 // 선택: --only G-01,G-14   --concurrency 4   --out evals/assistant/results
-//       --judge claude-opus-5-5   답의 질 채점관: 질문에 답하는 데 필요 없는 문장(군더더기)이 있으면 실패
+//       --judge <모델>   답의 질 채점관: 질문에 답하는 데 필요 없는 문장(군더더기)이 있으면 실패
 //
 // 필요한 환경변수: SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY, ANTHROPIC_API_KEY, KAKAO_REST_API_KEY
 // - 시험용 익명 사용자를 하나 만들고(메타데이터 test=chaenggyeosyu-assistant-smoke) 끝나면 지운다.
@@ -53,7 +53,7 @@ const arg = (name: string, def?: string) => {
   const i = Deno.args.indexOf(`--${name}`);
   return i >= 0 ? Deno.args[i + 1] : def;
 };
-const MODEL = arg("model", "claude-opus-5-5")!;
+const MODEL = arg("model", "claude-haiku-5-5")!;
 const EFFORT = arg("effort", "medium") as Effort;
 const REPEAT = Number(arg("repeat", "3"));
 const CONCURRENCY = Number(arg("concurrency", "4"));
