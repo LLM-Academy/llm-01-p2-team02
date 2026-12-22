@@ -27,7 +27,7 @@ function Plan({ p, got }: { p: LimitPlan; got: number }) {
         <div><dt>이번 달 예상 합계</dt><dd className="num">{p.best > p.base ? `${won(got + p.base)}~${won(got + p.best)}` : won(got + p.base)}</dd></div>
       </dl>
       {p.spare >= 10000 && <div className="expl"><Icon n="info" s={18} /><p>평소처럼 쓰면 한도가 <b>{won(p.spare)}</b> 남아요. 억지로 더 쓰지 않아도 괜찮아요.</p></div>}
-      <p className="t3 xs" style={{ marginTop: 10 }}>배달앱 주문은 캐시백이 낮아서 계획에서 뺐어요. 예상 금액이라 실제와 다를 수 있어요.</p>
+      <p className="t3 xs" style={{ marginTop: 10 }}>배달 주문은 계획에서 뺐어요(땡겨요에서 온통대전으로 주문하면 15%). 예상 금액이라 실제와 다를 수 있어요.</p>
       <button className="btn o" style={{ marginTop: 14, width: "100%" }} onClick={() => ask("남은 한도로 캐시백을 최대로 받으려면 어디서 쓰면 좋아?")}><Icon n="chat" s={18} />AI 비서에게 쓸 곳 물어보기</button>
     </section>
   );
@@ -63,7 +63,7 @@ export default function BenefitPage() {
           <dl className="kv">
             <div><dt>기본 캐시백</dt><dd className="num">{rateOn(rule, S.utype)}%</dd></div>
             <div><dt>착한가격업소</dt><dd className="num">{rateOn(rule, S.utype, true)}%</dd></div>
-            <div><dt>배달앱 주문</dt><dd className="num">{rule.delivery}%</dd></div>
+            <div><dt>땡겨요 주문</dt><dd className="num">{rule.delivery}%</dd></div>
             <div><dt>사용자 유형</dt><dd><button onClick={() => openSheet("utype")}>{S.utype}<Icon n="right" s={16} w={2} /></button></dd></div>
             <div><dt>적용 기간</dt><dd className="num">{rule.from.slice(5).replace("-", "월 ").replace(/^0/, "").replace(" 0", " ")}일~{rule.to.slice(5).replace("-", "월 ").replace(/^0/, "").replace(" 0", " ")}일</dd></div>
           </dl>
