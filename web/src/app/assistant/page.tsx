@@ -124,7 +124,7 @@ export default function AssistantPage() {
         <button className="ib" onClick={wait(() => openSheet("history"))} aria-label="이전 대화"><Icon n="history" /></button>
         <button className="ib" onClick={wait(() => { set((d) => { d.chat = []; d.conv = ""; }); showToast("새 대화를 시작했어요"); })} aria-label="새 대화"><Icon n="newchat" /></button>
       </span>} />
-      <div className="bd chat" aria-live="polite" ref={bd}>
+      <div className="bd chat" data-clarity-mask="true" aria-live="polite" ref={bd}>
         <div className="hello"><AppIcon s={44} /><h3>무엇을 챙겨드릴까요?</h3><p className="t2">소비 내역 분석부터 가맹점 찾기까지 물어보세요.</p></div>
         {S.chat.map((m, i) => m.r === "u"
           ? <div key={i} className="mu"><p>{m.t}</p></div>
