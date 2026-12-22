@@ -90,7 +90,7 @@ const { data, error } = await supabase.functions.invoke("assistant", {
 선택 설정(비밀값): `ASSISTANT_DAILY_LIMIT`(사용자당 하루 질문 수, 기본 50), `ASSISTANT_ALLOWED_ORIGIN`(CORS 허용 주소, 기본 `*`).
 
 ## 알아 둘 것
-- 모델: `claude-opus-5-5`, effort `medium`. 안전 분류기 거절 시 서버 쪽 대체 모델 시도(`fallbacks: "default"`)를 켜 두었어요.
+- 모델: `claude-haiku-5-5`, effort `medium` (골든셋 `evals/assistant` 33문항 100%, 2026-12-22). 비밀값 `ASSISTANT_MODEL`·`ASSISTANT_EFFORT`로 바꿀 수 있어요. Haiku에는 서버 쪽 예비 모델 기능이 없어 안전 분류기가 거절하면 안내 문구를 보내요(Opus·Sonnet으로 바꾸면 `fallbacks: "default"`가 자동으로 켜져요).
 - 지침(스킬)은 프롬프트 캐시를 써서 두 번째 질문부터 입력 비용이 줄어요.
 - 대화는 `chat_messages`에 저장되고 7일 뒤 자동으로 지워져요(DB 예약 작업). 위치는 저장하지 않아요.
 - 소비 분석은 DB 함수 `spending_analysis` 결과를 그대로 써요. 받은·놓친 캐시백, 월 한도, 업종(팀의 19개 업종)이 소비 분석 화면과 같아요. 실제 결제 내역이 없는 사용자는 원본 더미 데이터(`hangyeol_transactions`)를 그대로 분석하고, 답에는 "예시 데이터 기준"이라고 밝혀요.

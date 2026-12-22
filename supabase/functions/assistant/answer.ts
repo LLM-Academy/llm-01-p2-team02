@@ -14,7 +14,7 @@ import { createTools, type Evidence, type PlaceCard } from "./tools.ts";
 export type Effort = "low" | "medium" | "high" | "xhigh" | "max";
 
 /** 챗봇 모델. 비밀값 ASSISTANT_MODEL 로 바꿀 수 있다 */
-export const DEFAULT_MODEL = Deno.env.get("ASSISTANT_MODEL") ?? "claude-opus-5-5";
+export const DEFAULT_MODEL = Deno.env.get("ASSISTANT_MODEL") ?? "claude-haiku-5-5"; // 골든셋 33문항 100% (2026-12-22). 되돌리려면 ASSISTANT_MODEL=claude-opus-5-5
 export const DEFAULT_EFFORT = (Deno.env.get("ASSISTANT_EFFORT") ?? "medium") as Effort;
 const MAX_ITERATIONS = 6; // 한 질문에 Claude 를 부르는 최대 횟수
 
