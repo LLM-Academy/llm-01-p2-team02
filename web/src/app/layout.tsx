@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import "./globals.css";
 import "./mockup.css";
 import { AppProvider } from "@/lib/appState";
@@ -20,6 +21,9 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#FFFFFF", interactiveWidget: "resizes-content" };
 
+// Microsoft Clarity 프로젝트 ID. 값이 없으면(로컬 개발 등) Clarity를 켜지 않아요
+const clarityId = process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ko">
@@ -36,6 +40,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </div>
           </main>
         </AppProvider>
+        {clarityId && (
+          <Script id="ms-clarity" strategy="afterInteractive">
+            {`(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script",${JSON.stringify(clarityId)});`}
+          </Script>
+        )}
       </body>
     </html>
   );
