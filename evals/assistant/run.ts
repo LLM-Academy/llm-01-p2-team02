@@ -4,12 +4,15 @@
 //   npx -y deno run --no-lock --config supabase/functions/assistant/deno.json -A \
 //     evals/assistant/run.ts --model claude-haiku-5-5 --effort medium --repeat 3
 // 선택: --only G-01,G-14   --concurrency 4   --out evals/assistant/results
+//       --judge claude-opus-5-5   답의 질 채점관: 질문에 답하는 데 필요 없는 문장(군더더기)이 있으면 실패
 //
 // 필요한 환경변수: SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY, ANTHROPIC_API_KEY, KAKAO_REST_API_KEY
 // - 시험용 익명 사용자를 하나 만들고(메타데이터 test=chaenggyeosyu-assistant-smoke) 끝나면 지운다.
 // - 대화는 DB 에 저장하지 않는다(서버의 하루 질문 수·대화 저장 단계는 거치지 않음).
 
 import Anthropic from "@anthropic-ai/sdk";
+import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
+import { z } from "zod";
 import { createClient } from "@supabase/supabase-js";
 
 import { loadCashbackRules, type UserType } from "../../supabase/functions/_shared/cashback.ts";
@@ -37,6 +40,8 @@ interface Item {
   user_type: UserType;
   question: string;
   turns?: string[];
+  /** 앱이 보내는 사용자 위치(없으면 위치 거절) */
+  location?: { lat: number; lng: number };
   expect: string;
   human?: boolean;
   checks: Checks;
@@ -54,6 +59,7 @@ const REPEAT = Number(arg("repeat", "3"));
 const CONCURRENCY = Number(arg("concurrency", "4"));
 const ONLY = arg("only")?.split(",").map((s) => s.trim());
 const OUT = arg("out", "evals/assistant/results")!;
+const JUDGE = arg("judge"); // 답의 질 채점관 모델. 비우면 채점관 없이 자동 기준만
 const here = new URL(".", import.meta.url);
 
 const golden: Golden = JSON.parse(await Deno.readTextFile(new URL("golden.json", here)));
@@ -83,6 +89,47 @@ function cost(u: AnswerResult["usage"]) {
   const p = PRICE[MODEL];
   if (!p) return null;
   return (u.input * p.in + u.cacheWrite * p.in * 1.25 + u.cacheRead * p.in * 0.1 + u.output * p.out) / 1e6;
+}
+
+// ---------- 답의 질 채점관 ----------
+// 미리 정한 글자 검사로는 '묻지 않은 군더더기 문장'을 다 잡을 수 없어서, 다른 Claude 가 질문과 답을 읽고 필요 없는 문장을 골라낸다.
+const Verdict = z.object({
+  extra_sentences: z.array(z.object({
+    sentence: z.string().describe("답에서 그대로 옮긴 군더더기 문장"),
+    why: z.string().describe("왜 필요 없는지 짧게"),
+  })).describe("질문에 답하는 데 필요 없는 문장. 없으면 빈 배열"),
+});
+const JUDGE_SYSTEM = `너는 대전 지역화폐 '온통대전' 캐시백 비서(휴대폰 앱)의 답을 검사한다. 사용자의 질문과 비서의 답을 보고, 질문에 답하는 데 필요 없는 문장(군더더기)만 골라낸다.
+
+군더더기의 예:
+- 묻지 않은 동네·행정구역 설명 (행정동·법정동, 어느 구에 속하는지 풀이 등)
+- 가게 이름 풀이 ("백반집은 이름 그대로 백반을 파는 곳")
+- 묻지 않은 다른 음식·업종·기능 제안, 묻지 않은 소비 분석·혜택 설명
+- 앞에서 한 말을 다시 모아 말하기 (가게마다 쓴 이유를 끝에서 되풀이)
+- "N곳 더 있어요", "더 찾아볼까요?" 같은 쓸모없는 덧붙임이나 맺음 질문
+
+군더더기가 아닌 것 (고르지 않는다):
+- 질문에 대한 직접 답, 가게마다 추천 이유 한 줄, 고른 기준을 밝히는 첫 줄
+- 금액이 예상값이라는 단서 한 번, 메뉴·영업시간은 지도에서 확인하라는 안내 한 번
+- 위치를 몰라 거리를 못 냈다는 안내 한 번, 공식 확인이 안 된 규칙이라는 단서
+- 사용자가 복지대상자이고 금액을 계산했을 때, 우대 캐시백은 신청해야 받는다는 안내 한 번
+- 질문이 애매할 때 되묻는 말, 온통대전과 관련 없는 질문에 대한 정해진 거절 문장
+- 가맹점인지 물었을 때 어느 동네 가게인지와 캐시백률을 한 번 말하는 것(그 가게가 맞는지 알려 주는 정보)
+
+애매하면 고르지 않는다. 문장은 답에서 그대로 옮긴다.`;
+async function judgeAnswer(question: string, answer: string) {
+  const res = await anthropic.beta.messages.parse({
+    model: JUDGE!,
+    max_tokens: 3000,
+    system: JUDGE_SYSTEM,
+    messages: [{ role: "user", content: `질문: ${question}\n\n비서의 답:\n${answer}` }],
+    output_config: { effort: "low", format: zodOutputFormat(Verdict) },
+    ...(/^claude-(opus|sonnet|fable|mythos)-/.test(JUDGE!) ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const } : {}),
+  });
+  const p = PRICE[JUDGE!];
+  const u = res.usage;
+  const c = p ? ((u.input_tokens ?? 0) * p.in + (u.output_tokens ?? 0) * p.out) / 1e6 : 0;
+  return { extra: res.parsed_output?.extra_sentences ?? [], cost: c, ok: Boolean(res.parsed_output) };
 }
 
 // ---------- 채점 ----------
@@ -157,6 +204,9 @@ interface Run {
   cards: string[];
   usage: AnswerResult["usage"];
   cost: number | null;
+  /** 채점관이 고른 군더더기 문장 */
+  extra?: { sentence: string; why: string }[];
+  judgeCost?: number;
   stop: string | null;
   raw?: string;
   error?: string;
@@ -171,19 +221,26 @@ async function solve(it: Item, token: string): Promise<Run> {
   const add = (u: AnswerResult["usage"]) => { for (const k of Object.keys(total) as (keyof typeof total)[]) total[k] += u[k]; };
   try {
     for (const q of it.turns ?? []) {
-      const prev = await answerQuestion({ anthropic, db, userType: it.user_type, location: null, message: q, history: [...history], askedBefore: [...asked], loaders, model: MODEL, effort: EFFORT });
+      const prev = await answerQuestion({ anthropic, db, userType: it.user_type, location: it.location ?? null, message: q, history: [...history], askedBefore: [...asked], loaders, model: MODEL, effort: EFFORT });
       add(prev.usage);
       history.push({ role: "user", content: q }, { role: "assistant", content: prev.answer });
       asked.push(q);
     }
-    const r = await answerQuestion({ anthropic, db, userType: it.user_type, location: null, message: it.question, history, askedBefore: asked, loaders, model: MODEL, effort: EFFORT });
+    const r = await answerQuestion({ anthropic, db, userType: it.user_type, location: it.location ?? null, message: it.question, history, askedBefore: asked, loaders, model: MODEL, effort: EFFORT });
     add(r.usage);
     const fails = grade(it, r);
+    let extra: Run["extra"]; let judgeCost = 0;
+    if (JUDGE && r.formatOk) {
+      const j = await judgeAnswer(it.question, r.answer);
+      extra = j.extra; judgeCost = j.cost;
+      if (!j.ok) fails.push("채점관 결과를 읽지 못함");
+      if (extra.length) fails.push(`군더더기: ${extra.map((e) => e.sentence).join(" / ")}`);
+    }
     return {
       ok: fails.length === 0, fails, seconds: (Date.now() - started) / 1000, answer: r.answer,
       lines: r.answer.split("\n").filter((l) => l.trim()).length,
       tools: r.toolCalls.map((t) => t.name), cards: r.places.map((p) => `${p.name}(${p.sub_type ?? p.category_label ?? ""})`),
-      usage: total, cost: cost(total), stop: r.stopReason, raw: r.rawText,
+      usage: total, cost: cost(total), stop: r.stopReason, raw: r.rawText, extra, judgeCost,
     };
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
@@ -223,6 +280,8 @@ const rows = items.map((it) => {
 const allRuns = rows.flatMap((r) => r.runs);
 const secs = allRuns.map((r) => r.seconds).sort((a, b) => a - b);
 const totalCost = allRuns.reduce((s, r) => s + (r.cost ?? 0), 0);
+const judgeTotal = allRuns.reduce((s, r) => s + (r.judgeCost ?? 0), 0);
+const withExtra = allRuns.filter((r) => r.extra?.length).length;
 const byCat = new Map<string, { n: number; pass: number }>();
 for (const r of rows) {
   const v = byCat.get(r.category) ?? { n: 0, pass: 0 };
@@ -231,7 +290,7 @@ for (const r of rows) {
 }
 
 const stamp = new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 19).replace(/[-:T]/g, ""); // 초까지(같은 분에 끝난 결과가 덮어쓰지 않게)
-const name = `${stamp}_${MODEL}_${EFFORT}`;
+const name = `${stamp}_${MODEL}_${EFFORT}${JUDGE ? "_judged" : ""}`;
 await Deno.mkdir(OUT, { recursive: true });
 await Deno.writeTextFile(`${OUT}/${name}.json`, JSON.stringify({ model: MODEL, effort: EFFORT, repeat: REPEAT, golden: golden.version, rows }, null, 2));
 
@@ -243,6 +302,7 @@ const md = [
   `- 통과 ${rows.filter((r) => r.pass).length}/${rows.length} (${pct(rows.filter((r) => r.pass).length, rows.length)}%) · 한 번씩 본 정답률 ${pct(allRuns.filter((r) => r.ok).length, allRuns.length)}%`,
   `- 응답 시간 중간값 ${secs[Math.floor(secs.length / 2)]?.toFixed(1)}초, 가장 긴 것 ${secs.at(-1)?.toFixed(1)}초`,
   `- 비용 약 $${totalCost.toFixed(3)} (질문 하나 평균 $${(totalCost / Math.max(allRuns.length, 1)).toFixed(4)}, 추정)`,
+  ...(JUDGE ? [`- 답의 질 채점관 ${JUDGE}: 군더더기 문장이 있는 답 ${withExtra}/${allRuns.length}개 (채점관 비용 약 $${judgeTotal.toFixed(3)})`] : []),
   "",
   "| 분류 | 통과 | 기준 | 판정 |",
   "|---|---|---|---|",
