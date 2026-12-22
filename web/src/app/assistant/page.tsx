@@ -12,7 +12,6 @@ import { distLabel, kindLabel, p1, placeRate, stats, UP_KEYS, won, type AnswerKi
 import { rateOn, ruleNow } from "@/data/rules";
 import { useApp, type AppState } from "@/lib/appState";
 import { fetchSuggestions, type AiReply, type Suggestion } from "@/lib/assistantApi";
-import { FIXED_KEY, FIXED_LOCATION } from "@/lib/useLocation";
 import { Screen, TabBar, TopBar } from "@/components/AppFrame";
 import { AppIcon, Icon } from "@/components/Icon";
 
@@ -88,7 +87,7 @@ function AiAnswer({ ai, q }: { ai: AiReply; q?: string }) {
     <RichText text={ai.answer} />
     {ai.places.length > 0 && <div className="acts mer">{ai.places.map((x) =>
       <button key={x.id} onClick={() => openSheet("merchant", x.id)}><span><b>{x.n}</b><small>{x.good ? "착한가격 · " : ""}{x.t}{x.d >= 0 ? ` · ${distLabel(x)}` : x.dong ? ` · ${x.dong}` : ""}</small></span><em className="num">캐시백 {placeRate(x, S.utype)}%</em></button>)}</div>}
-    {ai.noLoc && q && <div className="noloc"><small>위치를 쓸 수 없어서 가까운 순서로 찾지 못했어요.</small><button className="btn sm sec" onClick={() => { localStorage.setItem(FIXED_KEY, "1"); ask(q); }}><Icon n="pin" s={16} />{FIXED_LOCATION.label} 위치로 찾기</button></div>}
+    {ai.noLoc && q && <div className="noloc"><small>위치를 쓸 수 없어서 가까운 순서로 찾지 못했어요. 위치 사용을 허용한 뒤 다시 물어봐 주세요.</small><button className="btn sm sec" onClick={() => ask(q)}><Icon n="refresh" s={16} w={2} />다시 물어보기</button></div>}
     {ai.evidence.length > 0 && <details className="xs t3"><summary>답변 근거</summary>{ai.evidence.map((e, i) => <p key={i}>{e.tool === "get_cashback_rules" ? "캐시백 규칙 확인" : e.tool}: {e.summary}</p>)}</details>}
   </>;
 }
