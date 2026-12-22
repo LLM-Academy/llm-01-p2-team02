@@ -6,6 +6,7 @@
  * - 확대: 두 손가락, 두 번 누르기, +/- 버튼. 아래 버튼을 누르면 그곳을 크게 보여 줘요.
  * - 지도는 가게 목록이 바뀔 때만 다시 맞춰요. 내 위치는 점만 옮겨서 확대한 상태가 풀리지 않아요.
  * - fitKey를 주면 그 값이 같은 동안은 목록이 바뀌어도(내 위치가 움직여 다시 찾았을 때) 손댄 화면을 그대로 둬요.
+ * - path를 주면 길 따라 경로 선(도보·차량)을 그리고, 경로까지 다 보이게 맞춰요.
  * - 키가 없거나 지도를 못 불러오면 아무것도 그리지 않아요(지도 보기 버튼은 그대로).
  * 확대 방식은 백엔드 브랜치(frontend/nextjs)의 kakao-map.tsx 를 옮겼어요.
  */
@@ -47,8 +48,10 @@ function pinEl(p: Pin): HTMLButtonElement {
   return el;
 }
 
-/** path: 출발점과 번호 핀을 번호 순서대로 선으로 이어요(AI 비서 코스) */
-export function KakaoMap({ pins, selId, onPick, height = 240, fitKey, path = false }: { pins: Pin[]; selId?: string; onPick?: (id: string) => void; height?: number; fitKey?: string; path?: boolean }) {
+export function KakaoMap({ pins, selId, onPick, height = 240, fitKey, path, color = "#1b6ef3" }: {
+  pins: Pin[]; selId?: string; onPick?: (id: string) => void; height?: number; fitKey?: string;
+  /** 길 따라 그릴 경로(내 위치 → 가게). 없으면 선을 지워요 */ path?: { lat: number; lng: number }[] | null; color?: string;
+}) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<any>(null);
   const node = useRef<HTMLDivElement | null>(null);
@@ -63,8 +66,8 @@ export function KakaoMap({ pins, selId, onPick, height = 240, fitKey, path = fal
   const me = pins.find((p) => p.kind === "me"), shops = pins.filter((p) => p.kind !== "me");
   const main = shops.find((p) => p.kind === "paid") ?? shops.find((p) => p.id === selId) ?? shops[0];
   const sig = shops.map((p) => `${p.id}:${p.lat}:${p.lng}`).join("|");
-  const now = useRef({ pins, onPick });
-  useEffect(() => { now.current = { pins, onPick }; });
+  const now = useRef({ pins, onPick, path });
+  useEffect(() => { now.current = { pins, onPick, path }; });
   /** 마지막으로 그린 상태. 화면을 새로 맞출지, 고른 가게로 옮길지 가릴 때 써요 */
   const last = useRef({ fit: "", sig: "", drawn: 0 });
   const fit = fitKey ?? sig;
@@ -76,6 +79,7 @@ export function KakaoMap({ pins, selId, onPick, height = 240, fitKey, path = fal
     if (L.length === 1) { m.setCenter(new k.maps.LatLng(L[0].lat, L[0].lng)); return; }
     const b = new k.maps.LatLngBounds();
     L.forEach((p) => b.extend(new k.maps.LatLng(p.lat, p.lng)));
+    (now.current.path ?? []).forEach((p) => b.extend(new k.maps.LatLng(p.lat, p.lng))); // 길이 돌아가면 그 길까지 보이게
     m.setBounds(b, 40, 30, 30, 30);
   };
   const focus = (p?: Pin) => {
@@ -101,22 +105,11 @@ export function KakaoMap({ pins, selId, onPick, height = 240, fitKey, path = fal
         map.current = new k.maps.Map(box.current, { center: new k.maps.LatLng(36.35, 127.38), level: 4 });
         node.current = box.current;
         meOv.current = null;
+        line.current = null;
         touched.current = false;
       }
       shopOv.current.forEach((o) => o.ov.setMap(null));
       shopOv.current.clear();
-      line.current?.setMap(null);
-      line.current = null;
-      if (path) {
-        const L = now.current.pins;
-        const route = [...L.filter((p) => p.kind === "start"), ...L.filter((p) => p.kind === "alt").sort((a, b) => (a.no ?? 0) - (b.no ?? 0))];
-        if (route.length > 1) {
-          line.current = new k.maps.Polyline({
-            map: map.current, path: route.map((p) => new k.maps.LatLng(p.lat, p.lng)),
-            strokeWeight: 4, strokeColor: "#FF6B00", strokeOpacity: 0.85, strokeStyle: "solid",
-          });
-        }
-      }
       now.current.pins.filter((p) => p.kind !== "me").forEach((p) => {
         const el = pinEl(p), pos = new k.maps.LatLng(p.lat, p.lng);
         if (p.kind === "alt") el.onclick = () => now.current.onPick?.(p.id);
@@ -134,7 +127,7 @@ export function KakaoMap({ pins, selId, onPick, height = 240, fitKey, path = fal
       setDrawn((n) => n + 1);
     }).catch(() => { if (!off) setErr(true); });
     return () => { off = true; clearTimeout(t); };
-  }, [sig, fit, path]);
+  }, [sig, fit]);
 
   // 2) 내 위치: 움직이면 점만 옮겨요. 처음 알게 됐을 때만(손대기 전이면) 같이 보이게 맞춰요
   useEffect(() => {
@@ -147,6 +140,19 @@ export function KakaoMap({ pins, selId, onPick, height = 240, fitKey, path = fal
     meOv.current.setMap(map.current);
     if (!touched.current) fitAll();
   }, [drawn, me?.lat, me?.lng]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // 4) 경로 선: 경로가 바뀌면 새로 그리고, 손대기 전이면 경로 전체가 보이게 맞춰요
+  useEffect(() => {
+    const k = window.kakao;
+    line.current?.setMap(null);
+    line.current = null;
+    if (!drawn || !map.current || !k || !path || path.length < 2) return;
+    line.current = new k.maps.Polyline({
+      map: map.current, path: path.map((p) => new k.maps.LatLng(p.lat, p.lng)),
+      strokeWeight: 6, strokeColor: color, strokeOpacity: 0.85, strokeStyle: "solid",
+    });
+    if (!touched.current) fitAll();
+  }, [drawn, path, color]);
 
   // 3) 고른 가게: 색만 바꿔요. 직접 고른 가게가 화면 밖에 있을 때만 그쪽으로 옮겨요(목록이 새로 왔을 때는 옮기지 않아요)
   useEffect(() => {
