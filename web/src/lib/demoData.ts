@@ -51,7 +51,7 @@ export async function fetchDemoTx(): Promise<{ tx: Tx[]; today: string } | null>
   setRules(((rules.data ?? []) as RuleRow[]).map((x) => ({
     from: x.valid_from, to: x.valid_to, monthlyLimit: x.monthly_limit_krw,
     base: { "일반 시민": Number(x.rate_citizen), 청년: Number(x.rate_youth), 복지대상자: Number(x.rate_welfare) },
-    good: Number(x.rate_good_price), delivery: Number(x.rate_delivery_app ?? 7),
+    good: Number(x.rate_good_price), delivery: Number(x.rate_delivery_app ?? 15),
   })));
   const U = new Map((cat.data ?? []).map((r) => [r.tx_id as string, r.category_key as UpKey]));
   /** 추천용 세부 그룹(rec_group)과 이름 */

@@ -269,11 +269,11 @@ export function createTools(ctx: ToolContext) {
     name: "estimate_cashback",
     description:
       "결제 금액의 예상 캐시백을 계산한다. 사용자 유형은 앱 설정값을 쓰므로 넣지 않는다. 착한가격업소면 is_good_price_store=true, " +
-      "배달앱(배달의민족·땡겨요 등) 주문이면 is_delivery_app=true.",
+      "땡겨요(대전 공공배달앱)에서 온통대전으로 주문하면 is_delivery_app=true(15%). 배달의민족·쿠팡이츠 같은 다른 배달앱은 온통대전으로 결제할 수 없어 캐시백이 없으니 이 도구 대신 그렇다고 말하고 땡겨요를 안내한다.",
     inputSchema: z.object({
       amount_krw: z.number().int().min(1).max(100_000_000).describe("결제 금액(원)"),
       is_good_price_store: z.boolean().optional().describe("착한가격업소 여부. 모르면 false"),
-      is_delivery_app: z.boolean().optional().describe("배달앱 주문 여부. 모르면 false"),
+      is_delivery_app: z.boolean().optional().describe("땡겨요에서 온통대전으로 주문했는지. 모르면 false"),
     }),
     run: (input) => {
       const result = estimateCashback(
