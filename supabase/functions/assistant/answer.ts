@@ -1,0 +1,212 @@
+// 질문 하나에 답을 만드는 부분. 서버(index.ts)와 골든셋 채점(evals/assistant/run.ts)이 같은 코드를 쓴다.
+// 사용자 확인·하루 질문 수·대화 저장은 index.ts 가 맡고, 여기서는 Claude 호출과 답 정리만 한다.
+
+import Anthropic from "@anthropic-ai/sdk";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { z } from "zod";
+
+import { kstDate, type UserType } from "../_shared/cashback.ts";
+import { loadSpendingAnalysis, loadSpendingPreferences, type SpendingAnalysis, type SpendingPreferences } from "../_shared/spending.ts";
+import type { LatLng } from "../_shared/merchants.ts";
+import { SKILL_TEXT } from "./skill_text.ts";
+import { createTools, type Evidence, type PlaceCard } from "./tools.ts";
+
+export type Effort = "low" | "medium" | "high" | "xhigh" | "max";
+
+/** 챗봇 모델. 비밀값 ASSISTANT_MODEL 로 바꿀 수 있다 */
+export const DEFAULT_MODEL = Deno.env.get("ASSISTANT_MODEL") ?? "claude-haiku-5-5"; // 골든셋 33문항 100% (2026-12-22). 되돌리려면 ASSISTANT_MODEL=claude-opus-5-5
+export const DEFAULT_EFFORT = (Deno.env.get("ASSISTANT_EFFORT") ?? "medium") as Effort;
+const MAX_ITERATIONS = 6; // 한 질문에 Claude 를 부르는 최대 횟수
+
+/** 안전 분류기가 거절하면 서버가 다른 모델로 다시 묻는 기능(server-side fallback)이 있는 모델. Haiku 에는 없다 */
+const HAS_SERVER_FALLBACK = /^claude-(opus|sonnet|fable|mythos)-/;
+
+export const REFUSAL_ANSWER = "이 질문에는 답하기 어려워요. 온통대전 가맹점이나 캐시백에 대해 물어봐 주세요.";
+export const FORMAT_ERROR_ANSWER = "답을 정리하지 못했어요. 질문을 조금 바꿔서 다시 물어봐 주세요.";
+
+// Claude 가 돌려줄 최종 답의 모양: 답 글 + 이어서 물어볼 만한 질문
+const ANSWER_SCHEMA = {
+  type: "object",
+  properties: {
+    answer: { type: "string", description: "사용자에게 보여 줄 답 글. 답변 형식 지침을 그대로 따른다" },
+    next_questions: {
+      type: "array",
+      items: { type: "string" },
+      description: "이 답에 이어서 사용자가 누를 만한 질문 3개. '이어질 질문' 지침을 따른다. 알맞은 것이 없으면 빈 배열",
+    },
+  },
+  required: ["answer", "next_questions"],
+  additionalProperties: false,
+};
+const NEXT_MAX = 3;
+const AnswerShape = z.object({ answer: z.string(), next_questions: z.array(z.string()) });
+
+/** 최종 답(JSON)을 읽는다. 중간에 잘려 JSON 이 깨졌으면 null */
+export function readAnswer(text: string, asked: string[]): { answer: string; next: string[] } | null {
+  try {
+    const out = AnswerShape.parse(JSON.parse(text));
+    const key = (s: string) => s.replace(/[\s?.!~]/g, "");
+    const seen = new Set(asked.map(key)); // 이미 한 질문은 다시 권하지 않는다
+    const next: string[] = [];
+    for (const q of out.next_questions.map((s) => s.trim())) {
+      if (!q || q.length > 40 || seen.has(key(q)) || next.length >= NEXT_MAX) continue;
+      seen.add(key(q));
+      next.push(q);
+    }
+    return { answer: out.answer.trim(), next };
+  } catch {
+    return null;
+  }
+}
+
+/** 사용자 토큰으로 소비 분석·취향을 한 번씩만 불러오는 함수 */
+export function spendingLoaders(token: string, userType: UserType) {
+  const spendingCache = new Map<string, Promise<SpendingAnalysis | null>>();
+  const loadSpending = (month?: string | null) => {
+    const key = month ?? "";
+    if (!spendingCache.has(key)) spendingCache.set(key, loadSpendingAnalysis(token, userType, month));
+    return spendingCache.get(key)!;
+  };
+  let prefCache: Promise<SpendingPreferences | null> | null = null;
+  const loadPreferences = () => (prefCache ??= loadSpendingPreferences(token));
+  return { loadSpending, loadPreferences };
+}
+
+export interface AnswerInput {
+  anthropic: Anthropic;
+  db: SupabaseClient;
+  userType: UserType;
+  location: LatLng | null;
+  regionGu?: string | null;
+  message: string;
+  /** 같은 채팅창의 이전 대화(오래된 것부터, user 로 시작하고 assistant 로 끝남) */
+  history: Anthropic.Beta.BetaMessageParam[];
+  /** 이 채팅창에서 이미 한 질문(이어질 질문에서 뺀다) */
+  askedBefore: string[];
+  loaders: ReturnType<typeof spendingLoaders>;
+  model?: string;
+  effort?: Effort;
+}
+
+export interface AnswerResult {
+  answer: string;
+  nextQuestions: string[];
+  places: PlaceCard[];
+  evidence: Evidence[];
+  /** 부른 도구 이름과 입력(부른 순서). 채점과 기록용 */
+  toolCalls: { name: string; input: unknown }[];
+  stopReason: string | null;
+  formatOk: boolean;
+  /** 형식이 깨졌을 때 Claude 가 보낸 글(앞 500자). 원인 확인용이며 사용자에게 보내지 않는다 */
+  rawText?: string;
+  model: string;
+  /** Claude 를 부른 횟수와 토큰 합계 */
+  usage: { requests: number; input: number; output: number; cacheRead: number; cacheWrite: number };
+}
+
+/** Claude 로 답을 만든다. Claude API 오류는 그대로 던진다(index.ts 가 상태 코드로 바꾼다). */
+export async function answerQuestion(input: AnswerInput): Promise<AnswerResult> {
+  const model = input.model ?? DEFAULT_MODEL;
+  const effort = input.effort ?? DEFAULT_EFFORT;
+
+  // 이번 질문 (앱이 아는 정보를 앞에 붙인다. 스킬 지침은 바뀌지 않게 두어 캐시가 잘 걸리게 한다.)
+  const appInfo = [
+    `오늘(한국 시간): ${kstDate()}`,
+    `사용자 위치: ${input.location ? "있음(앱이 도구에 넘김)" : "없음"}`,
+    `사용자 유형: ${input.userType}`,
+    input.regionGu ? `설정한 지역: 대전 ${input.regionGu}` : null,
+  ].filter(Boolean).join(" · ");
+  const messages: Anthropic.Beta.BetaMessageParam[] = [
+    ...input.history,
+    { role: "user", content: `[앱 정보] ${appInfo}\n\n${input.message}` },
+  ];
+
+  const places = new Map<number, PlaceCard>();
+  const evidence: Evidence[] = [];
+  const toolCalls: AnswerResult["toolCalls"] = [];
+  const tools = createTools({
+    db: input.db, location: input.location, userType: input.userType, places, evidence,
+    loadSpending: input.loaders.loadSpending, loadPreferences: input.loaders.loadPreferences,
+  }).map((t) => {
+    // 도구가 불린 순서를 기록만 하고 그대로 실행한다
+    const run = t.run as (args: unknown, ...rest: unknown[]) => unknown;
+    return {
+      ...t,
+      run: (args: unknown, ...rest: unknown[]) => {
+        toolCalls.push({ name: t.name, input: args });
+        return run(args, ...rest);
+      },
+    };
+  }) as unknown as ReturnType<typeof createTools>;
+
+  const usage = { requests: 0, input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };
+  /** 도구 반복은 SDK tool runner 가 맡는다. 매 요청의 토큰을 더하려고 하나씩 받는다. */
+  const ask = async (): Promise<Anthropic.Beta.BetaMessage | null> => {
+    const runner = input.anthropic.beta.messages.toolRunner({
+      model,
+      max_tokens: 16000,
+      output_config: { effort, format: { type: "json_schema", schema: ANSWER_SCHEMA } },
+      // 안전 분류기가 거절하면 서버가 다른 모델로 다시 시도한다(이 기능이 있는 모델만).
+      ...(HAS_SERVER_FALLBACK.test(model) ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const } : {}),
+      system: [{ type: "text", text: SKILL_TEXT, cache_control: { type: "ephemeral" } }],
+      tools,
+      messages,
+      max_iterations: MAX_ITERATIONS,
+      thread: false,
+    });
+    let last: Anthropic.Beta.BetaMessage | null = null;
+    for await (const message of runner) {
+      last = message;
+      usage.requests += 1;
+      usage.input += message.usage.input_tokens ?? 0;
+      usage.output += message.usage.output_tokens ?? 0;
+      usage.cacheRead += message.usage.cache_read_input_tokens ?? 0;
+      usage.cacheWrite += message.usage.cache_creation_input_tokens ?? 0;
+    }
+    return last;
+  };
+  const textOf = (m: Anthropic.Beta.BetaMessage) =>
+    m.content.filter((b): b is Anthropic.Beta.BetaTextBlock => b.type === "text").map((b) => b.text).join("").trim();
+
+  let final = await ask();
+  // 가끔 답이 정해진 형식(JSON)으로 오지 않는다(골든셋에서 Haiku 약 2%). 그때는 한 번만 다시 묻는다.
+  if (final && final.stop_reason !== "refusal" && !readAnswer(textOf(final), [])?.answer) {
+    console.warn("답 형식 오류로 한 번 더 묻습니다", final.stop_reason);
+    final = (await ask()) ?? final;
+  }
+  if (!final) throw new Error("Claude 응답이 없어요");
+
+  const text = textOf(final);
+
+  let answer: string;
+  let nextQuestions: string[] = [];
+  let formatOk = true;
+  if (final.stop_reason === "refusal") {
+    answer = REFUSAL_ANSWER;
+  } else {
+    const parsed = readAnswer(text, [...input.askedBefore, input.message]);
+    if (!parsed?.answer) {
+      formatOk = false;
+      console.error("답 형식 오류", final.stop_reason, text.length);
+    }
+    answer = parsed?.answer || FORMAT_ERROR_ANSWER;
+    nextQuestions = parsed?.answer ? parsed.next : [];
+  }
+
+  // 답에 이름이 나온 가게만 카드로 돌려준다 (답에 나온 순서대로)
+  // 띄어쓰기·괄호가 달라도 같은 가게로 본다(예: '카페오가다 롯데시네마' / '카페오가다롯데시네마')
+  const squash = (s: string) => s.replace(/[\s()（）·,.]/g, "");
+  const flat = squash(answer);
+  const cards = [...places.values()]
+    .filter((p) => flat.includes(squash(p.name)))
+    .sort((a, b) => flat.indexOf(squash(a.name)) - flat.indexOf(squash(b.name)))
+    // 이름이 같은(띄어쓰기·괄호만 다른) 가게가 같은 동에 두 건 있으면 카드는 하나만
+    .filter((p, i, all) => all.findIndex((q) => squash(q.name) === squash(p.name) && q.dong === p.dong) === i)
+    .slice(0, 5);
+
+  return {
+    answer, nextQuestions, places: cards, evidence, toolCalls,
+    stopReason: final.stop_reason ?? null, formatOk, model, usage,
+    ...(formatOk ? {} : { rawText: text.slice(0, 500) }),
+  };
+}

@@ -22,3 +22,6 @@ supabase/seed/merchants_seed.local*.csv
 
 # Supabase CLI 로컬 상태
 supabase/.temp/
+
+# 골든셋 채점의 답 글 전체(요약 .md만 올린다)
+evals/assistant/results/*.json
