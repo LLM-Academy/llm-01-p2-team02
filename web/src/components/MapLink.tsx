@@ -4,11 +4,11 @@
  * 카카오맵으로 가는 링크 두 가지. 휴대폰이면 카카오맵 앱을 바로 열고, 앱이 없거나 PC면 웹으로 열어요.
  * 백엔드 브랜치(frontend/nextjs)의 merchant-map-buttons.tsx 를 옮겼어요.
  * - PlaceLink: 지도 보기. 앱 주소를 /api/place?format=json 으로 미리 받아 둬요(누른 순간 바로 넘겨야 브라우저가 막지 않아요).
- * - RouteLink: 길찾기. 출발지(from)를 모르면 카카오맵이 지금 위치를 출발지로 잡아요.
+ * - RouteLink: 길찾기. 고른 이동 수단(move)으로 열어요. 출발지(from)를 모르면 카카오맵이 지금 위치를 출발지로 잡아요.
  */
 import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
 import { isIos } from "@/lib/install";
-import { kakaoRouteAppUrl, kakaoRouteUrl, placeLink, type PlaceHint } from "@/lib/mapLink";
+import { kakaoRouteAppUrl, kakaoRouteUrl, placeLink, type Move, type PlaceHint } from "@/lib/mapLink";
 
 /** 카카오맵 안드로이드 앱 이름(앱이 없으면 browser_fallback_url 로 웹을 열어요) */
 const ANDROID_PKG = "net.daum.android.map";
@@ -50,8 +50,8 @@ export function PlaceLink({ name, addr, lat, lng, dong, className, onOpen, child
     onClick={(e) => { onOpen?.(); openApp(e, hit?.app, hit?.web ?? href); }}>{children}</a>;
 }
 
-export function RouteLink({ name, lat, lng, from, className, onOpen, children }: LinkProps & { lat: number; lng: number; from?: { lat: number; lng: number } | null }) {
-  const href = kakaoRouteUrl(name, { lat, lng }, from);
+export function RouteLink({ name, lat, lng, from, move = "walk", className, onOpen, children }: LinkProps & { lat: number; lng: number; from?: { lat: number; lng: number } | null; move?: Move }) {
+  const href = kakaoRouteUrl(name, { lat, lng }, from, move);
   return <a className={className} href={href} target="_blank" rel="noopener noreferrer" aria-label={`${name}까지 길찾기`}
-    onClick={(e) => { onOpen?.(); openApp(e, kakaoRouteAppUrl({ lat, lng }, from), href); }}>{children}</a>;
+    onClick={(e) => { onOpen?.(); openApp(e, kakaoRouteAppUrl({ lat, lng }, from, move), href); }}>{children}</a>;
 }
