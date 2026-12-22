@@ -4,7 +4,7 @@
 
 | 파일 | 내용 |
 | --- | --- |
-| `golden.json` | 문제 33개: 질문, 사용자 유형, 기대 답, 자동 채점 기준 |
+| `golden.json` | 문제 35개: 질문, 사용자 유형, 기대 답, 자동 채점 기준 |
 | `run.ts` | 문제를 실제 서버와 같은 코드(`supabase/functions/assistant/answer.ts`)로 풀고 채점 |
 | `results/` | 채점 결과 요약(`.md`). 답 글 전체(`.json`)는 `--out` 폴더에만 저장하고 올리지 않아요 |
 
