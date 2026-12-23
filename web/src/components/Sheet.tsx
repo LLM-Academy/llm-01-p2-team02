@@ -213,7 +213,7 @@ function SheetBody() {
           return (
             <button key={c.id} className="trow" onClick={() => {
               set((d) => {
-                d.chat = c.msgs.flatMap((m) => [{ r: "u" as const, t: m.q }, { r: "a" as const, k: "none" as const, q: m.q, ai: recallReply(c.id, m.q, m.a) ?? { answer: m.a, places: [], evidence: [] } }]);
+                d.chat = c.msgs.flatMap((m) => [{ r: "u" as const, t: m.q }, { r: "a" as const, k: "none" as const, q: m.q, ai: recallReply(c.id, m.q) ?? { answer: m.a, places: [], evidence: [] } }]);
                 d.conv = c.legacy ? "" : c.id; // 예전 기록은 번호가 없어서 이어 물으면 새 채팅창으로 저장돼요
               });
               closeSheet();

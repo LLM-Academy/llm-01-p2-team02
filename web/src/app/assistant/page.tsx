@@ -135,21 +135,21 @@ function CourseView({ c, places }: { c: Course; places: Place[] }) {
   </>;
 }
 
-/** AI 비서 서버의 답: (지도) + 가게 카드를 먼저, 그 아래 글 + 답변 근거.
- *  캐시백은 카드에 요율(%)만 보여 주고, 금액은 '이어질 질문'으로 물어보게 해요. */
+/** AI 비서 서버의 답: 첫 줄 글 → 지도 → 가게 카드 → 답변 근거.
+ *  가게 추천·코스면 서버가 첫 줄만 보내요(이유·요율은 카드가 보여 줘요). 금액은 '이어질 질문'으로 물어보게 해요. */
 function AiAnswer({ ai, q }: { ai: AiReply; q?: string }) {
   const { openSheet, ask } = useApp();
   const pts = ai.places.filter((p) => p.lat != null && p.lng != null);
   if (ai.course) return <>
-    <CourseView c={ai.course} places={ai.places} />
     <RichText text={ai.answer} />
+    <CourseView c={ai.course} places={ai.places} />
     {ai.evidence.length > 0 && <details className="xs t3"><summary>답변 근거</summary>{ai.evidence.map((e, i) => <p key={i}>{e.tool}: {e.summary}</p>)}</details>}
   </>;
   return <>
+    <RichText text={ai.answer} />
     {pts.length > 0 && <KakaoMap height={200} onPick={(id) => openSheet("merchant", id)} pins={pts.map((p, i) => ({ id: p.id, lat: p.lat!, lng: p.lng!, label: p.n, kind: "alt" as const, no: i + 1 }))} />}
     {ai.places.length > 0 && <div className="acts mer">{ai.places.map((x) =>
       <PlaceCard key={x.id} m={x} sub={`${x.good ? "착한가격 · " : ""}${x.t}${x.d >= 0 ? ` · ${distLabel(x)}` : x.dong ? ` · ${x.dong}` : ""}`} />)}</div>}
-    <RichText text={ai.answer} />
     {ai.noLoc && q && <div className="noloc"><small>위치를 쓸 수 없어서 가까운 순서로 찾지 못했어요. 위치 사용을 허용한 뒤 다시 물어봐 주세요.</small><button className="btn sm sec" onClick={() => ask(q)}><Icon n="refresh" s={16} w={2} />다시 물어보기</button></div>}
     {ai.evidence.length > 0 && <details className="xs t3"><summary>답변 근거</summary>{ai.evidence.map((e, i) => <p key={i}>{e.tool === "get_cashback_rules" ? "캐시백 규칙 확인" : e.tool}: {e.summary}</p>)}</details>}
   </>;
