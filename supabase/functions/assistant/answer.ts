@@ -193,7 +193,11 @@ export async function answerQuestion(input: AnswerInput): Promise<AnswerResult> 
   // 가끔 답이 정해진 형식(JSON)으로 오지 않는다(골든셋에서 Haiku 약 2%). 그때는 한 번만 다시 묻는다.
   if (final && final.stop_reason !== "refusal" && !readAnswer(textOf(final), [])?.answer) {
     console.warn("답 형식 오류로 한 번 더 묻습니다", final.stop_reason);
-    final = (await ask()) ?? final;
+    // 도구도 안 부르고 빈 답을 낸 경우, 똑같이 다시 물으면 같은 빈 답이 나오기 쉬워(2026-12-23 골든셋 G-25) 한 줄을 덧붙인다
+    final = (await ask(toolCalls.length === 0 ? [
+      ...input.history,
+      { role: "user", content: `[앱 정보] ${appInfo}\n\n${input.message}\n\n(필요한 도구를 먼저 불러 그 결과로 answer 를 채울 것. answer 를 비우지 말 것)` },
+    ] : undefined)) ?? final;
   }
   // 가끔 도구를 부르지 않고 "확인해 볼게요" 같은 예고만 답한다(2026-12-22 실제 서버에서 확인).
   // 그때는 도구를 먼저 쓰라는 말을 덧붙여 한 번만 다시 묻는다.

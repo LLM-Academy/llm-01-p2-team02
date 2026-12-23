@@ -86,7 +86,7 @@ function RichText({ text }: { text: string }) {
 }
 
 /** 코스: 지도에 출발점 → 1 → 2 → 3을 실제 걷는 길(윤현수 님의 /api/directions, TMAP 보행자 경로)로 잇고,
- *  아래에 장소별 걷는 시간과 예상 캐시백, 하루 합계를 보여 줘요. 길을 못 찾으면 직선으로 이어요. */
+ *  아래에 장소별 걷는 시간과 캐시백 요율을 보여 줘요. 길을 못 찾으면 직선으로 이어요. */
 function CourseView({ c, places }: { c: Course; places: Place[] }) {
   const { openSheet } = useApp();
   const byId = new Map(places.map((p) => [p.id, p]));
@@ -121,26 +121,27 @@ function CourseView({ c, places }: { c: Course; places: Place[] }) {
       const leg = legOf(i), from = i === 0 ? (c.start.name === "내 위치" ? "내 위치에서" : `${c.start.name}에서`) : "앞 장소에서";
       const next = leg ? leg.m < 1 : i > 0 && s.distance < 1;
       const move = next ? (i ? "앞 장소 바로 옆" : "출발한 곳 바로 옆") : leg ? `${from} 걸어서 ${fmtDuration(leg.s)} · ${fmtDistance(leg.m)}` : i > 0 ? `${from} ${dist(s.distance)}` : "";
-      return <PlaceCard key={p.id} m={p} title={`${s.order}. ${p.n}`} sub={`${s.slot} · ${move ? `${move} · ` : ""}${p.good ? "착한가격 · " : ""}${kindLabel(p)}`} cash={won(s.cashback)} />;
+      return <PlaceCard key={p.id} m={p} title={`${s.order}. ${p.n}`} sub={`${s.slot} · ${move ? `${move} · ` : ""}${p.good ? "착한가격 · " : ""}${kindLabel(p)}`} cash={`${s.rate}%`} />;
     })}</div>
-    <p className="xs t3">하루 예상 {won(c.totalAmount)} 결제 · 예상 캐시백 {won(c.totalCashback)}{c.remaining != null ? ` · 이번 달 남은 한도 ${won(c.remaining)}` : ""}{r ? ` · 걸어서 모두 ${fmtDuration(r.s)}` : !loading ? " · 길 안내를 불러오지 못해 지도에는 직선으로 이었어요" : ""}</p>
+    {r ? <p className="xs t3">걸어서 모두 {fmtDuration(r.s)}</p> : !loading && <p className="xs t3">길 안내를 불러오지 못해 지도에는 직선으로 이었어요</p>}
   </>;
 }
 
-/** AI 비서 서버의 답: 글 + (지도) + 가게 카드 + 답변 근거 */
+/** AI 비서 서버의 답: (지도) + 가게 카드를 먼저, 그 아래 글 + 답변 근거.
+ *  캐시백은 카드에 요율(%)만 보여 주고, 금액은 '이어질 질문'으로 물어보게 해요. */
 function AiAnswer({ ai, q }: { ai: AiReply; q?: string }) {
   const { openSheet, ask } = useApp();
   const pts = ai.places.filter((p) => p.lat != null && p.lng != null);
   if (ai.course) return <>
-    <RichText text={ai.answer} />
     <CourseView c={ai.course} places={ai.places} />
+    <RichText text={ai.answer} />
     {ai.evidence.length > 0 && <details className="xs t3"><summary>답변 근거</summary>{ai.evidence.map((e, i) => <p key={i}>{e.tool}: {e.summary}</p>)}</details>}
   </>;
   return <>
-    <RichText text={ai.answer} />
     {pts.length > 0 && <KakaoMap height={200} onPick={(id) => openSheet("merchant", id)} pins={pts.map((p, i) => ({ id: p.id, lat: p.lat!, lng: p.lng!, label: p.n, kind: "alt" as const, no: i + 1 }))} />}
     {ai.places.length > 0 && <div className="acts mer">{ai.places.map((x) =>
       <PlaceCard key={x.id} m={x} sub={`${x.good ? "착한가격 · " : ""}${x.t}${x.d >= 0 ? ` · ${distLabel(x)}` : x.dong ? ` · ${x.dong}` : ""}`} />)}</div>}
+    <RichText text={ai.answer} />
     {ai.noLoc && q && <div className="noloc"><small>위치를 쓸 수 없어서 가까운 순서로 찾지 못했어요.</small><button className="btn sm sec" onClick={() => { localStorage.setItem(FIXED_KEY, "1"); ask(q); }}><Icon n="pin" s={16} />{FIXED_LOCATION.label} 위치로 찾기</button></div>}
     {ai.evidence.length > 0 && <details className="xs t3"><summary>답변 근거</summary>{ai.evidence.map((e, i) => <p key={i}>{e.tool === "get_cashback_rules" ? "캐시백 규칙 확인" : e.tool}: {e.summary}</p>)}</details>}
   </>;

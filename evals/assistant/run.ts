@@ -34,6 +34,7 @@ interface Checks {
   first_card_sub_type?: string[];
   max_lines?: number;
   min_lines?: number; // 목록이 한 줄로 붙지 않았는지(코스 등)
+  next_first?: string; // 이어질 질문 첫 번째에 들어가야 하는 말(정규식). 예: 추천 뒤 "캐시백" 계산 유도
   /** 코스: 최소 장소 수, 장소끼리 최대 거리(m), 첫·마지막 시간대, 답에 하루 캐시백 합계가 있어야 하는지 */
   course_min_stops?: number;
   course_max_gap_m?: number;
@@ -120,7 +121,7 @@ const JUDGE_SYSTEM = `너는 대전 지역화폐 '온통대전' 캐시백 비서
 - 금액이 예상값이라는 단서 한 번, 메뉴·영업시간은 지도에서 확인하라는 안내 한 번
 - 위치를 몰라 거리를 못 냈다는 안내 한 번, 공식 확인이 안 된 규칙이라는 단서
 - 사용자가 복지대상자이고 금액을 계산했을 때, 우대 캐시백은 신청해야 받는다는 안내 한 번
-- 코스 답의 마지막 줄: 하루 예상 결제 금액, 캐시백 합계, 이번 달 남은 한도, 찾지 못한 장소 안내
+- 코스 답에서 찾지 못한 장소(놀거리 등)를 밝히는 한 줄, 착한가격업소라 요율이 다르다는 말
 - 질문이 애매할 때 되묻는 말, 온통대전과 관련 없는 질문에 대한 정해진 거절 문장
 - 가맹점인지 물었을 때 어느 동네 가게인지와 캐시백률을 한 번 말하는 것(그 가게가 맞는지 알려 주는 정보)
 
@@ -197,6 +198,7 @@ function grade(it: Item, r: AnswerResult): string[] {
   const lines = text.split("\n").filter((l) => l.trim()).length;
   if (c.max_lines != null && lines > c.max_lines) fails.push(`답이 ${lines}줄`);
   if (c.min_lines != null && lines < c.min_lines) fails.push(`답이 ${lines}줄(목록이 한 줄로 붙음)`);
+  if (c.next_first && !new RegExp(c.next_first).test(r.nextQuestions[0] ?? "")) fails.push(`이어질 첫 질문에 '${c.next_first}' 없음: ${r.nextQuestions[0] ?? "(없음)"}`);
   return fails;
 }
 
@@ -226,6 +228,7 @@ interface Run {
   seconds: number;
   answer: string;
   lines: number;
+  next?: string[];
   tools: string[];
   cards: string[];
   usage: AnswerResult["usage"];
@@ -266,6 +269,7 @@ async function solve(it: Item, token: string): Promise<Run> {
     return {
       ok: fails.length === 0, fails, seconds: (Date.now() - started) / 1000, answer: r.answer,
       lines: r.answer.split("\n").filter((l) => l.trim()).length,
+      next: r.nextQuestions,
       tools: r.toolCalls.map((t) => t.name), cards: r.places.map((p) => `${p.name}(${p.sub_type ?? p.category_label ?? ""})`),
       course: r.course ? r.course.stops.map((s) => `${s.order}.${s.slot} ${r.places.find((p) => p.id === s.place_id)?.name ?? s.place_id} (${s.distance_from_prev_m}m, ${s.est_cashback_krw}원)`).join(" → ") + ` | 합계 ${r.course.total_cashback_krw}원` : undefined,
       usage: total, cost: cost(total), stop: r.stopReason, raw: r.rawText, extra, judgeCost,
