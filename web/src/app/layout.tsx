@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
+import { Suspense } from "react";
 import "./globals.css";
 import "./mockup.css";
 import { AppProvider } from "@/lib/appState";
+import { ChatFab } from "@/components/ChatFab";
 import { Overlays } from "@/components/Sheet";
 
 const title = "챙겼슈?";
@@ -36,6 +38,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <main className="stage">
             <div className="device">
               <div className="dvb">{children}</div>
+              {/* 지금 주소를 읽는 버튼이라, 혜택 비교처럼 주소가 그때그때 다른 화면에서는 Suspense가 필요해요 */}
+              <Suspense><ChatFab /></Suspense>
               <Overlays />
             </div>
           </main>

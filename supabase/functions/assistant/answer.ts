@@ -26,7 +26,7 @@ export const FORMAT_ERROR_ANSWER = "답을 정리하지 못했어요. 질문을 
 const ANSWER_SCHEMA = {
   type: "object",
   properties: {
-    answer: { type: "string", description: "사용자에게 보여 줄 답 글. 답변 형식 지침을 그대로 따른다" },
+    answer: { type: "string", description: "사용자에게 보여 줄 답 글. 답변 형식 지침을 그대로 따른다. 목록은 항목마다 줄을 바꾼다(\\n)" },
     next_questions: {
       type: "array",
       items: { type: "string" },
@@ -38,6 +38,20 @@ const ANSWER_SCHEMA = {
 };
 const NEXT_MAX = 3;
 const AnswerShape = z.object({ answer: z.string(), next_questions: z.array(z.string()) });
+
+/**
+ * 답에 줄바꿈이 하나도 없는데 목록이 한 줄에 이어 붙어 있으면 줄을 나눈다.
+ * Haiku 가 가끔 "1. … 2. …"나 "· … · …"를 한 줄로 써서 화면에서 읽기 어려워지는 것을 막는 안전장치.
+ * 예: "코스예요. 1. 점심 … 2. 카페 …" → "코스예요.\n1. 점심 …\n2. 카페 …"
+ */
+export function splitListLines(answer: string): string {
+  if (answer.includes("\n")) return answer;
+  let out = answer;
+  // 번호 목록이면 번호 앞에서만 나눈다(줄 안의 "점심 · 가게"는 그대로). 번호 앞 " · " 구분자는 지운다.
+  if (/(^|\s)1\.\s/.test(out) && /\s2\.\s/.test(out)) out = out.replace(/\s*(?:·\s*)?\s(?=[1-9]\.\s)/g, "\n");
+  else if ((out.match(/\s·\s/g) ?? []).length >= 2) out = out.replace(/\s+·\s+/g, "\n· ");
+  return out;
+}
 
 /** 최종 답(JSON)을 읽는다. 중간에 잘려 JSON 이 깨졌으면 null */
 export function readAnswer(text: string, asked: string[]): { answer: string; next: string[] } | null {
@@ -51,7 +65,7 @@ export function readAnswer(text: string, asked: string[]): { answer: string; nex
       seen.add(key(q));
       next.push(q);
     }
-    return { answer: out.answer.trim(), next };
+    return { answer: splitListLines(out.answer.trim()), next };
   } catch {
     return null;
   }
@@ -179,7 +193,11 @@ export async function answerQuestion(input: AnswerInput): Promise<AnswerResult> 
   // 가끔 답이 정해진 형식(JSON)으로 오지 않는다(골든셋에서 Haiku 약 2%). 그때는 한 번만 다시 묻는다.
   if (final && final.stop_reason !== "refusal" && !readAnswer(textOf(final), [])?.answer) {
     console.warn("답 형식 오류로 한 번 더 묻습니다", final.stop_reason);
-    final = (await ask()) ?? final;
+    // 도구도 안 부르고 빈 답을 낸 경우, 똑같이 다시 물으면 같은 빈 답이 나오기 쉬워(2026-12-23 골든셋 G-25) 한 줄을 덧붙인다
+    final = (await ask(toolCalls.length === 0 ? [
+      ...input.history,
+      { role: "user", content: `[앱 정보] ${appInfo}\n\n${input.message}\n\n(필요한 도구를 먼저 불러 그 결과로 answer 를 채울 것. answer 를 비우지 말 것)` },
+    ] : undefined)) ?? final;
   }
   // 가끔 도구를 부르지 않고 "확인해 볼게요" 같은 예고만 답한다(2026-12-22 실제 서버에서 확인).
   // 그때는 도구를 먼저 쓰라는 말을 덧붙여 한 번만 다시 묻는다.
