@@ -13,6 +13,7 @@ import { rateOn, ruleNow } from "@/data/rules";
 import { useApp, type AppState } from "@/lib/appState";
 import { fetchSuggestions, type AiReply, type Course, type Suggestion } from "@/lib/assistantApi";
 import { KakaoMap, type Pin } from "@/components/KakaoMap";
+import { CourseRouteLink } from "@/components/MapLink";
 import { fetchRoute, fmtDistance, fmtDuration, type Route } from "@/lib/directions";
 import type { Place } from "@/data/mockup";
 import { FIXED_KEY, FIXED_LOCATION } from "@/lib/useLocation";
@@ -106,6 +107,11 @@ function CourseView({ c, places }: { c: Course; places: Place[] }) {
     { id: "start", lat: c.start.lat, lng: c.start.lng, label: c.start.name, kind: "start" },
     ...stops.map(({ s, p }) => ({ id: p.id, lat: p.lat!, lng: p.lng!, label: `${s.slot} ${p.n}`, kind: "alt" as const, no: s.order })),
   ];
+  // 코스 길찾기: '내 위치 기준'으로 짠 코스면 내 위치에서 출발, 동네·장소를 말했으면 첫 장소에서 출발. 도착은 늘 마지막 장소
+  const routeStops = [
+    ...(c.start.name === "내 위치" ? [{ lat: c.start.lat, lng: c.start.lng, name: "내 위치" }] : []),
+    ...stops.map(({ p }) => ({ lat: p.lat!, lng: p.lng!, name: p.n })),
+  ];
   const legOf = (i: number) => (r && r.legs.length === pts.length - 1 ? r.legs[i] : null);
   return <>
     <KakaoMap pins={pins} path={r?.path ?? (loading ? null : pts)} color="#FF6B00" height={220} onPick={(id) => openSheet("merchant", id)} />
@@ -114,6 +120,9 @@ function CourseView({ c, places }: { c: Course; places: Place[] }) {
       const move = leg ? `${from} 걸어서 ${fmtDuration(leg.s)} · ${fmtDistance(leg.m)}` : i > 0 ? `${from} ${dist(s.distance)}` : "";
       return <button key={p.id} onClick={() => openSheet("merchant", p.id)}><span><b>{s.order}. {s.slot} · {p.n}</b><small>{move ? `${move} · ` : ""}{p.good ? "착한가격 · " : ""}{kindLabel(p)}</small></span><em className="num">캐시백 {won(s.cashback)}</em></button>;
     })}</div>
+    <CourseRouteLink className="mapgo course-go" move="walk" stops={routeStops}>
+      <Icon n="route" s={18} /><span>코스 길찾기</span><small>카카오맵</small>
+    </CourseRouteLink>
     <p className="xs t3">하루 예상 {won(c.totalAmount)} 결제 · 예상 캐시백 {won(c.totalCashback)}{c.remaining != null ? ` · 이번 달 남은 한도 ${won(c.remaining)}` : ""}{r ? ` · 걸어서 모두 ${fmtDuration(r.s)}` : !loading ? " · 길 안내를 불러오지 못해 지도에는 직선으로 이었어요" : ""}</p>
   </>;
 }
