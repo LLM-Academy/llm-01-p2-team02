@@ -21,6 +21,9 @@ const isPt = (p: unknown): p is Pt => {
   return !!q && Number.isFinite(q.lat) && Number.isFinite(q.lng) && q.lat > 33 && q.lat < 39 && q.lng > 124 && q.lng < 132; // 한국 안만
 };
 
+/** 같은 자리(약 1m 안). 같은 건물의 가게는 좌표가 똑같다 */
+const same = (a: Pt, b: Pt) => Math.abs(a.lat - b.lat) < 1e-5 && Math.abs(a.lng - b.lng) < 1e-5;
+
 interface TFeature {
   geometry: { type: string; coordinates: number[] | number[][] };
   properties: { pointType?: string; distance?: number; time?: number; totalDistance?: number; totalTime?: number };
@@ -40,13 +43,16 @@ export async function POST(request: Request) {
   }
   if (!TMAP_KEY) return Response.json({ error: 'no tmap key' }, { status: 503 });
 
-  const a = pts[0], b = pts[pts.length - 1];
+  // 같은 자리가 이어지면 TMAP 이 400 으로 거절한다. 하나로 묶어서 묻고, 그 구간은 0m·0초로 돌려준다
+  const ask = pts.filter((p, i) => !i || !same(p, pts[i - 1]));
+  if (ask.length < 2) return Response.json({ path: pts, legs: pts.slice(1).map(() => ({ m: 0, s: 0 })), m: 0, s: 0 });
+  const a = ask[0], b = ask[ask.length - 1];
   const r = await fetch(TMAP_URL[mode], {
     method: 'POST',
     headers: { appKey: TMAP_KEY, 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify({
       startX: a.lng, startY: a.lat, endX: b.lng, endY: b.lat, startName: '출발', endName: '도착',
-      ...(pts.length > 2 ? { passList: pts.slice(1, -1).map((p) => `${p.lng},${p.lat}`).join('_') } : {}),
+      ...(ask.length > 2 ? { passList: ask.slice(1, -1).map((p) => `${p.lng},${p.lat}`).join('_') } : {}),
       reqCoordType: 'WGS84GEO', resCoordType: 'WGS84GEO',
       ...(mode === 'car' ? { searchOption: '0' } : {}),
     }),
@@ -74,9 +80,11 @@ export async function POST(request: Request) {
     }
   }
   const head = f[0].properties;
+  let k = 0;
+  const all = pts.slice(1).map((p, i) => (same(p, pts[i]) ? { m: 0, s: 0 } : legs[k++]));
   return Response.json(
     // 구간 수가 안 맞으면(응답 모양이 다르면) 구간 값은 버리고 합계만 쓴다
-    { path, legs: legs.length === pts.length - 1 ? legs : [], m: head.totalDistance ?? 0, s: head.totalTime ?? 0 },
+    { path, legs: legs.length === ask.length - 1 ? all : [], m: head.totalDistance ?? 0, s: head.totalTime ?? 0 },
     { headers: { 'Cache-Control': 'private, max-age=600' } },
   );
 }

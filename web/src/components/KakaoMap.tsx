@@ -33,7 +33,7 @@ function loadKakao(): Promise<any> {
 }
 
 /** start: 코스의 출발점(AI 비서 코스 지도) */
-export interface Pin { id: string; lat: number; lng: number; label: string; kind: "paid" | "alt" | "me" | "start"; no?: number }
+export interface Pin { id: string; lat: number; lng: number; label: string; kind: "paid" | "alt" | "me" | "start"; /** 번호. 같은 자리의 가게를 묶으면 "1·2"처럼 써요 */ no?: number | string }
 
 /** 한 곳을 크게 볼 때의 지도 단계(1~14, 작을수록 가까워요) */
 const CLOSE = 2;

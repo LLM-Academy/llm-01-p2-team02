@@ -9,7 +9,7 @@ import { topUp, useNearMerchants } from "@/lib/merchantsApi";
 import { buildNotices } from "@/lib/notices";
 import { maxCashback, p1, stats, won } from "@/lib/cashback";
 import { useApp } from "@/lib/appState";
-import { ChatFab, Logo, Screen, TabBar } from "@/components/AppFrame";
+import { Logo, Screen, TabBar } from "@/components/AppFrame";
 import { Icon } from "@/components/Icon";
 import { InstallBar } from "@/components/InstallBar";
 import { MerchantRow } from "@/components/parts";
@@ -52,7 +52,6 @@ export default function HomePage() {
           <div className="lst">{near.L === null && near.anchor ? <p className="t3 sm">가맹점을 불러오는 중이에요.</p> : (near.L ?? []).map((m) => <MerchantRow key={m.id} m={m} />)}</div>
         </section>
       </div>
-      <ChatFab />
       <TabBar active="/" />
     </Screen>
   );

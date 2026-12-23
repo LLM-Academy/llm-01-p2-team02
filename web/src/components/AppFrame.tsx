@@ -1,6 +1,6 @@
 "use client";
 
-/** 화면 틀: 상단 바(상태 표시줄+제목), 하단 탭, 챗봇 버튼, 빈 화면 안내 */
+/** 화면 틀: 상단 바(상태 표시줄+제목), 하단 탭, 빈 화면 안내 */
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { AppIcon, Icon } from "@/components/Icon";
@@ -68,13 +68,6 @@ export function TabBar({ active }: { active: string }) {
         );
       })}
     </nav>
-  );
-}
-
-/** 오른쪽 아래 둥근 챗봇 버튼 */
-export function ChatFab() {
-  return (
-    <Link className="fab" href="/assistant" aria-label="AI 비서에게 물어보기"><Icon n="chat" s={28} w={2} /></Link>
   );
 }
 
