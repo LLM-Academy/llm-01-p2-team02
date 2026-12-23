@@ -5,16 +5,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 export type LatLng = { lat: number; lng: number };
 export type LocationStatus = 'idle' | 'loading' | 'ok' | 'denied' | 'unavailable' | 'unsupported';
 
-/** 시연용 고정 위치(대전광역시 서구 갈마로 160, KT인재개발원). 노트북은 GPS 가 없어 위치가 틀릴 수 있어서, 켜 두면 어디서 시연해도 결과가 같다. */
-export const FIXED_LOCATION: LatLng & { label: string } = { lat: 36.3397, lng: 127.3705, label: 'KT인재개발원' };
-
-export const FIXED_KEY = 'chaenggyeosyu.fixedLocation';
+/** 예전 '시연용 고정 위치' 설정이 남아 있으면 지운다 */
+const OLD_FIXED_KEY = 'chaenggyeosyu.fixedLocation';
 
 /** 현재 위치 훅. 위치는 서버·DB 에 저장하지 않는다(AI 비서에는 가까운 가게를 찾을 때만 보낸다).
- *  - fixed 가 켜져 있으면 FIXED_LOCATION 을 쓴다.
  *  - 허용을 거절하거나 실패하면 pos 는 null (화면은 동네 기준 추천으로 돌아간다). */
 export function useLocation() {
-  const [fixed, setFixedState] = useState(false);
   const [geo, setGeo] = useState<LatLng | null>(null);
   const [status, setStatus] = useState<LocationStatus>('idle');
 
@@ -40,22 +36,11 @@ export function useLocation() {
   useEffect(() => () => stop(), []);
 
   useEffect(() => {
-    const saved = localStorage.getItem(FIXED_KEY) === '1';
-    // 저장된 설정을 처음 한 번만 읽어 온다.
+    localStorage.removeItem(OLD_FIXED_KEY);
+    // 화면이 열리면 위치를 한 번 묻고 따라가기 시작한다(브라우저 위치 기능과 맞추는 일).
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setFixedState(saved);
-    if (!saved) request();
+    request();
   }, [request]);
 
-  const setFixed = useCallback(
-    (on: boolean) => {
-      setFixedState(on);
-      localStorage.setItem(FIXED_KEY, on ? "1" : "0");
-      if (on) stop(); else request();
-    },
-    [request],
-  );
-
-  const pos: LatLng | null = fixed ? FIXED_LOCATION : geo;
-  return { pos, fixed, setFixed, status, retry: request };
+  return { pos: geo, status, retry: request };
 }
