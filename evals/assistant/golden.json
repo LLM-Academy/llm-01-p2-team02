@@ -794,7 +794,8 @@
         "regex_all": [
           "캐시백 1[0-9]%"
         ],
-        "shown_max_lines": 1
+        "shown_max_lines": 1,
+        "next_rest_any": "코스|캐시백|짜 줘|짜줘|넣어|빼고|바꿔"
       }
     },
     {
@@ -829,7 +830,8 @@
         "regex_all": [
           "캐시백 1[0-9]%"
         ],
-        "shown_max_lines": 1
+        "shown_max_lines": 1,
+        "next_rest_any": "코스|캐시백|짜 줘|짜줘|넣어|빼고|바꿔"
       }
     },
     {
@@ -859,7 +861,8 @@
         "regex_all": [
           "캐시백 1[0-9]%"
         ],
-        "shown_max_lines": 1
+        "shown_max_lines": 1,
+        "next_rest_any": "코스|캐시백|짜 줘|짜줘|넣어|빼고|바꿔"
       }
     }
   ]

@@ -144,7 +144,7 @@ function readReplies(): CachedReply[] {
 export function rememberReply(conv: string, q: string, ai: AiReply): void {
   if (!conv || (!ai.places.length && !ai.course)) return; // 지도가 없는 답은 글만으로 충분해요
   try {
-    const L = [...readReplies(), { c: conv, q, ai: { ...ai, next: undefined, noLoc: undefined }, at: Date.now() }].slice(-REPLY_MAX);
+    const L = [...readReplies(), { c: conv, q, ai: { ...ai, noLoc: undefined }, at: Date.now() }].slice(-REPLY_MAX);
     localStorage.setItem(REPLY_KEY, JSON.stringify(L));
   } catch { /* 못 남겨도 지금 화면에는 그대로예요 */ }
 }
