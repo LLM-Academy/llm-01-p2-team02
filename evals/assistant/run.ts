@@ -34,6 +34,7 @@ interface Checks {
   first_card_sub_type?: string[];
   max_lines?: number;
   min_lines?: number; // 목록이 한 줄로 붙지 않았는지(코스 등)
+  next_rest_any?: string; // 이어질 질문 두 번째부터 모두 들어가야 하는 말(정규식). 예: 코스 답은 코스에 이어지는 질문만
   shown_max_lines?: number; // 화면에 보이는 글(answer)의 최대 줄 수. 추천·코스는 첫 줄 1줄
   next_first?: string; // 이어질 질문 첫 번째에 들어가야 하는 말(정규식). 예: 추천 뒤 "캐시백" 계산 유도
   /** 코스: 최소 장소 수, 장소끼리 최대 거리(m), 첫·마지막 시간대, 답에 하루 캐시백 합계가 있어야 하는지 */
@@ -199,6 +200,7 @@ function grade(it: Item, r: AnswerResult): string[] {
   const lines = text.split("\n").filter((l) => l.trim()).length;
   if (c.max_lines != null && lines > c.max_lines) fails.push(`답이 ${lines}줄`);
   if (c.min_lines != null && lines < c.min_lines) fails.push(`답이 ${lines}줄(목록이 한 줄로 붙음)`);
+  if (c.next_rest_any) for (const q of r.nextQuestions.slice(1)) if (!new RegExp(c.next_rest_any).test(q)) fails.push(`이어질 질문이 코스와 상관없음: ${q}`);
   const shownLines = r.answer.split("\n").filter((l) => l.trim()).length;
   if (c.shown_max_lines != null && shownLines > c.shown_max_lines) fails.push(`화면 글이 ${shownLines}줄 (첫 줄만 보여야 함)`);
   if (c.next_first && !new RegExp(c.next_first).test(r.nextQuestions[0] ?? "")) fails.push(`이어질 첫 질문에 '${c.next_first}' 없음: ${r.nextQuestions[0] ?? "(없음)"}`);

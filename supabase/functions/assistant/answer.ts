@@ -53,6 +53,22 @@ export function splitListLines(answer: string): string {
   return out;
 }
 
+/** 가게 이름에서 지점명(…점)을 뺀 짧은 이름 */
+const shortName = (n: string) => n.replace(/\s*[가-힣A-Za-z0-9]+점$/, "").trim() || n;
+/** 이어질 질문이 비었을 때 쓰는 기본 질문. 코스면 코스에 이어지게 */
+export function defaultNext(cards: PlaceCard[], isCourse: boolean): string[] {
+  const won = (c: PlaceCard) => (c.category_key === "cafe" ? "1만 원" : "3만 원");
+  const first = cards[0], last = cards[cards.length - 1];
+  const L = [`${shortName(first.name)}에서 ${won(first)} 쓰면 캐시백 얼마야?`];
+  if (isCourse) {
+    L.push("카페 빼고 점심·저녁만 짜 줘");
+    if (last !== first) L.push(`${shortName(last.name)}에서 ${won(last)} 쓰면 캐시백 얼마야?`);
+  } else if (cards[1]) {
+    L.push(`${shortName(cards[1].name)}에서 ${won(cards[1])} 쓰면 캐시백 얼마야?`);
+  }
+  return L.filter((q) => q.length <= 40);
+}
+
 /** 지도·카드로 보여 주는 답(가게 추천·코스)을 만드는 도구 */
 const MAP_TOOLS = new Set(["plan_course", "recommend_alternative_merchants", "recommend_near_place", "recommend_for_me", "find_nearby_merchants"]);
 
@@ -264,6 +280,8 @@ export async function answerQuestion(input: AnswerInput): Promise<AnswerResult> 
   const mapAnswer = placeCards.length > 0 &&
     toolCalls.some((t) => MAP_TOOLS.has(t.name)) && !toolCalls.some((t) => t.name === "estimate_cashback");
   const shown = mapAnswer ? headlineOf(answer) : answer;
+  // 가게·코스를 보여 줬는데 이어질 질문이 비었으면 기본 질문을 붙인다(빈 채로 두면 앱이 처음 화면의 추천 질문을 보여 줘 엉뚱해 보인다)
+  if (formatOk && nextQuestions.length === 0 && placeCards.length > 0) nextQuestions = defaultNext(placeCards, Boolean(courseCard));
 
   return {
     answer: shown, fullAnswer: answer, nextQuestions, places: placeCards, course: courseCard, evidence, toolCalls,
