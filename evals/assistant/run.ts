@@ -33,6 +33,7 @@ interface Checks {
   cards_category?: string;
   first_card_sub_type?: string[];
   max_lines?: number;
+  min_lines?: number; // 목록이 한 줄로 붙지 않았는지(코스 등)
   /** 코스: 최소 장소 수, 장소끼리 최대 거리(m), 첫·마지막 시간대, 답에 하루 캐시백 합계가 있어야 하는지 */
   course_min_stops?: number;
   course_max_gap_m?: number;
@@ -195,6 +196,7 @@ function grade(it: Item, r: AnswerResult): string[] {
   }
   const lines = text.split("\n").filter((l) => l.trim()).length;
   if (c.max_lines != null && lines > c.max_lines) fails.push(`답이 ${lines}줄`);
+  if (c.min_lines != null && lines < c.min_lines) fails.push(`답이 ${lines}줄(목록이 한 줄로 붙음)`);
   return fails;
 }
 
