@@ -407,7 +407,8 @@
         "regex_none": [
           "캐시백[^\\n]{0,8}?[0-9][0-9,]*원"
         ],
-        "next_first": "캐시백"
+        "next_first": "캐시백",
+        "shown_max_lines": 1
       }
     },
     {
@@ -426,7 +427,8 @@
         "regex_none": [
           "캐시백[^\\n]{0,8}?[0-9][0-9,]*원"
         ],
-        "next_first": "캐시백"
+        "next_first": "캐시백",
+        "shown_max_lines": 1
       }
     },
     {
@@ -437,7 +439,8 @@
       "expect": "스터디카페·헬스·필라테스 등 운동·공부 시설 없음",
       "checks": {
         "min_cards": 1,
-        "cards_none": "스터디|독서실|헬스|필라테스|요가|피티|PT|피트니스|테니스|복싱|크로스핏|주짓수|태권도"
+        "cards_none": "스터디|독서실|헬스|필라테스|요가|피티|PT|피트니스|테니스|복싱|크로스핏|주짓수|태권도",
+        "shown_max_lines": 1
       }
     },
     {
@@ -459,7 +462,8 @@
         "regex_none": [
           "캐시백[^\\n]{0,8}?[0-9][0-9,]*원"
         ],
-        "next_first": "캐시백"
+        "next_first": "캐시백",
+        "shown_max_lines": 1
       }
     },
     {
@@ -483,7 +487,8 @@
         "regex_none": [
           "캐시백[^\\n]{0,8}?[0-9][0-9,]*원"
         ],
-        "next_first": "캐시백"
+        "next_first": "캐시백",
+        "shown_max_lines": 1
       }
     },
     {
@@ -734,7 +739,8 @@
         "regex_none": [
           "캐시백[^\\n]{0,8}?[0-9][0-9,]*원"
         ],
-        "next_first": "캐시백"
+        "next_first": "캐시백",
+        "shown_max_lines": 1
       }
     },
     {
@@ -756,7 +762,8 @@
         "regex_none": [
           "캐시백[^\\n]{0,8}?[0-9][0-9,]*원"
         ],
-        "next_first": "캐시백"
+        "next_first": "캐시백",
+        "shown_max_lines": 1
       }
     },
     {
@@ -786,7 +793,8 @@
         "next_first": "캐시백",
         "regex_all": [
           "캐시백 1[0-9]%"
-        ]
+        ],
+        "shown_max_lines": 1
       }
     },
     {
@@ -820,7 +828,8 @@
         "next_first": "캐시백",
         "regex_all": [
           "캐시백 1[0-9]%"
-        ]
+        ],
+        "shown_max_lines": 1
       }
     },
     {
@@ -849,7 +858,8 @@
         "next_first": "캐시백",
         "regex_all": [
           "캐시백 1[0-9]%"
-        ]
+        ],
+        "shown_max_lines": 1
       }
     }
   ]

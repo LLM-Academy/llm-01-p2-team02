@@ -157,7 +157,8 @@ Deno.serve(async (req) => {
   // 6. 대화 저장 (질문 원문과 답만. 위치·앱 정보는 저장하지 않는다)
   const { error: saveError } = await db.from("chat_messages").insert([
     { user_id: userId, role: "user", content: message, conversation_id: conversationId },
-    { user_id: userId, role: "assistant", content: answer, conversation_id: conversationId },
+    // 기록에는 답 전체를 남긴다(다음 질문에서 "첫 번째 가게"처럼 가리켜도 알아듣게). 화면에는 answer(첫 줄)만 보낸다
+    { user_id: userId, role: "assistant", content: result.fullAnswer, conversation_id: conversationId },
   ]);
   if (saveError) console.error("대화 저장 실패", saveError.message);
 

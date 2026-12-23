@@ -53,6 +53,16 @@ export function splitListLines(answer: string): string {
   return out;
 }
 
+/** 지도·카드로 보여 주는 답(가게 추천·코스)을 만드는 도구 */
+const MAP_TOOLS = new Set(["plan_course", "recommend_alternative_merchants", "recommend_near_place", "recommend_for_me", "find_nearby_merchants"]);
+
+/** 답의 첫 줄(목록이 아닌 첫 문장 줄). 없으면 답 전체 */
+export function headlineOf(answer: string): string {
+  const lines = answer.split("\n").map((l) => l.trim()).filter(Boolean);
+  const head = lines.find((l) => !/^(·|-|•|\d+\.)\s?/.test(l));
+  return head ?? answer;
+}
+
 /** 최종 답(JSON)을 읽는다. 중간에 잘려 JSON 이 깨졌으면 null */
 export function readAnswer(text: string, asked: string[]): { answer: string; next: string[] } | null {
   try {
@@ -110,7 +120,10 @@ export interface AnswerInput {
 }
 
 export interface AnswerResult {
+  /** 사용자에게 보여 줄 글. 가게 추천·코스 답이면 첫 줄 한 줄만(그 아래는 앱이 지도·카드로 보여 준다) */
   answer: string;
+  /** 모델이 쓴 답 전체. 대화 기록(다음 질문의 맥락)과 채점에 쓴다 */
+  fullAnswer: string;
   nextQuestions: string[];
   places: PlaceCard[];
   /** 코스를 짰으면 순서대로(앱이 지도에 이동 선을 그린다). 아니면 null */
@@ -245,8 +258,15 @@ export async function answerQuestion(input: AnswerInput): Promise<AnswerResult> 
     ? courseCard.stops.map((s) => places.get(s.place_id)).filter((p): p is PlaceCard => Boolean(p))
     : cards;
 
+  // 가게 추천·코스 답은 첫 줄(예: "용문역 근처 약속 코스를 추천해 드릴게요.")만 보여 준다.
+  // 가게마다의 이유·요율 목록은 앱이 지도와 카드로 보여 주므로 글로 되풀이하지 않는다.
+  // 계산을 한 답(estimate_cashback)은 글이 답 자체라 그대로 둔다.
+  const mapAnswer = placeCards.length > 0 &&
+    toolCalls.some((t) => MAP_TOOLS.has(t.name)) && !toolCalls.some((t) => t.name === "estimate_cashback");
+  const shown = mapAnswer ? headlineOf(answer) : answer;
+
   return {
-    answer, nextQuestions, places: placeCards, course: courseCard, evidence, toolCalls,
+    answer: shown, fullAnswer: answer, nextQuestions, places: placeCards, course: courseCard, evidence, toolCalls,
     stopReason: final.stop_reason ?? null, formatOk, model, usage,
     ...(formatOk ? {} : { rawText: text.slice(0, 500) }),
   };

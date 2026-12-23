@@ -148,9 +148,9 @@ export function rememberReply(conv: string, q: string, ai: AiReply): void {
     localStorage.setItem(REPLY_KEY, JSON.stringify(L));
   } catch { /* 못 남겨도 지금 화면에는 그대로예요 */ }
 }
-/** 같은 채팅창·같은 질문·같은 답이면 남겨 둔 답(지도 포함)을 돌려줘요 */
-export function recallReply(conv: string, q: string, answer: string): AiReply | null {
-  const hit = [...readReplies()].reverse().find((x) => x.c === conv && x.q === q && x.ai.answer === answer);
+/** 같은 채팅창·같은 질문이면 남겨 둔 답(지도 포함)을 돌려줘요. 서버 기록은 답 전체라 화면 글(첫 줄)과 달라서 질문으로 찾아요 */
+export function recallReply(conv: string, q: string): AiReply | null {
+  const hit = [...readReplies()].reverse().find((x) => x.c === conv && x.q === q);
   if (!hit) return null;
   hit.ai.places.forEach((p) => LIVE.set(p.id, p)); // 카드를 누르면 가게 시트가 열리게
   return hit.ai;
