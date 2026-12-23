@@ -651,7 +651,8 @@ export function createTools(ctx: ToolContext) {
           distance_from_prev_m: s.distance_from_prev_m, est_amount_krw: s.est_amount_krw, amount_basis: s.amount_basis,
           cashback_rate_percent: s.cashback_rate_percent, est_cashback_krw: s.est_cashback_krw, reasons: s.reasons,
         })),
-        skipped: plan.skipped,
+        // 사용자가 직접 말한 장소를 못 찾았을 때만 알린다(결제 내역으로 정한 장소가 빠진 것은 말하지 않게)
+        skipped: plan.stops_from === "user" ? plan.skipped : [],
         total_amount_krw: plan.total_amount_krw,
         total_cashback_krw: plan.total_cashback_krw,
         remaining_limit_krw: plan.remaining_limit_krw,

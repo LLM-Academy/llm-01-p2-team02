@@ -127,6 +127,35 @@ export async function fetchPast(): Promise<PastConv[]> {
   return [...byId.values()].sort((a, b) => Date.parse(b.end) - Date.parse(a.end));
 }
 
+/**
+ * 받은 답 전체(가게·코스 포함)를 이 기기에 7일 동안 남겨 둬요.
+ * 서버는 대화를 글로만 저장해서, 기록 탭에서 지난 대화를 열면 지도가 비어 있었어요. 그때 여기서 꺼내 써요.
+ */
+const REPLY_KEY = "chaenggyeosyu.aiReplies";
+const REPLY_MAX = 60;
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+type CachedReply = { c: string; q: string; ai: AiReply; at: number };
+function readReplies(): CachedReply[] {
+  try {
+    const L = JSON.parse(localStorage.getItem(REPLY_KEY) || "[]") as CachedReply[];
+    return Array.isArray(L) ? L.filter((x) => x && Date.now() - x.at < WEEK_MS) : [];
+  } catch { return []; }
+}
+export function rememberReply(conv: string, q: string, ai: AiReply): void {
+  if (!conv || (!ai.places.length && !ai.course)) return; // 지도가 없는 답은 글만으로 충분해요
+  try {
+    const L = [...readReplies(), { c: conv, q, ai: { ...ai, next: undefined, noLoc: undefined }, at: Date.now() }].slice(-REPLY_MAX);
+    localStorage.setItem(REPLY_KEY, JSON.stringify(L));
+  } catch { /* 못 남겨도 지금 화면에는 그대로예요 */ }
+}
+/** 같은 채팅창·같은 질문·같은 답이면 남겨 둔 답(지도 포함)을 돌려줘요 */
+export function recallReply(conv: string, q: string, answer: string): AiReply | null {
+  const hit = [...readReplies()].reverse().find((x) => x.c === conv && x.q === q && x.ai.answer === answer);
+  if (!hit) return null;
+  hit.ai.places.forEach((p) => LIVE.set(p.id, p)); // 카드를 누르면 가게 시트가 열리게
+  return hit.ai;
+}
+
 /** 추천 질문: label 은 버튼 글, message 는 눌렀을 때 보내는 질문 */
 export interface Suggestion { label: string; message: string }
 /** 추천 질문을 서버에서 받아 와요(소비 내역·사용자 유형·위치·시간대에 맞춰 골라 줘요. 위치 권한은 새로 묻지 않아요). 못 받으면 null */
