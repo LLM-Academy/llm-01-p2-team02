@@ -507,7 +507,6 @@ button.mchip{border:0;cursor:pointer;gap:2px}
 .mapgo.course-go{width:100%;margin:10px 0 8px}
 .mtabs{display:flex;gap:4px;padding:4px;margin:0 0 8px;border-radius:12px;background:#F2F4F6}.mtabs button{flex:1;display:flex;align-items:center;justify-content:center;min-height:40px;border:0;border-radius:9px;background:transparent;font:inherit;font-size:14px;font-weight:600;color:#4E5968;cursor:pointer}.mtabs button.on{background:#fff;color:#191F28;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .msum{margin:0 0 8px;min-height:22px;font-size:13px;color:#4E5968}.msum b{font-size:18px;color:#191F28}
-.mloc-t{display:flex;align-items:center;gap:8px;font-size:13px;color:#4E5968}.mloc-t input{width:18px;height:18px;accent-color:#FF6B00}
 .lnk{border:0;background:none;color:#FF6B00;font-weight:600;padding:0;cursor:pointer}
 .kpin.me{background:#3182F6}
 .kpin.start{background:#191F28;cursor:default}

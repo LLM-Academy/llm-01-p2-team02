@@ -4,13 +4,12 @@
  * AI 비서 서버(Supabase Edge Function `assistant`) 연결.
  * - 답·숫자·가맹점은 서버의 Claude 가 DB 도구(소비 분석 spending_analysis, 대체 가맹점, 캐시백 규칙)로 만들어요.
  * - 서버는 내 실제 결제 내역이 없으면 원본 더미 데이터(hangyeol_transactions)를 그대로 분석해요. 복사하지 않아요.
- * - 위치는 서버에 저장하지 않아요. '시연용 고정 위치'가 켜져 있거나 위치 권한을 이미 허용했을 때만 보내요(새로 묻지 않음).
+ * - 위치는 서버에 저장하지 않아요. 위치 권한을 이미 허용했을 때만 보내요(가까운 곳을 물을 때만 새로 물어요).
  * - 실패하면 이유(err)를 돌려줘요 → 화면은 이유와 함께 앱 안 기본 안내를 보여 줘요.
  */
 import { U2C, UPN, type Place, type UpKey } from "@/data/mockup";
 import { LIVE } from "@/lib/merchantsApi";
 import { getSupabase } from "@/lib/supabase";
-import { FIXED_KEY, FIXED_LOCATION } from "@/lib/useLocation";
 
 /** 서버가 돌려주는 가게 카드 */
 export interface PlaceCard {
@@ -64,7 +63,6 @@ const NEAR = /주변|근처|가까운|가까이|여기서|내 위치/;
 /** 평소에는 권한을 새로 묻지 않고, 가까운 곳을 물었을 때(near)만 위치 권한을 물어요 */
 async function findLocation(near: boolean): Promise<{ lat: number; lng: number } | null> {
   if (typeof window === "undefined") return null;
-  if (localStorage.getItem(FIXED_KEY) === "1") return { lat: FIXED_LOCATION.lat, lng: FIXED_LOCATION.lng };
   try {
     const perm = await navigator.permissions?.query({ name: "geolocation" as PermissionName });
     if (perm?.state !== "granted" && !(near && perm?.state !== "denied")) return null;
