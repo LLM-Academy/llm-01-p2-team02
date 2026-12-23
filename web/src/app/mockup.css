@@ -332,7 +332,7 @@ body{background:#E8EBEE;color:#191F28;font:15px/1.5 var(--font);-webkit-font-smo
 @keyframes blink{0%,100%{opacity:.3}50%{opacity:1}}
 .sug{display:flex;flex-wrap:wrap;gap:6px}
 .sug small{flex-basis:100%;font-size:13px}
-.sug button{height:36px;padding:0 12px;border-radius:18px;border:1px solid #E5E8EB;background:#fff;font-size:14px;color:#333D4B;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.sug button{min-height:36px;padding:7px 12px;border-radius:18px;border:1px solid #E5E8EB;background:#fff;font-size:14px;line-height:1.4;color:#333D4B;white-space:normal;word-break:keep-all;text-align:left;max-width:100%}
 .keep{font-size:12px;text-align:center}
 .cin{flex:none;display:flex;align-items:center;gap:8px;padding:8px 12px 34px 16px;border-top:1px solid #F2F4F6;background:#fff}
 .cin input{flex:1;height:44px;padding:0 16px;border-radius:22px;border:0;background:#F4F5F7;font-size:16px;outline:0}

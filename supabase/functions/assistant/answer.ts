@@ -53,20 +53,18 @@ export function splitListLines(answer: string): string {
   return out;
 }
 
-/** 가게 이름에서 지점명(…점)을 뺀 짧은 이름 */
-const shortName = (n: string) => n.replace(/\s*[가-힣A-Za-z0-9]+점$/, "").trim() || n;
 /** 이어질 질문이 비었을 때 쓰는 기본 질문. 코스면 코스에 이어지게 */
 export function defaultNext(cards: PlaceCard[], isCourse: boolean): string[] {
   const won = (c: PlaceCard) => (c.category_key === "cafe" ? "1만 원" : "3만 원");
   const first = cards[0], last = cards[cards.length - 1];
-  const L = [`${shortName(first.name)}에서 ${won(first)} 쓰면 캐시백 얼마야?`];
+  const L = [`${first.name} ${won(first)} 쓰면 캐시백은?`];
   if (isCourse) {
     L.push("카페 빼고 점심·저녁만 짜 줘");
-    if (last !== first) L.push(`${shortName(last.name)}에서 ${won(last)} 쓰면 캐시백 얼마야?`);
+    if (last !== first) L.push(`${last.name} ${won(last)} 쓰면 캐시백은?`);
   } else if (cards[1]) {
-    L.push(`${shortName(cards[1].name)}에서 ${won(cards[1])} 쓰면 캐시백 얼마야?`);
+    L.push(`${cards[1].name} ${won(cards[1])} 쓰면 캐시백은?`);
   }
-  return L.filter((q) => q.length <= 40);
+  return L;
 }
 
 /** 지도·카드로 보여 주는 답(가게 추천·코스)을 만드는 도구 */
@@ -89,7 +87,7 @@ export function readAnswer(text: string, asked: string[]): { answer: string; nex
     // 답에 없는 영어 소문자 낱말이 섞인 질문은 뺀다(예: "카페만 more 추천해 줘". 가게 이름의 영어는 답에 있어서 남는다)
     const strayEnglish = (q: string) => (q.match(/[a-z]{2,}/g) ?? []).some((w) => !out.answer.toLowerCase().includes(w));
     for (const q of out.next_questions.map((s) => s.trim())) {
-      if (!q || q.length > 40 || seen.has(key(q)) || next.length >= NEXT_MAX || strayEnglish(q)) continue;
+      if (!q || q.length > 60 || seen.has(key(q)) || next.length >= NEXT_MAX || strayEnglish(q)) continue;
       seen.add(key(q));
       next.push(q);
     }
