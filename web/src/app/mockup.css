@@ -112,12 +112,20 @@ body{background:#E8EBEE;color:#191F28;font:15px/1.5 var(--font);-webkit-font-smo
 .mrow{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 0;cursor:pointer}
 .mrow .f1 b,.tx .f1 b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mrow .f1 small,.tx .f1 small{display:block;font-size:13px;color:#8B95A1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow .f1 small{white-space:normal;word-break:keep-all;text-wrap:balance;line-height:1.4}
 .mrow .why{display:block;font-size:12px;color:#6B7684;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mrow .rate{font-size:14px;font-weight:700;color:#FF6B00;white-space:nowrap}
+.mrow .rate{flex:none;font-size:15px;font-weight:700;line-height:1.25;color:#FF6B00;white-space:nowrap;text-align:right}
+.mrow .rate small{display:block;font-size:11px;font-weight:500;color:#8B95A1}
 .mrow.sel{background:#FFF8F3;margin:0 -20px;padding:10px 20px}
-.sv{width:40px;height:40px;color:#B0B8C1;margin-right:-8px}
-.sv.on{color:#191F28}
-.sv.on svg path{fill:#191F28}
+/* 저장 버튼: 가게 줄 어디서나 같은 모양. 저장하면 주황으로 채워요 */
+.sv{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:48px;height:48px;border-radius:12px;background:#F2F4F6;color:#4E5968}
+.sv small{font-size:11px;font-weight:600;line-height:1;letter-spacing:0;color:inherit}
+.sv:active{background:#E5E8EB}
+.sv.on{background:#FFF2E8;color:#E85D00}
+.sv.on svg path,.btn.svon svg path{fill:currentColor}
+/* 가게 줄의 저장 버튼: 배경 없이 아이콘과 글자만. 누르는 넓이(48px)는 그대로 */
+.mrow .sv,.mrow .sv.on,.mrow .sv:active{margin-right:-10px;background:none}
+.mrow .sv:active{opacity:.55}
 .lst.pad{padding:0 20px}
 .kv{display:flex;flex-direction:column}
 .kv>div{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;border-bottom:1px solid #F2F4F6}
@@ -283,7 +291,7 @@ body{background:#E8EBEE;color:#191F28;font:15px/1.5 var(--font);-webkit-font-smo
 .alt{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:12px 14px;border-radius:14px;border:1px solid #E5E8EB;background:#fff;text-align:left}
 .alt .no{flex:none;width:26px;height:26px;border-radius:50%;background:#F2F4F6;color:#6B7684;display:grid;place-items:center;font-size:13px;font-weight:700}
 .alt .f1 b{display:block;font-size:15px;font-weight:600}
-.alt .f1 small{display:block;font-size:13px;color:#8B95A1}
+.alt .f1 small{display:block;font-size:13px;color:#8B95A1;word-break:keep-all;text-wrap:balance}
 .alt .ae{text-align:right}
 .alt .ae small{display:block;font-size:11px;color:#8B95A1}
 .alt .ae b{font-size:15px;font-weight:700}
@@ -450,19 +458,31 @@ body{background:#E8EBEE;color:#191F28;font:15px/1.5 var(--font);-webkit-font-smo
 .appic{position:relative;display:block;flex:none;overflow:hidden}
 .appic img{position:absolute;left:-6.8%;top:-8.2%;width:113.6%;height:113.6%;max-width:none;display:block}
 .bd.home{padding-top:6px}
+.screen .bd:not(.chat){padding-bottom:76px} /* 아래 여백: 끝까지 내리면 마지막 줄이 AI 버튼에 가리지 않게 */
 .bd.home .foot{padding-bottom:96px}
-.fab{position:absolute;right:16px;bottom:100px;z-index:6;width:58px;height:58px;border-radius:50%;background:#FF6B00;color:#fff;display:grid;place-items:center;box-shadow:0 8px 20px rgba(255,107,0,.32),0 2px 6px rgba(0,0,0,.12)}
+/* AI 버튼이 움직일 수 있는 칸: 위 제목 줄과 아래 메뉴는 못 가려요 */
+.fabz{position:absolute;inset:108px 16px 112px;z-index:6;pointer-events:none}
+.fab{position:absolute;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab;transition:transform .15s,box-shadow .15s;width:58px;height:58px;border-radius:50%;background:#FF6B00;color:#fff;display:grid;place-items:center;box-shadow:0 8px 20px rgba(255,107,0,.32),0 2px 6px rgba(0,0,0,.12)}
 .fab:active{transform:scale(.96)}
+.fab.drag{transform:scale(1.1);cursor:grabbing;box-shadow:0 14px 30px rgba(255,107,0,.4),0 4px 10px rgba(0,0,0,.16)}
 .cin{padding:8px 12px 8px 16px}
-.altw{border-radius:14px}
+.altw{border-radius:14px;border:1px solid #E5E8EB;background:#fff}
 .altw.on{border:1.5px solid #FF6B00;background:#FFF8F3}
-.altw.on .alt{border:0;background:transparent}
+.altw .alt,.altw.on .alt{flex:1;min-width:0;border:0;background:transparent}
+.altr{display:flex;align-items:center;padding-right:12px}
+.altw.on .sv:not(.on){background:#fff}
 .mapgo{display:flex;align-items:center;justify-content:center;gap:6px;width:calc(100% - 28px);height:44px;margin:0 14px 14px;border-radius:10px;border:1px solid #E5E8EB;background:#fff;font-size:15px;font-weight:600;color:#191F28}
 .mapgo small{margin-left:4px;padding:2px 6px;border-radius:5px;background:#FEE500;color:#191919;font-size:11px;font-weight:700}
 .acts.mer button{min-height:56px;padding:8px 12px}
 .acts.mer span{display:flex;flex-direction:column;gap:1px}
 .acts.mer small{font-size:12px;font-weight:500;color:#8B95A1}
 .acts.mer em{flex:none;font-style:normal;font-size:13px;font-weight:700;color:#FF6B00}
+.acts.mer em{text-align:right;line-height:1.25}.acts.mer em small{display:block;font-size:11px}
+.merw{display:flex;align-items:center;padding-right:6px;border-radius:12px;background:#fff;border:1px solid #E5E8EB}
+.acts.mer .merb{flex:1;min-width:0;gap:8px;padding:8px 10px 8px 12px;border:0;background:none}
+.acts.mer .sv{flex-direction:column;justify-content:center;gap:2px;min-height:0;padding:0;border:0;border-radius:10px;background:#F2F4F6;color:#4E5968}
+.acts.mer .sv.on{background:#FFF2E8;color:#E85D00}
+.acts.mer .sv svg{color:inherit}.acts.mer .sv small{font-size:11px;font-weight:600;color:inherit}
 .bc-r{margin-top:2px;font-size:12px;color:#B0B8C1}
 #tst.nv{display:flex;align-items:center;gap:10px;text-align:left}
 #tst .nvm{flex:none;width:30px;height:30px;border-radius:8px;background:#FEE500;display:grid;place-items:center}
@@ -504,11 +524,12 @@ a.mapgo,a.btn{text-decoration:none}
 .mpick h3{margin:0}
 button.mchip{border:0;cursor:pointer;gap:2px}
 .mloc{margin:12px 0 4px}.mloc .kmapw{margin:0 0 10px}.mloc-r .mapgo{width:100%;margin:8px 0 0}
+.mapgo.course-go{width:100%;margin:10px 0 8px}
 .mtabs{display:flex;gap:4px;padding:4px;margin:0 0 8px;border-radius:12px;background:#F2F4F6}.mtabs button{flex:1;display:flex;align-items:center;justify-content:center;min-height:40px;border:0;border-radius:9px;background:transparent;font:inherit;font-size:14px;font-weight:600;color:#4E5968;cursor:pointer}.mtabs button.on{background:#fff;color:#191F28;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .msum{margin:0 0 8px;min-height:22px;font-size:13px;color:#4E5968}.msum b{font-size:18px;color:#191F28}
-
 .lnk{border:0;background:none;color:#FF6B00;font-weight:600;padding:0;cursor:pointer}
 .kpin.me{background:#3182F6}
+.kpin.start{background:#191F28;cursor:default}
 .basesw{display:flex;gap:6px;padding:4px;margin:0 0 12px;border-radius:12px;background:#F2F4F6}
 .basesw button{flex:1;height:38px;border:0;border-radius:9px;background:none;font-size:14px;font-weight:600;color:#6B7684;cursor:pointer;text-align:center}
 .basesw button.on{background:#fff;color:#191F28;box-shadow:0 1px 3px rgba(0,0,0,.12)}
@@ -543,7 +564,7 @@ button.mchip{border:0;cursor:pointer;gap:2px}
   .tb{height:calc(62px + env(safe-area-inset-bottom));padding-bottom:calc(4px + env(safe-area-inset-bottom))}
   .cta{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
   .sheet{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
-  .fab{bottom:calc(78px + env(safe-area-inset-bottom))}
+  .fabz{top:calc(max(8px,env(safe-area-inset-top)) + 60px);bottom:calc(92px + env(safe-area-inset-bottom))}
   #tst{bottom:calc(84px + env(safe-area-inset-bottom))}
 }
 

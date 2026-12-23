@@ -13,12 +13,27 @@ export interface FoundPlace {
   lng: number;
 }
 
+/**
+ * 카카오가 하루 한도 초과(HTTP 429 등)로 막히면 10분 동안 부르지 않는다.
+ * 막힌 동안 질문마다 요청을 보내 기다리지 않게 하고, 한도를 더 쓰지 않게 한다.
+ */
+const KAKAO_PAUSE_MS = 10 * 60 * 1000;
+let kakaoPausedUntil = 0;
+export const kakaoPaused = () => Date.now() < kakaoPausedUntil;
+function noteKakaoStatus(status: number): void {
+  if (status === 429 || status === 401 || status === 403) {
+    if (!kakaoPaused()) console.error(`카카오 요청 막힘(HTTP ${status}) → ${KAKAO_PAUSE_MS / 60000}분 동안 쉼`);
+    kakaoPausedUntil = Date.now() + KAKAO_PAUSE_MS;
+  }
+}
+
 const DAEJEON = { lat: 36.3504, lng: 127.3845 }; // 대전시청. 검색을 대전 쪽으로 기울인다
 
 /** 대전 안의 장소만 최대 3곳. 키가 없으면 null, 결과가 없으면 [] */
 export async function searchPlace(query: string): Promise<FoundPlace[] | null> {
   const key = Deno.env.get("KAKAO_REST_API_KEY");
   if (!key) return null;
+  if (kakaoPaused()) throw new Error("카카오 장소 검색 쉬는 중(한도 초과)");
   const q = query.includes("대전") ? query : `대전 ${query}`;
   const url = new URL("https://dapi.kakao.com/v2/local/search/keyword.json");
   url.searchParams.set("query", q);
@@ -27,7 +42,10 @@ export async function searchPlace(query: string): Promise<FoundPlace[] | null> {
   url.searchParams.set("radius", "20000");
   url.searchParams.set("size", "10");
   const res = await fetch(url, { headers: { Authorization: `KakaoAK ${key}` }, signal: AbortSignal.timeout(5000) });
-  if (!res.ok) throw new Error(`카카오 장소 검색 실패: HTTP ${res.status}`);
+  if (!res.ok) {
+    noteKakaoStatus(res.status);
+    throw new Error(`카카오 장소 검색 실패: HTTP ${res.status}`);
+  }
   const body = await res.json() as { documents?: Record<string, string>[] };
   return (body.documents ?? [])
     .filter((d) => (d.address_name ?? "").startsWith("대전"))
@@ -60,6 +78,7 @@ export async function kakaoFoodCategory(name: string, at: { lat: number; lng: nu
   if (!key) return null;
   const memoKey = `${name}|${at?.lat?.toFixed(4) ?? ""}`;
   if (categoryMemo.has(memoKey)) return categoryMemo.get(memoKey)!;
+  if (kakaoPaused()) return null;
   const p = new URLSearchParams({ query: name, category_group_code: "FD6", size: "5" });
   if (at) { p.set("x", String(at.lng)); p.set("y", String(at.lat)); p.set("radius", "500"); }
   else { p.set("x", "127.3845"); p.set("y", "36.3504"); p.set("radius", "20000"); }
@@ -67,7 +86,7 @@ export async function kakaoFoodCategory(name: string, at: { lat: number; lng: nu
     const res = await fetch(`https://dapi.kakao.com/v2/local/search/keyword.json?${p}`, {
       headers: { Authorization: `KakaoAK ${key}` }, signal: AbortSignal.timeout(1500),
     });
-    if (!res.ok) return null;
+    if (!res.ok) { noteKakaoStatus(res.status); return null; }
     const j = await res.json();
     const me = squash(name);
     // deno-lint-ignore no-explicit-any

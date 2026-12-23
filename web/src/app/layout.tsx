@@ -1,7 +1,10 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
+import { Suspense } from "react";
 import "./globals.css";
 import "./mockup.css";
 import { AppProvider } from "@/lib/appState";
+import { ChatFab } from "@/components/ChatFab";
 import { Overlays } from "@/components/Sheet";
 
 const title = "챙겼슈?";
@@ -20,6 +23,9 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#FFFFFF", interactiveWidget: "resizes-content" };
 
+// Microsoft Clarity 프로젝트 ID. 값이 없으면(로컬 개발 등) Clarity를 켜지 않아요
+const clarityId = process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ko">
@@ -32,10 +38,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <main className="stage">
             <div className="device">
               <div className="dvb">{children}</div>
+              {/* 지금 주소를 읽는 버튼이라, 혜택 비교처럼 주소가 그때그때 다른 화면에서는 Suspense가 필요해요 */}
+              <Suspense><ChatFab /></Suspense>
               <Overlays />
             </div>
           </main>
         </AppProvider>
+        {clarityId && (
+          <Script id="ms-clarity" strategy="afterInteractive">
+            {`(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script",${JSON.stringify(clarityId)});`}
+          </Script>
+        )}
       </body>
     </html>
   );

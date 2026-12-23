@@ -13,7 +13,7 @@ import { useApp, type AppState } from "@/lib/appState";
 import { Empty, Note } from "@/components/AppFrame";
 import { AppIcon, Icon, MapMark } from "@/components/Icon";
 import { openOutside, promptInstall, useInstall, type InstallEnv } from "@/lib/install";
-import { MerchantRow, TxRow, useOpenTx } from "@/components/parts";
+import { MerchantRow, placeKey, TxRow, useOpenTx, useSave } from "@/components/parts";
 
 /** 시트 껍데기: 손잡이, 제목, 닫기, 본문, 아래 버튼 */
 export function SheetShell({ title, children, foot }: { title: ReactNode; children: ReactNode; foot?: ReactNode }) {
@@ -88,8 +88,11 @@ function merById(S: AppState, id: string): Place | null {
   const tx = S.tx.find((t) => t.id === tid), a = tx && LIVE.get(mid);
   return a && tx ? { ...a, id, why: a.live ? `${a.t} 업종 · ${distLabel(a)}` : `${tx.n}에서 ${dist(a.d)} 거리, ${a.t} 업종`, amt: tx.a } : null;
 }
-/** 저장은 가게 번호로 해요. 혜택 비교에서 연 가게("a:결제id:가게id")도 가게id로 저장해야 저장한 가맹점 목록에서 찾을 수 있어요 */
-const placeKey = (id: string) => (id.startsWith("a:") ? id.split(":")[2] || id : id);
+/** 가게 정보 시트 아래쪽의 저장 버튼 */
+function SaveFoot({ id }: { id: string }) {
+  const { on, toggle } = useSave(id);
+  return <button className={`btn ${on ? "o svon" : "sec"}`} aria-pressed={on} onClick={toggle}><Icon n="bookmark" s={20} />{on ? "저장됨" : "저장"}</button>;
+}
 
 function SheetBody() {
   const app = useApp();
@@ -129,14 +132,14 @@ function SheetBody() {
     case "merchant": {
       const m0 = merById(S, b);
       if (!m0) return <SheetShell title="가게 정보"><Empty ic="store" t="가게 정보를 찾을 수 없어요" d="추천 목록을 다시 불러온 뒤 눌러 주세요." /></SheetShell>;
-      const m = m0, key = placeKey(m.id), sv = S.saved.includes(key), amt = m.amt || 20000, r = placeRate(m, S.utype), more = cashback(amt, r) - cashback(amt, placeRate({}, S.utype));
+      const m = m0, amt = m.amt || 20000, r = placeRate(m, S.utype), more = cashback(amt, r) - cashback(amt, placeRate({}, S.utype));
       const share = async () => {
         const msg = await shareOut(m.n, `${m.n} (${m.t})\n온통대전으로 내면 캐시백 ${r}%${m.good ? " · 착한가격업소" : ""}${m.addr ? `\n${m.addr}` : ""}`,
           m.lat != null && m.lng != null ? kakaoMarkerUrl(m.n, m.lat, m.lng) : kakaoSearchUrl(m.n, m.addr));
         if (msg) showToast(msg);
       };
       return <SheetShell title={m.n} foot={<>
-        <button className="btn sec" onClick={() => { set((d) => { d.saved = sv ? d.saved.filter((x) => x !== key) : [...d.saved, key]; }); showToast(sv ? "저장을 해제했어요" : "저장한 가맹점에 담았어요"); }}>{sv ? "저장 해제" : "저장"}</button>
+        <SaveFoot id={m.id} />
         <button className="btn sec" onClick={share}><Icon n="share" s={20} />공유</button>
         <PlaceLink className="btn pri" name={m.n} addr={m.addr} lat={m.lat} lng={m.lng} dong={m.dong} onOpen={() => naver(m.n, false)}><Icon n="map" s={20} />지도 보기</PlaceLink></>}>
         <div className="md-top"><span className="ico ico-l"><Icon n={merIc(m)} s={24} /></span><div className="f1"><b>{kindLabel(m)} · {distLabel(m)}</b><small className="t3">{m.addr ?? `대전 ${S.region}`}</small></div></div>
@@ -150,8 +153,8 @@ function SheetBody() {
     case "saved": {
       const L = [...new Set(S.saved.map(placeKey))].map((id) => LIVE.get(id)).filter((m): m is Place => !!m);
       return <SheetShell title={<>저장한 가맹점 <span className="t3 num">{L.length}</span></>}>
-        {L.length ? <div className="lst">{L.map((m) => <MerchantRow key={m.id} m={m} save />)}</div>
-          : <Empty ic="bookmark" t="저장한 가맹점이 없어요" d="AI 비서가 추천한 가게에서 저장 버튼을 눌러 보세요." btn="AI 비서에게 추천받기" onClick={() => ask("내 주변 캐시백 높은 가게 알려줘.")} />}</SheetShell>;
+        {L.length ? <div className="lst">{L.map((m) => <MerchantRow key={m.id} m={m} />)}</div>
+          : <Empty ic="bookmark" t="저장한 가맹점이 없어요" d="가게 이름 옆의 저장 버튼을 누르면 여기에 모여요." btn="AI 비서에게 추천받기" onClick={() => ask("내 주변 캐시백 높은 가게 알려줘.")} />}</SheetShell>;
     }
     case "rules":
     {
@@ -160,7 +163,7 @@ function SheetBody() {
         <Rule t={`기본 캐시백 ${b0}%`}>온통대전 가맹점에서 온통대전으로 결제하면 결제 금액의 {b0}%를 돌려받아요({ut} 기준).</Rule>
         <Rule t={`착한가격업소 ${R.good}%`}>가격이 착한 가게로 지정된 곳이에요. 우대는 겹치지 않고 가장 높은 비율 하나만 적용돼요.</Rule>
         <Rule t={`복지대상자 ${R.base["복지대상자"]}%`}>온통대전에 추가 캐시백을 신청해야 받을 수 있어요.</Rule>
-        <Rule t={`배달앱 주문 ${R.delivery}%`}>땡겨요 같은 배달앱에서 온통대전으로 주문하면 적용돼요.</Rule>
+        <Rule t={`땡겨요 주문 ${R.delivery}%`}>대전 공공배달앱 땡겨요에서 온통대전으로 주문하면 적용돼요. 다른 배달앱은 온통대전으로 결제할 수 없어요.</Rule>
         <Rule t={`월 혜택 적용 한도 ${won(R.monthlyLimit)}`}>한 달 동안 캐시백이 붙는 결제 금액의 한도예요. 한도를 넘은 결제에는 캐시백이 붙지 않아요.</Rule>
         <Rule t="실제 캐시백과 예상 캐시백">실제 캐시백은 이미 받은 돈, 예상 캐시백은 &apos;그때 가맹점에서 온통대전으로 냈다면&apos; 받았을 돈이에요. 예상 금액은 지급되지 않아요.</Rule>
         <Rule t={`한 달에 최대 ${won(mx)}`}>한도를 모두 {g0}%로 썼을 때의 금액이에요.</Rule>
@@ -182,7 +185,7 @@ function SheetBody() {
       const x = S.tx.find((z) => z.id === b)!, r = rateOn(ruleOn(ymdOf(x.y, x.m, x.d)), S.utype, x.good, !!x.app), got = x.cbr ?? 0;
       return <SheetShell title={got ? "이미 캐시백을 받은 결제예요" : "온통대전으로 낸 결제예요"} foot={<button className="btn pri" onClick={closeSheet}>확인</button>}>
         <div className="paid" style={{ marginTop: 4 }}><div className="paid-r"><span className="ico"><Icon n={CAT[x.c].ic} s={20} /></span><div className="f1"><b>{x.n}</b><small>{x.m}월 {x.d}일 {x.h} · 온통대전</small></div><b className="num">{won(x.a)}</b></div>
-          <div className="paid-b"><span className="t2">받은 캐시백</span><b className="num g">{won(got)}</b>{got > 0 && <span className="tag g">{x.good ? "착한가격 " : x.app ? "배달 " : ""}{r}%</span>}</div></div>
+          <div className="paid-b"><span className="t2">받은 캐시백</span><b className="num g">{won(got)}</b>{got > 0 && <span className="tag g">{x.good ? "착한가격 " : x.app ? `${x.app} 주문 ` : ""}{r}%</span>}</div></div>
         <Note ic="checkc">{got ? "이 결제는 이미 혜택을 챙겼어요. 비교할 필요가 없어요." : "월 한도를 다 썼거나 캐시백이 없던 기간의 결제예요."}</Note></SheetShell>;
     }
     case "txna": {
@@ -229,8 +232,9 @@ function SheetBody() {
     case "security":
       return <SheetShell title="개인정보 및 보안">
         <Rule t="결제 내역">내 결제 내역은 나만 볼 수 있어요.</Rule>
-        <Rule t="내 위치">가까운 가맹점을 찾을 때만 쓰고 저장하지 않아요.</Rule>
-        <Rule t="AI 비서 대화">답을 만들 때 질문과 결제 요약이 AI 서버로 전달돼요. 대화는 작성 시점부터 7일이 지나면 자동으로 지워져요.</Rule></SheetShell>;
+        <Rule t="내 위치">가까운 가맹점과 가는 길을 찾을 때만 쓰고 저장하지 않아요. 길을 찾을 때는 출발·도착 위치를 TMAP에 보내요.</Rule>
+        <Rule t="AI 비서 대화">답을 만들 때 질문과 결제 요약이 AI 서버로 전달돼요. 대화는 작성 시점부터 7일이 지나면 자동으로 지워져요.</Rule>
+        {process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID && <Rule t="앱 사용 기록">어떤 화면을 보고 어디를 누르는지 Microsoft Clarity로 모아서 앱을 고치는 데 써요. AI 비서와 나눈 대화 글은 가리고 모아요.</Rule>}</SheetShell>;
     case "guide":
       return <SheetShell title="서비스 이용 안내">
         <Rule t="챙겼슈?는 무료예요">공공·지역화폐 사업 예산으로 운영하는 것으로 가정했어요.</Rule>

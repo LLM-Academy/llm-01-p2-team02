@@ -19,8 +19,24 @@ export interface PlaceCard {
   map_url: string; lat?: number | null; lng?: number | null;
 }
 export interface Evidence { tool: string; summary: string }
+/** 코스(데이트·나들이): 지도에 출발점과 장소를 순서대로 잇고, 장소마다 예상 캐시백을 보여 줘요 */
+export interface CourseStop { order: number; slot: string; placeId: string; distance: number; amount: number; rate: number; cashback: number }
+export interface Course { start: { name: string; lat: number; lng: number }; stops: CourseStop[]; totalAmount: number; totalCashback: number; remaining: number | null }
+interface CourseCard {
+  start: { name: string; lat: number; lng: number };
+  stops: { order: number; slot: string; place_id: number; distance_from_prev_m: number; est_amount_krw: number; cashback_rate_percent: number; est_cashback_krw: number }[];
+  total_amount_krw: number; total_cashback_krw: number; remaining_limit_krw: number | null;
+}
+function toCourse(c: CourseCard | null | undefined): Course | undefined {
+  if (!c?.stops?.length) return undefined;
+  return {
+    start: c.start,
+    stops: c.stops.map((s) => ({ order: s.order, slot: s.slot, placeId: `s${s.place_id}`, distance: s.distance_from_prev_m, amount: s.est_amount_krw, rate: s.cashback_rate_percent, cashback: s.est_cashback_krw })),
+    totalAmount: c.total_amount_krw, totalCashback: c.total_cashback_krw, remaining: c.remaining_limit_krw,
+  };
+}
 /** noLoc: 가까운 곳을 물었는데 위치를 못 얻은 답 */
-export interface AiReply { answer: string; places: Place[]; evidence: Evidence[]; noLoc?: boolean; /** 이 답에 이어서 물어볼 만한 질문 */ next?: string[] }
+export interface AiReply { answer: string; places: Place[]; course?: Course; evidence: Evidence[]; noLoc?: boolean; /** 이 답에 이어서 물어볼 만한 질문 */ next?: string[] }
 export type AskResult = { ai: AiReply } | { err: string };
 /** 지난 대화 한 묶음(서버에 7일 동안 보관) */
 
@@ -154,6 +170,7 @@ export async function askAssistant(message: string, opts: { utype: string; regio
   return { ai: {
     answer: String(data.answer),
     places: ((data.places ?? []) as PlaceCard[]).map(toPlace),
+    course: toCourse(data.course as CourseCard | null | undefined),
     evidence: (data.evidence ?? []) as Evidence[],
     noLoc: near && !location,
     next: ((data.next_questions ?? []) as unknown[]).filter((x): x is string => typeof x === "string" && !!x),

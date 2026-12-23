@@ -31,26 +31,61 @@ export function UpChips({ cur, onPick, cnt }: { cur: UpKey | ""; onPick: (k: UpK
   );
 }
 
-/** 가맹점 한 줄. 누르면 가게 정보 시트 */
-export function MerchantRow({ m, why, save, sel }: { m: Place; why?: boolean; save?: boolean; sel?: boolean }) {
-  const { S, set, openSheet, showToast } = useApp();
-  const saved = S.saved.includes(m.id);
+/** "업종 · 거리 · 걸어서 약 4분"이 두 줄이 될 때 점 뒤에서만 줄이 바뀌게 해요 */
+export const dotWrap = (t: string) => t.split(" · ").map((x) => x.replaceAll(" ", "\u00a0").replaceAll("/", "/\u2060").replaceAll("·", "\u2060·\u2060")).join("\u00a0· ");
+
+/** 저장은 가게 번호로 해요. 혜택 비교에서 연 가게("a:결제id:가게id")도 가게id로 저장해야 저장한 가맹점 목록에서 찾을 수 있어요 */
+export const placeKey = (id: string) => (id.startsWith("a:") ? id.split(":")[2] || id : id);
+
+/** 가게 저장·해제. 가게 줄의 저장 버튼과 가게 정보 시트가 같이 써요 */
+export function useSave(id: string) {
+  const { S, set, showToast } = useApp();
+  const key = placeKey(id), on = S.saved.includes(key);
+  const toggle = () => {
+    set((d) => { d.saved = on ? d.saved.filter((x) => x !== key) : [...new Set([...d.saved, key])]; });
+    showToast(on ? "저장을 해제했어요" : "저장했어요. 마이에서 모아 볼 수 있어요");
+  };
+  return { on, toggle };
+}
+
+/** 가게 줄 오른쪽 끝의 저장 버튼. 가게 정보를 열지 않고 바로 저장해요 */
+export function SaveBtn({ m }: { m: Place }) {
+  const { on, toggle } = useSave(m.id);
+  return (
+    <button type="button" className={`sv${on ? " on" : ""}`} aria-label={`${m.n} ${on ? "저장됨, 누르면 해제" : "저장"}`} aria-pressed={on}
+      onClick={(e) => { e.stopPropagation(); toggle(); }} onKeyDown={(e) => e.stopPropagation()}>
+      <Icon n="bookmark" s={20} w={2} /><small>{on ? "저장됨" : "저장"}</small>
+    </button>
+  );
+}
+
+/** AI 비서 답에 나오는 가게 카드: 누르면 가게 정보, 오른쪽은 저장 버튼. cash를 주면 % 대신 그 금액을 보여 줘요(코스) */
+export function PlaceCard({ m, sub, title, cash }: { m: Place; sub: string; title?: string; cash?: string }) {
+  const { S, openSheet } = useApp();
+  return (
+    <div className="merw">
+      <button type="button" className="merb" onClick={() => openSheet("merchant", m.id)}>
+        <span><b>{title ?? m.n}</b><small>{dotWrap(sub)}</small></span><em className="num"><small>캐시백</small>{cash ?? `${placeRate(m, S.utype)}%`}</em>
+      </button>
+      <SaveBtn m={m} />
+    </div>
+  );
+}
+
+/** 가맹점 한 줄. 누르면 가게 정보 시트, 오른쪽은 저장 버튼 */
+export function MerchantRow({ m, why, sel }: { m: Place; why?: boolean; sel?: boolean }) {
+  const { S, openSheet } = useApp();
   return (
     <div className={`mrow${sel ? " sel" : ""}`} role="button" tabIndex={0} onClick={() => openSheet("merchant", m.id)}
       onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openSheet("merchant", m.id); } }}>
       <span className="ico"><Icon n={merIc(m)} s={20} /></span>
       <div className="f1">
         <b>{m.n}</b>
-        <small>{m.good && <span className="gp">착한가격</span>}{kindLabel(m)} · {distLabel(m)}</small>
+        <small>{m.good && <span className="gp">착한가격</span>}{dotWrap(`${kindLabel(m)} · ${distLabel(m)}`)}</small>
         {why && <span className="why">{m.why}</span>}
       </div>
-      <span className="rate num">캐시백 {placeRate(m, S.utype)}%</span>
-      {save && (
-        <button className={`ib sv${saved ? " on" : ""}`} aria-label={saved ? "저장 해제" : "저장"} aria-pressed={saved}
-          onClick={(e) => { e.stopPropagation(); set((d) => { d.saved = saved ? d.saved.filter((x) => x !== m.id) : [...d.saved, m.id]; }); showToast(saved ? "저장을 해제했어요" : "저장한 가맹점에 담았어요"); }}>
-          <Icon n="bookmark" s={20} />
-        </button>
-      )}
+      <span className="rate num"><small>캐시백</small>{placeRate(m, S.utype)}%</span>
+      <SaveBtn m={m} />
     </div>
   );
 }

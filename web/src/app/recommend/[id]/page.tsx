@@ -17,7 +17,7 @@ import { Empty, Note, Screen, TopBar } from "@/components/AppFrame";
 import { Icon } from "@/components/Icon";
 import { KakaoMap } from "@/components/KakaoMap";
 import { useLocation, type LatLng } from "@/lib/useLocation";
-import { UpChips } from "@/components/parts";
+import { dotWrap, SaveBtn, UpChips } from "@/components/parts";
 
 /** 내 위치가 이만큼(m) 넘게 바뀌어야 가맹점을 다시 찾아요. 가만히 있어도 위치는 조금씩 흔들려요 */
 const MOVE_M = 50;
@@ -109,12 +109,12 @@ function CompareInner() {
               const on = a.id === sel.id;
               return (
                 <div key={a.id} className={`altw${on ? " on" : ""}`}>
-                  <button className={`alt${on ? " on" : ""}`} role="radio" aria-checked={on} onClick={() => set((d) => { d.cmp.sel = a.id; })}>
+                  <div className="altr"><button className={`alt${on ? " on" : ""}`} role="radio" aria-checked={on} onClick={() => set((d) => { d.cmp.sel = a.id; })}>
                     <span className="no">{i + 1}</span>
-                    <div className="f1"><b>{a.n}</b><small>{kindLabel(a)} · {distLabel(a)} · 캐시백 {placeRate(a, S.utype)}%</small>
+                    <div className="f1"><b>{a.n}</b><small>{dotWrap(`${kindLabel(a)} · ${distLabel(a)}`)}</small>
                       {(a.good || a.fr || a.approx || (a.lv && a.lv !== "same")) && <span className="atags">{a.good && <span className="tag o">착한가격{ex(a) > plain ? ` +${won(ex(a) - plain)} 더` : ""}</span>}{a.lv === "family" && <span className="tag">비슷한 업종</span>}{a.lv === "broad" && <span className="tag">다른 메뉴</span>}{a.fr && <span className="tag">프랜차이즈</span>}{a.approx && <span className="tag">대략 위치</span>}</span>}</div>
-                    <div className="ae"><small>예상 캐시백</small><b className="num">{won(ex(a))}</b></div>
-                  </button>
+                    <div className="ae"><small>예상 캐시백</small><b className="num">{won(ex(a))}</b><small className="num">{placeRate(a, S.utype)}%</small></div>
+                  </button><SaveBtn m={a} /></div>
                   {on && <div className="altact"><button type="button" className="mapgo" onClick={() => openSheet("merchant", `a:${tx.id}:${a.id}`)}><Icon n="store" s={18} /><span>자세히 보기</span></button><PlaceLink className="mapgo" name={a.n} addr={a.addr} lat={a.lat} lng={a.lng} dong={a.dong} onOpen={() => naver(a.n, false)}><Icon n="map" s={18} /><span>지도 보기</span><small>카카오맵</small></PlaceLink></div>}
                 </div>
               );

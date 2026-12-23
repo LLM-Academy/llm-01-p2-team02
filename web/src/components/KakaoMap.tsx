@@ -32,7 +32,8 @@ function loadKakao(): Promise<any> {
   return loader;
 }
 
-export interface Pin { id: string; lat: number; lng: number; label: string; kind: "paid" | "alt" | "me"; no?: number }
+/** start: 코스의 출발점(AI 비서 코스 지도) */
+export interface Pin { id: string; lat: number; lng: number; label: string; kind: "paid" | "alt" | "me" | "start"; /** 번호. 같은 자리의 가게를 묶으면 "1·2"처럼 써요 */ no?: number | string }
 
 /** 한 곳을 크게 볼 때의 지도 단계(1~14, 작을수록 가까워요) */
 const CLOSE = 2;
@@ -41,9 +42,9 @@ function pinEl(p: Pin): HTMLButtonElement {
   const el = document.createElement("button");
   el.type = "button";
   el.className = `kpin ${p.kind}`;
-  el.textContent = p.kind === "paid" ? "결제한 곳" : p.kind === "me" ? "내 위치" : String(p.no ?? p.label);
+  el.textContent = p.kind === "paid" ? "결제한 곳" : p.kind === "me" ? "내 위치" : p.kind === "start" ? "출발" : String(p.no ?? p.label);
   el.title = p.label;
-  el.setAttribute("aria-label", p.kind === "paid" ? `결제한 가게 ${p.label}` : p.kind === "me" ? "내 위치" : p.no != null ? `${p.no}번 ${p.label}` : p.label);
+  el.setAttribute("aria-label", p.kind === "paid" ? `결제한 가게 ${p.label}` : p.kind === "me" ? "내 위치" : p.kind === "start" ? `출발 ${p.label}` : p.no != null ? `${p.no}번 ${p.label}` : p.label);
   return el;
 }
 

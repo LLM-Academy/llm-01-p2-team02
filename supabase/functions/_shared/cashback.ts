@@ -17,7 +17,7 @@ export interface CashbackRule {
   limitBasis: "charge" | "payment";
   baseRate: Record<UserType, number>; // 0.13 = 13%
   goodPriceRate: number; // 착한가격업소
-  deliveryAppRate: number; // 배달앱 주문(배달의민족·땡겨요 등). 팀 더미 데이터 규칙: 9월부터 7%
+  deliveryAppRate: number; // 땡겨요(대전 공공배달앱)에서 온통대전으로 결제한 주문. 9월부터 15%(2026-12-22 앱 표기로 팀 확인)
   confidence: RuleConfidence; // official: 공식 글, news: 기사, plan: 팀 기획서만
   note: string;
   sources: string[];
@@ -28,7 +28,7 @@ const CITY = "https://www.daejeon.go.kr/drh/drhStoryDaejeonView.do?boardId=blog_
 const r = (
   id: string, to: string, citizen: number, youth: number, welfare: number, goodPrice: number,
   monthlyLimit: number, confidence: RuleConfidence, note: string, sources: string[],
-  deliveryApp = 7,
+  deliveryApp = 15,
 ): CashbackRule => ({
   id, from: id, to, monthlyLimit, limitBasis: "charge",
   baseRate: { "일반 시민": citizen / 100, 청년: youth / 100, 복지대상자: welfare / 100 },
@@ -89,7 +89,7 @@ export async function loadCashbackRules(db: SupabaseClient): Promise<"db" | "fal
       복지대상자: Number(row.rate_welfare) / 100,
     },
     goodPriceRate: Number(row.rate_good_price) / 100,
-    deliveryAppRate: Number(row.rate_delivery_app ?? 7) / 100,
+    deliveryAppRate: Number(row.rate_delivery_app ?? 15) / 100,
     confidence: row.confidence,
     note: row.note ?? "",
     sources: row.sources ?? [],
@@ -116,7 +116,7 @@ export function ruleFor(date: Date = new Date()): { rule: CashbackRule; isKnownP
   return { rule: found ?? latest, isKnownPeriod: Boolean(found) };
 }
 
-/** 배달앱 주문은 배달앱 요율 하나(팀 규칙). 그 밖에는 우대가 겹치면 높은 쪽 하나 */
+/** 땡겨요 주문은 땡겨요 요율 하나(15%). 그 밖에는 우대가 겹치면 높은 쪽 하나 */
 export function rateFor(rule: CashbackRule, userType: UserType, isGoodPrice: boolean, isDeliveryApp = false): number {
   if (isDeliveryApp) return rule.deliveryAppRate;
   return Math.max(rule.baseRate[userType], isGoodPrice ? rule.goodPriceRate : 0);
@@ -156,7 +156,7 @@ export function estimateCashback(
   if (!isKnownPeriod) notes.push("오늘 날짜의 정책이 등록되지 않아 가장 최근 규칙으로 계산함");
   if (rate === 0) notes.push("이 기간은 캐시백이 중단된 기간");
   const applied = isDeliveryApp
-    ? "배달앱 주문"
+    ? "땡겨요 주문"
     : isGoodPrice && rule.goodPriceRate >= rule.baseRate[userType]
     ? "착한가격업소 우대"
     : `${userType} 기본`;
