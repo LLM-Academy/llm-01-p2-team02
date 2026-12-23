@@ -47,3 +47,12 @@ export function kakaoRouteUrl(name: string, to: LL, from?: LL | null, move: Move
 /** 길찾기를 카카오맵 앱으로 여는 주소. 고른 이동 수단(도보 FOOT / 차량 CAR)으로 시작해요(앱 안에서 바꿀 수 있어요) */
 export const kakaoRouteAppUrl = (to: LL, from?: LL | null, move: Move = "walk"): string =>
   `kakaomap://route?${from ? `sp=${from.lat},${from.lng}&` : ""}ep=${to.lat},${to.lng}&by=${move === "car" ? "CAR" : "FOOT"}`;
+
+/** 카카오맵 웹 길찾기가 받는 장소 수(출발 + 경유 + 도착) */
+const KAKAO_MAX_POINTS = 5;
+/** 코스 길찾기(카카오맵 웹): 첫 장소가 출발, 마지막 장소가 도착, 사이는 경유지. 이름의 쉼표·빗금은 주소를 깨뜨려서 빈칸으로 바꿔요 */
+export function kakaoCourseUrl(stops: (LL & { name: string })[], move: Move = "walk"): string {
+  const clean = (s: string) => encodeURIComponent(s.replace(/[,/]/g, " ").trim() || "장소");
+  const pts = stops.length > KAKAO_MAX_POINTS ? [...stops.slice(0, KAKAO_MAX_POINTS - 1), stops[stops.length - 1]] : stops;
+  return `https://map.kakao.com/link/by/${move}/` + pts.map((p) => `${clean(p.name)},${p.lat},${p.lng}`).join("/");
+}

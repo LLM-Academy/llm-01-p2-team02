@@ -6,6 +6,7 @@
 import { useEffect, useState } from "react";
 import { KakaoMap, type Pin } from "@/components/KakaoMap";
 import { RouteLink } from "@/components/MapLink";
+import { Icon } from "@/components/Icon";
 import { fetchRoute, fmtDistance, fmtDuration, MOVE_LABEL, type Move, type Route } from "@/lib/directions";
 import { useLocation, type LatLng } from "@/lib/useLocation";
 
@@ -63,7 +64,7 @@ export function MerchantLocation({ id, name, lat, lng }: { id: string; name: str
       <label className="mloc-t"><input type="checkbox" checked={fixed} onChange={(e) => setFixed(e.target.checked)} /><span>고정 위치 사용 (KT인재개발원)</span></label>
       <p className="t3 xs">{fixed ? "고정 위치를 사용 중이에요." : STATUS_TEXT[status]}
         {!fixed && (status === "denied" || status === "unavailable") && <button type="button" className="lnk" onClick={retry}> 다시 시도</button>}</p>
-      <div className="mloc-r"><RouteLink className="mapgo" name={name} lat={place.lat} lng={place.lng} from={pos} move={mode}>길찾기<small>카카오맵 · {MOVE_LABEL[mode]}</small></RouteLink></div>
+      <div className="mloc-r"><RouteLink className="mapgo" name={name} lat={place.lat} lng={place.lng} from={pos} move={mode}><Icon n="route" s={18} /><span>길찾기</span><small>카카오맵</small></RouteLink></div>
     </div>
   );
 }

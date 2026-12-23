@@ -13,6 +13,7 @@ import { rateOn, ruleNow } from "@/data/rules";
 import { useApp, type AppState } from "@/lib/appState";
 import { fetchSuggestions, type AiReply, type Course, type Suggestion } from "@/lib/assistantApi";
 import { KakaoMap, type Pin } from "@/components/KakaoMap";
+import { CourseRouteLink } from "@/components/MapLink";
 import { fetchRoute, fmtDistance, fmtDuration, type Route } from "@/lib/directions";
 import type { Place } from "@/data/mockup";
 import { FIXED_KEY, FIXED_LOCATION } from "@/lib/useLocation";
@@ -114,6 +115,11 @@ function CourseView({ c, places }: { c: Course; places: Place[] }) {
     { id: "start", lat: c.start.lat, lng: c.start.lng, label: c.start.name, kind: "start" },
     ...spots,
   ];
+  // 코스 길찾기: '내 위치 기준'으로 짠 코스면 내 위치에서 출발, 동네·장소를 말했으면 첫 장소에서 출발. 도착은 늘 마지막 장소
+  const routeStops = [
+    ...(c.start.name === "내 위치" ? [{ lat: c.start.lat, lng: c.start.lng, name: "내 위치" }] : []),
+    ...stops.map(({ p }) => ({ lat: p.lat!, lng: p.lng!, name: p.n })),
+  ];
   const legOf = (i: number) => (r && r.legs.length === pts.length - 1 ? r.legs[i] : null);
   return <>
     <KakaoMap pins={pins} path={r?.path ?? (loading ? null : pts)} color="#FF6B00" height={220} onPick={(id) => openSheet("merchant", id)} />
@@ -123,6 +129,9 @@ function CourseView({ c, places }: { c: Course; places: Place[] }) {
       const move = next ? (i ? "앞 장소 바로 옆" : "출발한 곳 바로 옆") : leg ? `${from} 걸어서 ${fmtDuration(leg.s)} · ${fmtDistance(leg.m)}` : i > 0 ? `${from} ${dist(s.distance)}` : "";
       return <PlaceCard key={p.id} m={p} title={`${s.order}. ${p.n}`} sub={`${s.slot} · ${move ? `${move} · ` : ""}${p.good ? "착한가격 · " : ""}${kindLabel(p)}`} cash={`${s.rate}%`} />;
     })}</div>
+    <CourseRouteLink className="mapgo course-go" move="walk" stops={routeStops}>
+      <Icon n="route" s={18} /><span>코스 길찾기</span><small>카카오맵</small>
+    </CourseRouteLink>
     {r ? <p className="xs t3">걸어서 모두 {fmtDuration(r.s)}</p> : !loading && <p className="xs t3">길 안내를 불러오지 못해 지도에는 직선으로 이었어요</p>}
   </>;
 }
