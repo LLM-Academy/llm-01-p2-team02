@@ -425,8 +425,13 @@ async function categoryFallback(
  * 대체 가맹점. kind(사용자 말, 예: 칼국수·커피) 또는 기준 가게(excludeId)로 세부 그룹을 알아내 추천 함수를 부른다.
  * 같은 음식(이름 확인) → 같은 종류(메뉴 확인 필요) 순이며, 다른 음식 가게로 넓히지 않는다. 폐업 의심 가게는 맨 뒤로 보낸다.
  */
-/** 이름으로 음식을 모르는 가게 중 카카오 분류를 확인할 최대 수(질문 하나당) */
-const KAKAO_CHECK_MAX = 20;
+/**
+ * 이름으로 음식을 모르는 가게 중 카카오 분류를 확인할 최대 수(질문 하나당).
+ * 카카오 키는 하루 한도가 있어 아껴 쓴다: 이름으로 이미 충분히 찾았으면 아예 부르지 않고,
+ * 모자란 만큼(+2)만, 많아도 8곳까지만 확인한다. 보여 주는 개수는 많아야 10곳이라 그 이상은 확인하지 않는다.
+ */
+const KAKAO_CHECK_MAX = 8;
+const KAKAO_SHOWN_MAX = 10;
 
 export async function recommendAlternatives(
   db: SupabaseClient,
@@ -493,14 +498,16 @@ export async function recommendAlternatives(
     // false: 다른 음식 가게 → 뺀다
   }
   if (dish && unknown.length) {
-    const checks = unknown.slice(0, KAKAO_CHECK_MAX);
+    const confirmed = rows.filter((m) => m.match_level === "dish" && !closed.has(m.id)).length;
+    const need = Math.min(limit, KAKAO_SHOWN_MAX) - confirmed;
+    const checks = need > 0 ? unknown.slice(0, Math.min(KAKAO_CHECK_MAX, need + 2)) : [];
     const cats = await Promise.all(checks.map((m) => kakaoFoodCategory(m.name, m.lat != null && m.lng != null ? { lat: m.lat, lng: m.lng } : null)));
     checks.forEach((m, i) => {
       const verdict = cats[i] ? kakaoShowsDish(cats[i]!, dish) : null;
       if (verdict === true) rows.push({ ...m, match_level: "dish", dish_source: "kakao" });
       else if (verdict === null) rows.push(m); // 메뉴 확인 필요
     });
-    rows.push(...unknown.slice(KAKAO_CHECK_MAX));
+    rows.push(...unknown.slice(checks.length));
   }
   // 같은 음식 먼저, 폐업 의심은 맨 뒤로
   const rank = (m: Recommendation) => (closed.has(m.id) ? 10 : 0) + (m.match_level === "same_unsure" ? 1 : 0);
