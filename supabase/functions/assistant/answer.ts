@@ -67,6 +67,22 @@ export function defaultNext(cards: PlaceCard[], isCourse: boolean): string[] {
   return L;
 }
 
+/**
+ * 계산·가맹점 확인 답에서 누구나 아는 결제 방법 설명을 지운다(지침으로도 막지만 Haiku 가 가끔 넣는다).
+ * 예: "20,000원을 온통대전으로 결제하면 …" → "20,000원을 쓰면 …", "온통대전 카드로 결제해야 캐시백이 붙어요." → 문장째 삭제
+ * 소비 분석("250,000원을 온통대전으로 결제해서 17.6%")에는 쓰지 않는다.
+ */
+export function dropObviousPayment(answer: string): string {
+  const OBLIGE = /결제해야\s?캐시백|결제했을 때 기준|결제 기준이며|결제할 때만 캐시백/;
+  return answer.split("\n").map((line) => line
+    .split(/(?<=[.!?])\s+/)
+    .filter((sent) => !OBLIGE.test(sent))
+    .join(" ")
+    .replace(/([을를])\s?온통대전\s?(?:카드\s?)?(?:으로|로)\s?(?:결제하면|쓰면)/g, "$1 쓰면")
+    .replace(/온통대전\s?(?:카드\s?)?(?:으로|로)\s?(?:결제하면|쓰면)\s?/g, "")
+    .trim()).filter(Boolean).join("\n");
+}
+
 /** 지도·카드로 보여 주는 답(가게 추천·코스)을 만드는 도구 */
 const MAP_TOOLS = new Set(["plan_course", "recommend_alternative_merchants", "recommend_near_place", "recommend_for_me", "find_nearby_merchants"]);
 
@@ -277,6 +293,9 @@ export async function answerQuestion(input: AnswerInput): Promise<AnswerResult> 
   // 계산을 한 답(estimate_cashback)은 글이 답 자체라 그대로 둔다.
   const mapAnswer = placeCards.length > 0 &&
     toolCalls.some((t) => MAP_TOOLS.has(t.name)) && !toolCalls.some((t) => t.name === "estimate_cashback");
+  const calcAnswer = toolCalls.some((t) => t.name === "estimate_cashback" || t.name === "search_merchants_by_name") &&
+    !toolCalls.some((t) => t.name === "get_my_spending_summary");
+  if (calcAnswer) answer = dropObviousPayment(answer) || answer;
   const shown = mapAnswer ? headlineOf(answer) : answer;
   // 가게·코스를 보여 줬는데 이어질 질문이 비었으면 기본 질문을 붙인다(빈 채로 두면 앱이 처음 화면의 추천 질문을 보여 줘 엉뚱해 보인다)
   if (formatOk && nextQuestions.length === 0 && placeCards.length > 0) nextQuestions = defaultNext(placeCards, Boolean(courseCard));
