@@ -34,6 +34,9 @@ export function UpChips({ cur, onPick, cnt }: { cur: UpKey | ""; onPick: (k: UpK
 /** "업종 · 거리 · 걸어서 약 4분"이 두 줄이 될 때 점 뒤에서만 줄이 바뀌게 해요 */
 export const dotWrap = (t: string) => t.split(" · ").map((x) => x.replaceAll(" ", "\u00a0").replaceAll("/", "/\u2060").replaceAll("·", "\u2060·\u2060")).join("\u00a0· ");
 
+/** 띄어쓰기 없이 긴 가게 이름이 한 줄에 안 들어가면 "대전○○점" 앞에서 줄이 바뀌게 해요(예: 버거앤프라이즈 / 대전노은역점). 한 줄에 들어가면 그대로예요 */
+export const nameWrap = (n: string) => n.replace(/([^\s])(대전[가-힣0-9]*점)$/, "$1\u200B$2");
+
 /** 저장은 가게 번호로 해요. 혜택 비교에서 연 가게("a:결제id:가게id")도 가게id로 저장해야 저장한 가맹점 목록에서 찾을 수 있어요 */
 export const placeKey = (id: string) => (id.startsWith("a:") ? id.split(":")[2] || id : id);
 
@@ -59,13 +62,15 @@ export function SaveBtn({ m }: { m: Place }) {
   );
 }
 
-/** AI 비서 답에 나오는 가게 카드: 누르면 가게 정보, 오른쪽은 저장 버튼. cash를 주면 % 대신 그 금액을 보여 줘요(코스) */
-export function PlaceCard({ m, sub, title, cash }: { m: Place; sub: string; title?: string; cash?: string }) {
-  const { S, openSheet } = useApp();
+/** AI 비서 답에 나오는 가게 카드: 이름과 저장 버튼만 보여 줘요. 업종·거리·캐시백은 가게를 누르면 나오는 가게 정보에 있어요.
+ *  코스면 순서(no)와 시간대(slot: 점심·카페·놀거리·저녁)도 붙어요. 순서는 이름과 다른 칸이라 이름이 길어도 번호만 따로 떨어지지 않아요 */
+export function PlaceCard({ m, no, slot }: { m: Place; no?: number; slot?: string }) {
+  const { openSheet } = useApp();
   return (
     <div className="merw">
       <button type="button" className="merb" onClick={() => openSheet("merchant", m.id)}>
-        <span><b>{title ?? m.n}</b><small>{dotWrap(sub)}</small></span><em className="num"><small>캐시백</small>{cash ?? `${placeRate(m, S.utype)}%`}</em>
+        <b className="mn">{no != null && <i className="num">{no}.</i>}<span>{nameWrap(m.n)}</span></b>
+        {slot && <small>{slot}</small>}
       </button>
       <SaveBtn m={m} />
     </div>
