@@ -10,7 +10,7 @@
  * - 키가 없거나 지도를 못 불러오면 아무것도 그리지 않아요(지도 보기 버튼은 그대로).
  * 확대 방식은 백엔드 브랜치(frontend/nextjs)의 kakao-map.tsx 를 옮겼어요.
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon } from "@/components/Icon";
 
 const KEY = process.env.NEXT_PUBLIC_KAKAO_MAP_KEY;
@@ -48,9 +48,10 @@ function pinEl(p: Pin): HTMLButtonElement {
   return el;
 }
 
-export function KakaoMap({ pins, selId, onPick, height = 240, fitKey, path, color = "#1b6ef3" }: {
+export function KakaoMap({ pins, selId, onPick, height = 240, fitKey, path, color = "#1b6ef3", action }: {
   pins: Pin[]; selId?: string; onPick?: (id: string) => void; height?: number; fitKey?: string;
   /** 길 따라 그릴 경로(내 위치 → 가게). 없으면 선을 지워요 */ path?: { lat: number; lng: number }[] | null; color?: string;
+  /** 지도 아래 줄에 '모두 보기'와 나란히 놓을 버튼(코스 길찾기). 주면 '가게'·'내 위치' 버튼은 숨겨요 */ action?: ReactNode;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<any>(null);
@@ -166,7 +167,8 @@ export function KakaoMap({ pins, selId, onPick, height = 240, fitKey, path, colo
     });
   }, [drawn, selId, sig]);
 
-  if (!KEY || err || !pins.length) return null;
+  // 지도를 못 불러와도 길찾기 버튼은 쓸 수 있게 남겨요
+  if (!KEY || err || !pins.length) return action ? <div className="mapf two">{action}</div> : null;
   const hand = () => { touched.current = true; };
   return (
     <div className="kmapw">
@@ -177,10 +179,11 @@ export function KakaoMap({ pins, selId, onPick, height = 240, fitKey, path, colo
           <button type="button" aria-label="지도 축소" onClick={() => zoom(1)}><Icon n="minus" s={20} w={2} /></button>
         </div>
       </div>
-      <div className="mapf" role="group" aria-label="지도에서 크게 볼 곳">
-        <button type="button" disabled={!main} onClick={() => focus(main)}>{main?.kind === "paid" ? "결제한 곳" : "가게"}</button>
-        <button type="button" disabled={!me} onClick={() => focus(me)}>내 위치</button>
-        <button type="button" disabled={pins.length < 2} onClick={() => { touched.current = true; fitAll(); }}>{shops.length > 1 ? "모두 보기" : "둘 다 보기"}</button>
+      <div className={`mapf${action ? " two" : ""}`} role="group" aria-label={action ? "지도 전체 보기와 길찾기" : "지도에서 크게 볼 곳"}>
+        {!action && <button type="button" disabled={!main} onClick={() => focus(main)}>{main?.kind === "paid" ? "결제한 곳" : "가게"}</button>}
+        {!action && <button type="button" disabled={!me} onClick={() => focus(me)}>내 위치</button>}
+        <button type="button" disabled={pins.length < 2} onClick={() => { touched.current = true; fitAll(); }}>{action || shops.length > 1 ? "모두 보기" : "둘 다 보기"}</button>
+        {action}
       </div>
     </div>
   );

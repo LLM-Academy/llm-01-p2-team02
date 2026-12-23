@@ -53,6 +53,46 @@ export function splitListLines(answer: string): string {
   return out;
 }
 
+/** 이어질 질문이 비었을 때 쓰는 기본 질문. 코스면 코스에 이어지게 */
+export function defaultNext(cards: PlaceCard[], isCourse: boolean): string[] {
+  const won = (c: PlaceCard) => (c.category_key === "cafe" ? "1만 원" : "3만 원");
+  const first = cards[0], last = cards[cards.length - 1];
+  const L = [`${first.name} ${won(first)} 쓰면 캐시백은?`];
+  if (isCourse) {
+    L.push("카페 빼고 점심·저녁만 짜 줘");
+    if (last !== first) L.push(`${last.name} ${won(last)} 쓰면 캐시백은?`);
+  } else if (cards[1]) {
+    L.push(`${cards[1].name} ${won(cards[1])} 쓰면 캐시백은?`);
+  }
+  return L;
+}
+
+/**
+ * 계산·가맹점 확인 답에서 누구나 아는 결제 방법 설명을 지운다(지침으로도 막지만 Haiku 가 가끔 넣는다).
+ * 예: "20,000원을 온통대전으로 결제하면 …" → "20,000원을 쓰면 …", "온통대전 카드로 결제해야 캐시백이 붙어요." → 문장째 삭제
+ * 소비 분석("250,000원을 온통대전으로 결제해서 17.6%")에는 쓰지 않는다.
+ */
+export function dropObviousPayment(answer: string): string {
+  const OBLIGE = /결제해야\s?캐시백|결제했을 때 기준|결제 기준이며|결제할 때만 캐시백/;
+  return answer.split("\n").map((line) => line
+    .split(/(?<=[.!?])\s+/)
+    .filter((sent) => !OBLIGE.test(sent))
+    .join(" ")
+    .replace(/([을를])\s?온통대전\s?(?:카드\s?)?(?:으로|로)\s?(?:결제하면|쓰면)/g, "$1 쓰면")
+    .replace(/온통대전\s?(?:카드\s?)?(?:으로|로)\s?(?:결제하면|쓰면)\s?/g, "")
+    .trim()).filter(Boolean).join("\n");
+}
+
+/** 지도·카드로 보여 주는 답(가게 추천·코스)을 만드는 도구 */
+const MAP_TOOLS = new Set(["plan_course", "recommend_alternative_merchants", "recommend_near_place", "recommend_for_me", "find_nearby_merchants"]);
+
+/** 답의 첫 줄(목록이 아닌 첫 문장 줄). 없으면 답 전체 */
+export function headlineOf(answer: string): string {
+  const lines = answer.split("\n").map((l) => l.trim()).filter(Boolean);
+  const head = lines.find((l) => !/^(·|-|•|\d+\.)\s?/.test(l));
+  return head ?? answer;
+}
+
 /** 최종 답(JSON)을 읽는다. 중간에 잘려 JSON 이 깨졌으면 null */
 export function readAnswer(text: string, asked: string[]): { answer: string; next: string[] } | null {
   try {
@@ -60,8 +100,10 @@ export function readAnswer(text: string, asked: string[]): { answer: string; nex
     const key = (s: string) => s.replace(/[\s?.!~]/g, "");
     const seen = new Set(asked.map(key)); // 이미 한 질문은 다시 권하지 않는다
     const next: string[] = [];
+    // 답에 없는 영어 소문자 낱말이 섞인 질문은 뺀다(예: "카페만 more 추천해 줘". 가게 이름의 영어는 답에 있어서 남는다)
+    const strayEnglish = (q: string) => (q.match(/[a-z]{2,}/g) ?? []).some((w) => !out.answer.toLowerCase().includes(w));
     for (const q of out.next_questions.map((s) => s.trim())) {
-      if (!q || q.length > 40 || seen.has(key(q)) || next.length >= NEXT_MAX) continue;
+      if (!q || q.length > 60 || seen.has(key(q)) || next.length >= NEXT_MAX || strayEnglish(q)) continue;
       seen.add(key(q));
       next.push(q);
     }
@@ -108,7 +150,10 @@ export interface AnswerInput {
 }
 
 export interface AnswerResult {
+  /** 사용자에게 보여 줄 글. 가게 추천·코스 답이면 첫 줄 한 줄만(그 아래는 앱이 지도·카드로 보여 준다) */
   answer: string;
+  /** 모델이 쓴 답 전체. 대화 기록(다음 질문의 맥락)과 채점에 쓴다 */
+  fullAnswer: string;
   nextQuestions: string[];
   places: PlaceCard[];
   /** 코스를 짰으면 순서대로(앱이 지도에 이동 선을 그린다). 아니면 null */
@@ -243,8 +288,20 @@ export async function answerQuestion(input: AnswerInput): Promise<AnswerResult> 
     ? courseCard.stops.map((s) => places.get(s.place_id)).filter((p): p is PlaceCard => Boolean(p))
     : cards;
 
+  // 가게 추천·코스 답은 첫 줄(예: "용문역 근처 약속 코스를 추천해 드릴게요.")만 보여 준다.
+  // 가게마다의 이유·요율 목록은 앱이 지도와 카드로 보여 주므로 글로 되풀이하지 않는다.
+  // 계산을 한 답(estimate_cashback)은 글이 답 자체라 그대로 둔다.
+  const mapAnswer = placeCards.length > 0 &&
+    toolCalls.some((t) => MAP_TOOLS.has(t.name)) && !toolCalls.some((t) => t.name === "estimate_cashback");
+  const calcAnswer = toolCalls.some((t) => t.name === "estimate_cashback" || t.name === "search_merchants_by_name") &&
+    !toolCalls.some((t) => t.name === "get_my_spending_summary");
+  if (calcAnswer) answer = dropObviousPayment(answer) || answer;
+  const shown = mapAnswer ? headlineOf(answer) : answer;
+  // 가게·코스를 보여 줬는데 이어질 질문이 비었으면 기본 질문을 붙인다(빈 채로 두면 앱이 처음 화면의 추천 질문을 보여 줘 엉뚱해 보인다)
+  if (formatOk && nextQuestions.length === 0 && placeCards.length > 0) nextQuestions = defaultNext(placeCards, Boolean(courseCard));
+
   return {
-    answer, nextQuestions, places: placeCards, course: courseCard, evidence, toolCalls,
+    answer: shown, fullAnswer: answer, nextQuestions, places: placeCards, course: courseCard, evidence, toolCalls,
     stopReason: final.stop_reason ?? null, formatOk, model, usage,
     ...(formatOk ? {} : { rawText: text.slice(0, 500) }),
   };

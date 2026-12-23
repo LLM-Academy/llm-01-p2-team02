@@ -8,14 +8,14 @@
 import { useEffect, useRef, useState } from "react";
 import { CAT, KWU, SUG, UPN, type UpKey } from "@/data/mockup";
 import { useNearMerchants } from "@/lib/merchantsApi";
-import { dist, distLabel, kindLabel, p1, stats, UP_KEYS, won, type AnswerKind } from "@/lib/cashback";
+import { p1, stats, UP_KEYS, won, type AnswerKind } from "@/lib/cashback";
 import { rateOn, ruleNow } from "@/data/rules";
 import { useApp, type AppState } from "@/lib/appState";
 import { fetchSuggestions, type AiReply, type Course, type Suggestion } from "@/lib/assistantApi";
 import { KakaoMap, type Pin } from "@/components/KakaoMap";
-import { fetchRoute, fmtDistance, fmtDuration, type Route } from "@/lib/directions";
+import { CourseRouteLink } from "@/components/MapLink";
+import { fetchRoute, fmtDuration, type Route } from "@/lib/directions";
 import type { Place } from "@/data/mockup";
-import { FIXED_KEY, FIXED_LOCATION } from "@/lib/useLocation";
 import { Screen, TabBar, TopBar } from "@/components/AppFrame";
 import { AppIcon, Icon } from "@/components/Icon";
 import { PlaceCard } from "@/components/parts";
@@ -86,7 +86,7 @@ function RichText({ text }: { text: string }) {
 }
 
 /** 코스: 지도에 출발점 → 1 → 2 → 3을 실제 걷는 길(윤현수 님의 /api/directions, TMAP 보행자 경로)로 잇고,
- *  아래에 장소별 걷는 시간과 캐시백 요율을 보여 줘요. 길을 못 찾으면 직선으로 이어요. */
+ *  바로 아래 '모두 보기'와 '코스 길찾기'를 나란히, 그 아래에 순서대로 가게 이름과 시간대(점심·카페·놀거리·저녁)를 보여 줘요. 길을 못 찾으면 직선으로 이어요. */
 function CourseView({ c, places }: { c: Course; places: Place[] }) {
   const { openSheet } = useApp();
   const byId = new Map(places.map((p) => [p.id, p]));
@@ -114,35 +114,36 @@ function CourseView({ c, places }: { c: Course; places: Place[] }) {
     { id: "start", lat: c.start.lat, lng: c.start.lng, label: c.start.name, kind: "start" },
     ...spots,
   ];
-  const legOf = (i: number) => (r && r.legs.length === pts.length - 1 ? r.legs[i] : null);
+  // 코스 길찾기: '내 위치 기준'으로 짠 코스면 내 위치에서 출발, 동네·장소를 말했으면 첫 장소에서 출발. 도착은 늘 마지막 장소
+  const routeStops = [
+    ...(c.start.name === "내 위치" ? [{ lat: c.start.lat, lng: c.start.lng, name: "내 위치" }] : []),
+    ...stops.map(({ p }) => ({ lat: p.lat!, lng: p.lng!, name: p.n })),
+  ];
   return <>
-    <KakaoMap pins={pins} path={r?.path ?? (loading ? null : pts)} color="#FF6B00" height={220} onPick={(id) => openSheet("merchant", id)} />
-    <div className="acts mer">{stops.map(({ s, p }, i) => {
-      const leg = legOf(i), from = i === 0 ? (c.start.name === "내 위치" ? "내 위치에서" : `${c.start.name}에서`) : "앞 장소에서";
-      const next = leg ? leg.m < 1 : i > 0 && s.distance < 1;
-      const move = next ? (i ? "앞 장소 바로 옆" : "출발한 곳 바로 옆") : leg ? `${from} 걸어서 ${fmtDuration(leg.s)} · ${fmtDistance(leg.m)}` : i > 0 ? `${from} ${dist(s.distance)}` : "";
-      return <PlaceCard key={p.id} m={p} title={`${s.order}. ${p.n}`} sub={`${s.slot} · ${move ? `${move} · ` : ""}${p.good ? "착한가격 · " : ""}${kindLabel(p)}`} cash={`${s.rate}%`} />;
-    })}</div>
+    <KakaoMap pins={pins} path={r?.path ?? (loading ? null : pts)} color="#FF6B00" height={220} onPick={(id) => openSheet("merchant", id)}
+      action={<CourseRouteLink className="mapgo" move="walk" stops={routeStops}>
+        <Icon n="route" s={18} /><span>코스 길찾기</span><small>카카오맵</small>
+      </CourseRouteLink>} />
+    <div className="acts mer">{stops.map(({ s, p }) => <PlaceCard key={p.id} m={p} no={s.order} slot={s.slot} />)}</div>
     {r ? <p className="xs t3">걸어서 모두 {fmtDuration(r.s)}</p> : !loading && <p className="xs t3">길 안내를 불러오지 못해 지도에는 직선으로 이었어요</p>}
   </>;
 }
 
-/** AI 비서 서버의 답: (지도) + 가게 카드를 먼저, 그 아래 글 + 답변 근거.
- *  캐시백은 카드에 요율(%)만 보여 주고, 금액은 '이어질 질문'으로 물어보게 해요. */
+/** AI 비서 서버의 답: 첫 줄 글 → 지도 → 가게 카드 → 답변 근거.
+ *  가게 추천·코스면 서버가 첫 줄만 보내요(업종·거리·요율은 카드를 누르면 나오는 가게 정보에 있어요). 금액은 '이어질 질문'으로 물어보게 해요. */
 function AiAnswer({ ai, q }: { ai: AiReply; q?: string }) {
   const { openSheet, ask } = useApp();
   const pts = ai.places.filter((p) => p.lat != null && p.lng != null);
   if (ai.course) return <>
-    <CourseView c={ai.course} places={ai.places} />
     <RichText text={ai.answer} />
+    <CourseView c={ai.course} places={ai.places} />
     {ai.evidence.length > 0 && <details className="xs t3"><summary>답변 근거</summary>{ai.evidence.map((e, i) => <p key={i}>{e.tool}: {e.summary}</p>)}</details>}
   </>;
   return <>
-    {pts.length > 0 && <KakaoMap height={200} onPick={(id) => openSheet("merchant", id)} pins={pts.map((p, i) => ({ id: p.id, lat: p.lat!, lng: p.lng!, label: p.n, kind: "alt" as const, no: i + 1 }))} />}
-    {ai.places.length > 0 && <div className="acts mer">{ai.places.map((x) =>
-      <PlaceCard key={x.id} m={x} sub={`${x.good ? "착한가격 · " : ""}${x.t}${x.d >= 0 ? ` · ${distLabel(x)}` : x.dong ? ` · ${x.dong}` : ""}`} />)}</div>}
     <RichText text={ai.answer} />
-    {ai.noLoc && q && <div className="noloc"><small>위치를 쓸 수 없어서 가까운 순서로 찾지 못했어요.</small><button className="btn sm sec" onClick={() => { localStorage.setItem(FIXED_KEY, "1"); ask(q); }}><Icon n="pin" s={16} />{FIXED_LOCATION.label} 위치로 찾기</button></div>}
+    {pts.length > 0 && <KakaoMap height={200} onPick={(id) => openSheet("merchant", id)} pins={pts.map((p, i) => ({ id: p.id, lat: p.lat!, lng: p.lng!, label: p.n, kind: "alt" as const, no: i + 1 }))} />}
+    {ai.places.length > 0 && <div className="acts mer">{ai.places.map((x) => <PlaceCard key={x.id} m={x} />)}</div>}
+    {ai.noLoc && q && <div className="noloc"><small>위치를 쓸 수 없어서 가까운 순서로 찾지 못했어요. 위치 사용을 허용한 뒤 다시 물어봐 주세요.</small><button className="btn sm sec" onClick={() => ask(q)}><Icon n="refresh" s={16} w={2} />다시 물어보기</button></div>}
     {ai.evidence.length > 0 && <details className="xs t3"><summary>답변 근거</summary>{ai.evidence.map((e, i) => <p key={i}>{e.tool === "get_cashback_rules" ? "캐시백 규칙 확인" : e.tool}: {e.summary}</p>)}</details>}
   </>;
 }
@@ -204,7 +205,7 @@ function Near({ q, S }: { q?: string; S: AppState }) {
   if (!anchor) return <p>결제 내역이 없어서 기준 위치를 정할 수 없어요.</p>;
   return <>
     <p>최근 결제한 {anchor.dong ?? anchor.gu ?? "곳"} 근처에서 캐시백을 받을 수 있는 {ks.length ? ks.map((x) => UPN[x]).join("·") + " " : `${UPN[anchor.u]} `}가맹점이에요.</p>
-    {L === null ? <p className="xs t3">가맹점을 불러오는 중이에요.</p> : L.length ? <div className="acts mer">{L.map((x) => <PlaceCard key={x.id} m={x} sub={`${x.good ? "착한가격 · " : ""}${kindLabel(x)} · ${distLabel(x)}`} />)}</div> : <p className="xs t3">근처에 맞는 가맹점이 없어요.</p>}
+    {L === null ? <p className="xs t3">가맹점을 불러오는 중이에요.</p> : L.length ? <div className="acts mer">{L.map((x) => <PlaceCard key={x.id} m={x} />)}</div> : <p className="xs t3">근처에 맞는 가맹점이 없어요.</p>}
     <p className="xs t3">가게를 누르면 가게 정보와 길찾기를 볼 수 있어요.</p>
   </>;
 }

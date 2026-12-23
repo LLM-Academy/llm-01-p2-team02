@@ -17,6 +17,8 @@ export interface StopWish {
   category: CategoryKey;
   /** 찾는 종류를 사용자 말 그대로 (예: 파스타, 커피, 영화관). 비우면 업종 전체 */
   kind?: string | null;
+  /** 근처에 없을 때 차례로 찾아볼 다른 종류(결제 내역의 다음 취향 → 아무 놀거리). 사용자가 말한 장소에는 쓰지 않는다 */
+  alts?: { category: CategoryKey; kind: string | null; why: string }[];
 }
 
 export interface CourseStop {
@@ -110,10 +112,25 @@ function stopsFromHistory(p: SpendingPreferences | null): { stops: StopWish[]; w
     stops.push({ slot: "카페", category: "cafe", kind: cafe.sub_type ?? "커피" });
     why.set("카페", `카페(${cafe.sub_type ?? "커피"})를 한 달 ${cafe.visits_per_month}번 가요`);
   }
-  const play = places.find((f) => f.category_key === "culture" || f.category_key === "leisure");
-  if (play) {
-    stops.push({ slot: "놀거리", category: play.category_key as CategoryKey, kind: play.sub_type });
-    why.set("놀거리", `${play.merchant_name}(${play.sub_type ?? categoryLabel(play.category_key as CategoryKey)})에 한 달 ${play.visits_per_month}번 가요`);
+  // 놀거리: 자주 간 놀거리 종류를 취향 순서대로 모아, 가까이에 없으면 다음 취향 → 근처 아무 놀거리 순으로 찾는다.
+  // (예: 영화관이 근처에 없으면 볼링장, 그것도 없으면 근처 놀거리 가맹점)
+  const isPlay = (c: string | null | undefined) => c === "culture" || c === "leisure";
+  const playPrefs: { category: CategoryKey; kind: string | null; why: string }[] = [];
+  const addPlay = (category: CategoryKey, kind: string | null, why: string) => {
+    if (!playPrefs.some((x) => x.category === category && x.kind === kind)) playPrefs.push({ category, kind, why });
+  };
+  for (const f of places.filter((f) => isPlay(f.category_key))) {
+    addPlay(f.category_key as CategoryKey, f.sub_type ?? null, `평소 ${f.sub_type ?? categoryLabel(f.category_key as CategoryKey)}에 자주 가요`);
+  }
+  for (const k of kinds.filter((k) => isPlay(k.category_key)).sort((a, b) => b.visits_per_month - a.visits_per_month)) {
+    addPlay(k.category_key as CategoryKey, k.sub_type ?? null, `평소 ${k.sub_type ?? categoryLabel(k.category_key as CategoryKey)}도 즐겨요`);
+  }
+  if (playPrefs.length) {
+    addPlay("leisure", null, "근처에서 즐길 만한 곳이에요");
+    addPlay("culture", null, "근처에서 즐길 만한 곳이에요");
+    const [first, ...alts] = playPrefs;
+    stops.push({ slot: "놀거리", category: first.category, kind: first.kind, alts });
+    why.set("놀거리", first.why);
   }
   // 저녁: 저녁에 자주 먹는 음식(배달 포함 단골), 없으면 점심과 다른 음식
   const eveningPlace = (p.favorite_places ?? []).find((f) => f.category_key === "restaurant" && f.usual_time === "저녁" && f.sub_type && f.sub_type !== lunch?.sub_type);
@@ -171,17 +188,30 @@ export async function planCourse(
   const skipped: CoursePlan["skipped"] = [];
   let anchor: LatLng = { lat: start.lat, lng: start.lng };
   let gu = start.gu, dong = start.dong;
-  for (const w of wishes) {
-    const result = await recommendAlternatives(db, {
-      category: w.category, gu, dong, kind: w.kind ?? null, at: anchor, maxDistanceM: WALK_M, limit: 30,
-    }).catch(() => null);
+  for (const wish of wishes) {
     const chosenIds = new Set(stops.map((s) => s.merchant.id));
-    const cands = (result?.merchants ?? [])
-      .filter((m) => m.lat != null && m.lng != null && !m.is_location_approx && !chosenIds.has(m.id))
-      .map((m) => ({ m, d: meters(anchor, { lat: m.lat!, lng: m.lng! }) }))
-      .filter((x) => x.d <= 3000);
+    const find = async (t: { category: CategoryKey; kind?: string | null }, knownKindOnly = false) => {
+      const result = await recommendAlternatives(db, {
+        category: t.category, gu, dong, kind: t.kind ?? null, at: anchor, maxDistanceM: WALK_M, limit: 30,
+      }).catch(() => null);
+      return (result?.merchants ?? [])
+        .filter((m) => m.lat != null && m.lng != null && !m.is_location_approx && !chosenIds.has(m.id))
+        // '근처 아무 놀거리'는 세부 종류를 아는 곳만(이름만으로는 필라테스·학원인지 알 수 없어서)
+        .filter((m) => !knownKindOnly || Boolean(m.sub_type))
+        .map((m) => ({ m, d: meters(anchor, { lat: m.lat!, lng: m.lng! }) }))
+        .filter((x) => x.d <= 3000);
+    };
+    // 처음 바란 종류 → (결제 내역으로 정한 곳이면) 다음 취향 → 근처 아무 놀거리
+    let w: StopWish = wish;
+    let altWhy: string | null = null;
+    let cands = await find(wish);
+    for (const alt of wish.alts ?? []) {
+      if (cands.length) break;
+      cands = await find(alt, alt.kind == null);
+      if (cands.length) { w = { slot: wish.slot, category: alt.category, kind: alt.kind }; altWhy = alt.why; }
+    }
     if (!cands.length) {
-      skipped.push({ slot: w.slot, why: `${w.kind ?? categoryLabel(w.category)} 가맹점을 가까이에서 찾지 못함` });
+      skipped.push({ slot: wish.slot, why: wish.alts?.length ? "가까운 곳에 놀거리 가맹점이 없음" : `${wish.kind ?? categoryLabel(wish.category)} 가맹점을 가까이에서 찾지 못함` });
       continue;
     }
     const score = (x: { m: Recommendation; d: number }) => [
@@ -197,7 +227,7 @@ export async function planCourse(
     const { amount, basis } = amountFor(prefs, w);
     const rate = rateFor(rule, opts.userType, m.is_good_price);
     const reasons = [
-      history?.why.get(w.slot),
+      altWhy ?? history?.why.get(w.slot),
       m.match_level === "dish" || m.match_level === "same" ? `같은 종류(${w.kind ?? m.sub_type ?? categoryLabel(w.category)})` : null,
       m.is_good_price ? "착한가격업소" : null,
       !m.is_franchise ? "동네 가게" : null,
@@ -216,7 +246,7 @@ export async function planCourse(
   const totalAmount = stops.reduce((s, x) => s + x.est_amount_krw, 0);
   let totalCashback = stops.reduce((s, x) => s + x.est_cashback_krw, 0);
   const remaining = spending?.has_data ? spending.cashback?.remaining_limit_krw ?? null : null;
-  const notes = ["금액은 예상이며, 온통대전 가맹점에서 온통대전으로 결제해야 캐시백이 붙음"];
+  const notes: string[] = [];
   if (remaining != null && totalAmount > remaining) {
     // 한도를 넘는 금액에는 캐시백이 없다: 앞 장소부터 남은 한도 안에서만 센다
     let room = remaining;

@@ -4,13 +4,12 @@
  * AI 비서 서버(Supabase Edge Function `assistant`) 연결.
  * - 답·숫자·가맹점은 서버의 Claude 가 DB 도구(소비 분석 spending_analysis, 대체 가맹점, 캐시백 규칙)로 만들어요.
  * - 서버는 내 실제 결제 내역이 없으면 원본 더미 데이터(hangyeol_transactions)를 그대로 분석해요. 복사하지 않아요.
- * - 위치는 서버에 저장하지 않아요. '시연용 고정 위치'가 켜져 있거나 위치 권한을 이미 허용했을 때만 보내요(새로 묻지 않음).
+ * - 위치는 서버에 저장하지 않아요. 위치 권한을 이미 허용했을 때만 보내요(가까운 곳을 물을 때만 새로 물어요).
  * - 실패하면 이유(err)를 돌려줘요 → 화면은 이유와 함께 앱 안 기본 안내를 보여 줘요.
  */
 import { U2C, UPN, type Place, type UpKey } from "@/data/mockup";
 import { LIVE } from "@/lib/merchantsApi";
 import { getSupabase } from "@/lib/supabase";
-import { FIXED_KEY, FIXED_LOCATION } from "@/lib/useLocation";
 
 /** 서버가 돌려주는 가게 카드 */
 export interface PlaceCard {
@@ -64,7 +63,6 @@ const NEAR = /주변|근처|가까운|가까이|여기서|내 위치/;
 /** 평소에는 권한을 새로 묻지 않고, 가까운 곳을 물었을 때(near)만 위치 권한을 물어요 */
 async function findLocation(near: boolean): Promise<{ lat: number; lng: number } | null> {
   if (typeof window === "undefined") return null;
-  if (localStorage.getItem(FIXED_KEY) === "1") return { lat: FIXED_LOCATION.lat, lng: FIXED_LOCATION.lng };
   try {
     const perm = await navigator.permissions?.query({ name: "geolocation" as PermissionName });
     if (perm?.state !== "granted" && !(near && perm?.state !== "denied")) return null;
@@ -127,6 +125,35 @@ export async function fetchPast(): Promise<PastConv[]> {
     legacy.msgs.push(qa); legacy.end = at;
   });
   return [...byId.values()].sort((a, b) => Date.parse(b.end) - Date.parse(a.end));
+}
+
+/**
+ * 받은 답 전체(가게·코스 포함)를 이 기기에 7일 동안 남겨 둬요.
+ * 서버는 대화를 글로만 저장해서, 기록 탭에서 지난 대화를 열면 지도가 비어 있었어요. 그때 여기서 꺼내 써요.
+ */
+const REPLY_KEY = "chaenggyeosyu.aiReplies";
+const REPLY_MAX = 60;
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+type CachedReply = { c: string; q: string; ai: AiReply; at: number };
+function readReplies(): CachedReply[] {
+  try {
+    const L = JSON.parse(localStorage.getItem(REPLY_KEY) || "[]") as CachedReply[];
+    return Array.isArray(L) ? L.filter((x) => x && Date.now() - x.at < WEEK_MS) : [];
+  } catch { return []; }
+}
+export function rememberReply(conv: string, q: string, ai: AiReply): void {
+  if (!conv || (!ai.places.length && !ai.course)) return; // 지도가 없는 답은 글만으로 충분해요
+  try {
+    const L = [...readReplies(), { c: conv, q, ai: { ...ai, noLoc: undefined }, at: Date.now() }].slice(-REPLY_MAX);
+    localStorage.setItem(REPLY_KEY, JSON.stringify(L));
+  } catch { /* 못 남겨도 지금 화면에는 그대로예요 */ }
+}
+/** 같은 채팅창·같은 질문이면 남겨 둔 답(지도 포함)을 돌려줘요. 서버 기록은 답 전체라 화면 글(첫 줄)과 달라서 질문으로 찾아요 */
+export function recallReply(conv: string, q: string): AiReply | null {
+  const hit = [...readReplies()].reverse().find((x) => x.c === conv && x.q === q);
+  if (!hit) return null;
+  hit.ai.places.forEach((p) => LIVE.set(p.id, p)); // 카드를 누르면 가게 시트가 열리게
+  return hit.ai;
 }
 
 /** 추천 질문: label 은 버튼 글, message 는 눌렀을 때 보내는 질문 */

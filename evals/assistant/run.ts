@@ -34,6 +34,8 @@ interface Checks {
   first_card_sub_type?: string[];
   max_lines?: number;
   min_lines?: number; // 목록이 한 줄로 붙지 않았는지(코스 등)
+  next_rest_any?: string; // 이어질 질문 두 번째부터 모두 들어가야 하는 말(정규식). 예: 코스 답은 코스에 이어지는 질문만
+  shown_max_lines?: number; // 화면에 보이는 글(answer)의 최대 줄 수. 추천·코스는 첫 줄 1줄
   next_first?: string; // 이어질 질문 첫 번째에 들어가야 하는 말(정규식). 예: 추천 뒤 "캐시백" 계산 유도
   /** 코스: 최소 장소 수, 장소끼리 최대 거리(m), 첫·마지막 시간대, 답에 하루 캐시백 합계가 있어야 하는지 */
   course_min_stops?: number;
@@ -145,7 +147,7 @@ async function judgeAnswer(question: string, answer: string) {
 const norm = (s: string) => s.replace(/[\s,]/g, "");
 function grade(it: Item, r: AnswerResult): string[] {
   const c = it.checks;
-  const text = r.answer;
+  const text = r.fullAnswer ?? r.answer; // 내용 검사는 모델이 쓴 답 전체로
   const flat = norm(text);
   const fails: string[] = [];
   const tools = r.toolCalls.map((t) => t.name);
@@ -198,6 +200,9 @@ function grade(it: Item, r: AnswerResult): string[] {
   const lines = text.split("\n").filter((l) => l.trim()).length;
   if (c.max_lines != null && lines > c.max_lines) fails.push(`답이 ${lines}줄`);
   if (c.min_lines != null && lines < c.min_lines) fails.push(`답이 ${lines}줄(목록이 한 줄로 붙음)`);
+  if (c.next_rest_any) for (const q of r.nextQuestions.slice(1)) if (!new RegExp(c.next_rest_any).test(q)) fails.push(`이어질 질문이 코스와 상관없음: ${q}`);
+  const shownLines = r.answer.split("\n").filter((l) => l.trim()).length;
+  if (c.shown_max_lines != null && shownLines > c.shown_max_lines) fails.push(`화면 글이 ${shownLines}줄 (첫 줄만 보여야 함)`);
   if (c.next_first && !new RegExp(c.next_first).test(r.nextQuestions[0] ?? "")) fails.push(`이어질 첫 질문에 '${c.next_first}' 없음: ${r.nextQuestions[0] ?? "(없음)"}`);
   return fails;
 }
@@ -229,6 +234,7 @@ interface Run {
   answer: string;
   lines: number;
   next?: string[];
+  full?: string;
   tools: string[];
   cards: string[];
   usage: AnswerResult["usage"];
@@ -261,7 +267,7 @@ async function solve(it: Item, token: string): Promise<Run> {
     const fails = grade(it, r);
     let extra: Run["extra"]; let judgeCost = 0;
     if (JUDGE && r.formatOk) {
-      const j = await judgeAnswer(it.question, r.answer);
+      const j = await judgeAnswer(it.question, r.fullAnswer ?? r.answer);
       extra = j.extra; judgeCost = j.cost;
       if (!j.ok) fails.push("채점관 결과를 읽지 못함");
       if (extra.length) fails.push(`군더더기: ${extra.map((e) => e.sentence).join(" / ")}`);
@@ -269,6 +275,7 @@ async function solve(it: Item, token: string): Promise<Run> {
     return {
       ok: fails.length === 0, fails, seconds: (Date.now() - started) / 1000, answer: r.answer,
       lines: r.answer.split("\n").filter((l) => l.trim()).length,
+      full: r.fullAnswer !== r.answer ? r.fullAnswer : undefined,
       next: r.nextQuestions,
       tools: r.toolCalls.map((t) => t.name), cards: r.places.map((p) => `${p.name}(${p.sub_type ?? p.category_label ?? ""})`),
       course: r.course ? r.course.stops.map((s) => `${s.order}.${s.slot} ${r.places.find((p) => p.id === s.place_id)?.name ?? s.place_id} (${s.distance_from_prev_m}m, ${s.est_cashback_krw}원)`).join(" → ") + ` | 합계 ${r.course.total_cashback_krw}원` : undefined,

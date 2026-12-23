@@ -121,6 +121,21 @@ function forModel(ctx: ToolContext, rows: Merchant[]) {
 
 const json = (v: unknown) => JSON.stringify(v);
 
+/** 두 좌표 사이 거리(m) */
+function metersBetween(a: LatLng, b: { lat: number; lng: number }): number {
+  const R = 6_371_000, rad = Math.PI / 180;
+  const x = Math.sin(((b.lat - a.lat) * rad) / 2) ** 2 +
+    Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(((b.lng - a.lng) * rad) / 2) ** 2;
+  return Math.round(2 * R * Math.asin(Math.sqrt(x)));
+}
+
+/** '놀 곳'처럼 놀거리를 종류 없이 찾으면, 세부 종류를 아는 곳만 남긴다(이름만으로는 필라테스·운동 스튜디오인지 알 수 없어서). 다 빠지면 그대로 */
+function knownPlayOnly<T extends { sub_type: string | null }>(rows: T[], category: string, kind: string | null | undefined): T[] {
+  if (category !== "leisure" || kind) return rows;
+  const known = rows.filter((m) => Boolean(m.sub_type));
+  return known.length ? known : rows;
+}
+
 const MATCH_TEXT = { dish: "같은 음식", same: "같은 종류", same_unsure: "같은 종류(메뉴 확인 필요)", category: "같은 업종" } as const;
 const MATCH_RANK = { dish: 0, same: 0, same_unsure: 1, category: 1 } as const;
 
@@ -244,7 +259,7 @@ export function createTools(ctx: ToolContext) {
         maxDistanceM: input.max_distance_m ?? 2000,
         limit: input.limit ?? 10,
       });
-      const rows = result.merchants;
+      const rows = knownPlayOnly(result.merchants, input.category, input.kind);
       remember(ctx, rows);
       const usedLocation = Boolean(at);
       const info = groupInfo(result);
@@ -267,15 +282,34 @@ export function createTools(ctx: ToolContext) {
       gu: guEnum.optional().describe("구로 좁히기. 모르면 비움"),
     }),
     run: async (input) => {
-      const rows = await searchMerchantsByName(ctx.db, input.name, { gu: input.gu ?? null, limit: 8 });
+      let rows = await searchMerchantsByName(ctx.db, input.name, { gu: input.gu ?? null, limit: 8 });
+      // 내 위치를 알면 거리를 붙이고 가까운 지점부터(같은 이름의 지점이 여럿일 때 가까운 곳이 먼저)
+      const here = ctx.location;
+      if (here) {
+        rows = rows.map((m) => ({ ...m, distance_m: m.lat != null && m.lng != null ? metersBetween(here, { lat: m.lat, lng: m.lng }) : m.distance_m }))
+          .sort((a, b) => (a.distance_m ?? 9e9) - (b.distance_m ?? 9e9));
+      }
       ctx.evidence.push({
         tool: "가맹점 이름 검색",
-        summary: `'${input.name}'${input.gu ? ` (${input.gu})` : ""} → ${rows.length}곳`,
+        summary: `'${input.name}'${input.gu ? ` (${input.gu})` : ""} → ${rows.length}곳${here && rows.length ? " (내 위치에서 가까운 순)" : ""}`,
       });
       remember(ctx, rows);
+      // 가맹점 목록에 없으면 카카오 지도에서 위치만 찾아 알려 준다(저장하지 않음)
+      let notMerchant: Record<string, unknown> | null = null;
+      if (rows.length === 0) {
+        const found = await searchPlace(input.name).catch(() => null);
+        const p = found?.[0];
+        if (p) {
+          notMerchant = { name: p.name, address: p.address, area: [p.gu, p.dong].filter(Boolean).join(" "), category: p.category,
+            distance_m: here ? metersBetween(here, p) : null };
+          ctx.evidence.push({ tool: "지도 장소 검색", summary: `'${input.name}' → ${p.name}(${p.gu ?? ""} ${p.dong ?? ""}), 온통대전 가맹점 목록에는 없음` });
+        }
+      }
       return json({
         count: rows.length,
-        merchants: rows.map((m) => ({ ...forModel(ctx, [m])[0], dong: m.dong, gu: m.gu })),
+        used_location: Boolean(here),
+        merchants: rows.map((m) => ({ ...forModel(ctx, [m])[0], dong: m.dong, gu: m.gu, address: m.address })),
+        ...(notMerchant ? { not_merchant_place: notMerchant, note: "지도에는 있지만 온통대전 가맹점 목록에는 없는 곳" } : {}),
       });
     },
   });
@@ -442,7 +476,7 @@ export function createTools(ctx: ToolContext) {
         limit: 60, // 반경 안 같은 종류를 넉넉히 받아 아래에서 순위를 정한다(착한가격업소가 멀어도 빠지지 않게)
       };
       const result = await recommendAlternatives(ctx.db, { ...base, kind: input.kind ?? null });
-      const rows = result.merchants;
+      const rows = knownPlayOnly(result.merchants, input.category, input.kind);
       const info = groupInfo(result);
       // 평소 취향: 결제 내역에서 자주 가는 세부 종류, 그 종류의 프랜차이즈 비율
       const kinds = (prefs?.has_data ? prefs.favorite_kinds ?? [] : []).filter((k) => k.category_key === input.category);
@@ -651,7 +685,8 @@ export function createTools(ctx: ToolContext) {
           distance_from_prev_m: s.distance_from_prev_m, est_amount_krw: s.est_amount_krw, amount_basis: s.amount_basis,
           cashback_rate_percent: s.cashback_rate_percent, est_cashback_krw: s.est_cashback_krw, reasons: s.reasons,
         })),
-        skipped: plan.skipped,
+        // 사용자가 직접 말한 장소를 못 찾았을 때만 알린다(결제 내역으로 정한 장소가 빠진 것은 말하지 않게)
+        skipped: plan.stops_from === "user" ? plan.skipped : [],
         total_amount_krw: plan.total_amount_krw,
         total_cashback_krw: plan.total_cashback_krw,
         remaining_limit_krw: plan.remaining_limit_krw,

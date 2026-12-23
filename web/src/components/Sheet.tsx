@@ -10,6 +10,7 @@ import { kakaoMarkerUrl, kakaoSearchUrl } from "@/lib/mapLink";
 import { PlaceLink } from "@/components/MapLink";
 import { MerchantLocation } from "@/components/MerchantLocation";
 import { useApp, type AppState } from "@/lib/appState";
+import { recallReply } from "@/lib/assistantApi";
 import { Empty, Note } from "@/components/AppFrame";
 import { AppIcon, Icon, MapMark } from "@/components/Icon";
 import { openOutside, promptInstall, useInstall, type InstallEnv } from "@/lib/install";
@@ -212,7 +213,7 @@ function SheetBody() {
           return (
             <button key={c.id} className="trow" onClick={() => {
               set((d) => {
-                d.chat = c.msgs.flatMap((m) => [{ r: "u" as const, t: m.q }, { r: "a" as const, k: "none" as const, q: m.q, ai: { answer: m.a, places: [], evidence: [] } }]);
+                d.chat = c.msgs.flatMap((m) => [{ r: "u" as const, t: m.q }, { r: "a" as const, k: "none" as const, q: m.q, ai: recallReply(c.id, m.q) ?? { answer: m.a, places: [], evidence: [] } }]);
                 d.conv = c.legacy ? "" : c.id; // 예전 기록은 번호가 없어서 이어 물으면 새 채팅창으로 저장돼요
               });
               closeSheet();

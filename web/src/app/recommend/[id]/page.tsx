@@ -30,7 +30,7 @@ function CompareInner() {
   const tx = S.tx.find((t) => t.id === id);
   const curU = tx ? (S.cmp.u === undefined ? tx.u : S.cmp.u) : "";
   /** 추천 기준: 결제한 곳 주변(가게 좌표) / 내 위치 주변(현재 위치 좌표). 둘 다 recommend_alternatives에 좌표를 넘겨요 */
-  const { pos: me, status: meSt, setFixed } = useLocation();
+  const { pos: me, status: meSt, retry } = useLocation();
   const [base, setBase] = useState<"paid" | "me">("paid");
   const useMe = base === "me" && !!me;
   /** 가맹점을 찾을 때 쓴 내 위치. 지도의 내 위치 점은 me로 바로 움직이고, 목록은 MOVE_M 넘게 움직였을 때만 바꿔요 */
@@ -97,7 +97,7 @@ function CompareInner() {
             <button className={base === "paid" ? "on" : ""} aria-pressed={base === "paid"} onClick={() => { set((d) => { d.cmp.sel = ""; }); setBase("paid"); }}>결제한 곳 주변</button>
             <button className={base === "me" ? "on" : ""} aria-pressed={base === "me"} onClick={() => { set((d) => { d.cmp.sel = ""; }); setBase("me"); }}>내 위치 주변</button>
           </div>
-          {base === "me" && !me && <p className="t3 xs" style={{ margin: "0 0 10px" }}>{meSt === "loading" ? "내 위치를 찾는 중이에요." : "내 위치를 알 수 없어 결제한 곳 기준으로 보여 줘요."} {meSt !== "loading" && <button type="button" className="lnk" onClick={() => setFixed(true)}>고정 위치(KT인재개발원) 쓰기</button>}</p>}
+          {base === "me" && !me && <p className="t3 xs" style={{ margin: "0 0 10px" }}>{meSt === "loading" ? "내 위치를 찾는 중이에요." : "내 위치를 알 수 없어 결제한 곳 기준으로 보여 줘요."} {meSt !== "loading" && <button type="button" className="lnk" onClick={retry}>다시 시도</button>}</p>}
           <UpChips cur={u} onPick={(k) => set((d) => { d.cmp = { u: k, sel: "" }; })} />
           <KakaoMap fitKey={view} selId={sel.id} onPick={(pid) => set((d) => { d.cmp.sel = pid; })} pins={[
             ...(() => { const p = txPlace(tx); return p.lat != null && p.lng != null ? [{ id: "paid", lat: p.lat, lng: p.lng, label: tx.n, kind: "paid" as const }] : []; })(),
