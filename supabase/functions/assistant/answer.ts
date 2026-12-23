@@ -60,8 +60,10 @@ export function readAnswer(text: string, asked: string[]): { answer: string; nex
     const key = (s: string) => s.replace(/[\s?.!~]/g, "");
     const seen = new Set(asked.map(key)); // 이미 한 질문은 다시 권하지 않는다
     const next: string[] = [];
+    // 답에 없는 영어 소문자 낱말이 섞인 질문은 뺀다(예: "카페만 more 추천해 줘". 가게 이름의 영어는 답에 있어서 남는다)
+    const strayEnglish = (q: string) => (q.match(/[a-z]{2,}/g) ?? []).some((w) => !out.answer.toLowerCase().includes(w));
     for (const q of out.next_questions.map((s) => s.trim())) {
-      if (!q || q.length > 40 || seen.has(key(q)) || next.length >= NEXT_MAX) continue;
+      if (!q || q.length > 40 || seen.has(key(q)) || next.length >= NEXT_MAX || strayEnglish(q)) continue;
       seen.add(key(q));
       next.push(q);
     }

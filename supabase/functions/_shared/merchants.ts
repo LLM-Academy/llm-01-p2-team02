@@ -405,8 +405,10 @@ async function categoryFallback(
   opts: { category: CategoryKey; gu: Gu; dong?: string | null; at?: LatLng | null; excludeId?: number | null; maxDistanceM?: number; limit: number },
 ): Promise<Recommendation[]> {
   if (opts.at) {
-    const rows = await findNearbyMerchants(db, opts.at, { category: opts.category, maxDistanceM: opts.maxDistanceM ?? 2000, limit: opts.limit + 1 });
-    return rows.filter((m) => m.id !== opts.excludeId).slice(0, opts.limit).map((m) => ({ ...m, rec_group: null, match_level: "category" }));
+    // 놀거리는 헬스장·스터디카페 같은 곳을 거르면 줄어들어 넉넉히 받는다
+    const more = opts.category === "leisure" ? 4 : 1;
+    const rows = await findNearbyMerchants(db, opts.at, { category: opts.category, maxDistanceM: opts.maxDistanceM ?? 2000, limit: opts.limit * more + 1 });
+    return dropNonPlayPlaces(rows, opts.category).filter((m) => m.id !== opts.excludeId).slice(0, opts.limit).map((m) => ({ ...m, rec_group: null, match_level: "category" }));
   }
   const pick = async (dong: string | null) => {
     let q = db.from("merchant_places").select("*").eq("category_key", opts.category).eq("gu", opts.gu);

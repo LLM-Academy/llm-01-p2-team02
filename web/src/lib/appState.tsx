@@ -13,7 +13,7 @@ import { type CatKey, type Place, type Tx, type UpKey } from "@/data/mockup";
 import { LIVE } from "@/lib/merchantsApi";
 import { applyCashback, route as routeQ, type AnswerKind, type TmFilter } from "@/lib/cashback";
 import { fetchServerCashback } from "@/lib/cashbackApi";
-import { askAssistant, fetchPast, newConvId, type AiReply, type AskResult, type PastConv } from "@/lib/assistantApi";
+import { askAssistant, fetchPast, newConvId, rememberReply, type AiReply, type AskResult, type PastConv } from "@/lib/assistantApi";
 
 /** 답: ai 가 있으면 AI 비서 서버의 답, 없으면 실패한 이유(err)와 앱 안 기본 안내(k) */
 export type ChatMsg = { r: "u"; t: string } | { r: "a"; k: AnswerKind; q?: string; ai?: AiReply; err?: string };
@@ -139,6 +139,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         // 이전 대화: 지금 채팅창 칸에 질문·답을 더하고 맨 위로
         let past = s.past;
         if ("ai" in res) {
+          rememberReply(conv, q, res.ai); // 기록 탭에서 다시 열어도 지도가 보이게
           const now = new Date().toISOString(), qa = { q, a: res.ai.answer };
           const cur = past.find((c) => c.id === conv);
           past = [cur ? { ...cur, end: now, msgs: [...cur.msgs, qa] } : { id: conv, start: now, end: now, msgs: [qa] }, ...past.filter((c) => c.id !== conv)];
