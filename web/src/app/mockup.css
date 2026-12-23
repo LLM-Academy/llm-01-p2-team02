@@ -476,12 +476,16 @@ body{background:#E8EBEE;color:#191F28;font:15px/1.5 var(--font);-webkit-font-smo
 .acts.mer button{min-height:56px;padding:8px 12px}
 .acts.mer span{display:flex;flex-direction:column;gap:1px}
 .acts.mer small{font-size:12px;font-weight:500;color:#8B95A1}
-.acts.mer em{flex:none;font-style:normal;font-size:13px;font-weight:700;color:#FF6B00}
-.acts.mer em{text-align:right;line-height:1.25}.acts.mer em small{display:block;font-size:11px}
 .merw{display:flex;align-items:center;padding-right:6px;border-radius:12px;background:#fff;border:1px solid #E5E8EB}
-.acts.mer .merb{flex:1;min-width:0;gap:8px;padding:8px 10px 8px 12px;border:0;background:none}
-.acts.mer .sv{flex-direction:column;justify-content:center;gap:2px;min-height:0;padding:0;border:0;border-radius:10px;background:#F2F4F6;color:#4E5968}
-.acts.mer .sv.on{background:#FFF2E8;color:#E85D00}
+/* 가게 카드: 이름(코스면 아래에 점심·카페·놀거리·저녁)과 저장 버튼만 */
+.acts.mer .merb{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:10px 0 10px 10px;border:0;background:none}
+.acts.mer .mn{display:flex;gap:3px;line-height:1.4}
+.acts.mer .mn i{flex:none;font-style:normal}
+.acts.mer .mn span{display:block;min-width:0;overflow-wrap:anywhere}
+/* AI 비서 가게 카드의 저장 버튼: 상자 없이 아이콘과 글자만(누르는 넓이 48px는 그대로) */
+.acts.mer .sv{flex-direction:column;justify-content:center;gap:2px;min-height:0;padding:0;border:0;background:none;color:#4E5968}
+.acts.mer .sv.on{background:none;color:#E85D00}
+.acts.mer .sv:active{opacity:.55}
 .acts.mer .sv svg{color:inherit}.acts.mer .sv small{font-size:11px;font-weight:600;color:inherit}
 .bc-r{margin-top:2px;font-size:12px;color:#B0B8C1}
 #tst.nv{display:flex;align-items:center;gap:10px;text-align:left}
@@ -511,6 +515,10 @@ a.mapgo,a.btn{text-decoration:none}
 .mapf button{flex:1;height:40px;border:1px solid #E5E8EB;border-radius:10px;background:#fff;font-size:13px;font-weight:600;color:#333D4B;text-align:center;white-space:nowrap}
 .mapf button:active{background:#F9FAFB}
 .mapf button:disabled{color:#B0B8C1;background:#F9FAFB}
+/* 코스 지도: '모두 보기'는 글자만큼, '코스 길찾기'가 남은 자리를 써요 */
+.mapf.two button{flex:none;height:44px;padding:0 14px}
+.mapf.two .mapgo{flex:1;width:auto;min-width:0;margin:0;font-size:13px;white-space:nowrap}
+@media (max-width:345px){.mapf.two .mapgo svg{display:none}.mapf.two .mapgo small{margin-left:0}}
 .kpin{display:flex;align-items:center;justify-content:center;min-width:28px;height:28px;padding:0 8px;border-radius:14px;border:2px solid #fff;background:#4E5968;color:#fff;font:700 12px/1 inherit;box-shadow:0 2px 6px rgba(0,0,0,.25);cursor:pointer;white-space:nowrap}
 .kpin.alt{background:#8B95A1}
 .kpin.alt.on{background:#FF6B00;transform:scale(1.15)}
@@ -524,7 +532,6 @@ a.mapgo,a.btn{text-decoration:none}
 .mpick h3{margin:0}
 button.mchip{border:0;cursor:pointer;gap:2px}
 .mloc{margin:12px 0 4px}.mloc .kmapw{margin:0 0 10px}.mloc-r .mapgo{width:100%;margin:8px 0 0}
-.mapgo.course-go{width:100%;margin:10px 0 8px}
 .mtabs{display:flex;gap:4px;padding:4px;margin:0 0 8px;border-radius:12px;background:#F2F4F6}.mtabs button{flex:1;display:flex;align-items:center;justify-content:center;min-height:40px;border:0;border-radius:9px;background:transparent;font:inherit;font-size:14px;font-weight:600;color:#4E5968;cursor:pointer}.mtabs button.on{background:#fff;color:#191F28;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .msum{margin:0 0 8px;min-height:22px;font-size:13px;color:#4E5968}.msum b{font-size:18px;color:#191F28}
 .lnk{border:0;background:none;color:#FF6B00;font-weight:600;padding:0;cursor:pointer}
