@@ -146,7 +146,6 @@ export function estimateCashback(
   const capped = Math.min(amountKrw, rule.monthlyLimit);
   const notes = [
     "예상 금액이며 실제 지급액과 다를 수 있음",
-    "온통대전 가맹점에서 온통대전 카드로 결제해야 캐시백이 붙음",
   ];
   if (rule.limitBasis === "charge") notes.push("월 한도는 충전 한도이며, 충전한 돈을 그달에 쓴다고 보고 계산함");
   if (rule.confidence !== "official") notes.push(`이 기간 규칙은 ${rule.confidence === "news" ? "기사" : "팀 기획서"} 기준이라 공식 확인이 안 됨`);
