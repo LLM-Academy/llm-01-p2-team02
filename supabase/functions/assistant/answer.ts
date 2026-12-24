@@ -319,7 +319,7 @@ export async function answerQuestion(input: AnswerInput): Promise<AnswerResult> 
     .sort((a, b) => flat.indexOf(squash(a.name)) - flat.indexOf(squash(b.name)))
     // 이름이 같은(띄어쓰기·괄호만 다른) 가게가 같은 동에 두 건 있으면 카드는 하나만
     .filter((p, i, all) => all.findIndex((q) => squash(q.name) === squash(p.name) && q.dong === p.dong) === i)
-    .slice(0, 5);
+    .slice(0, 10); // "10곳 보여 줘"처럼 많이 원하면 10곳까지
   // 코스는 답에 이름이 다 안 나와도 코스 순서대로 카드를 보낸다
   const courseCard = course as CourseCard | null;
   const placeCards = courseCard
