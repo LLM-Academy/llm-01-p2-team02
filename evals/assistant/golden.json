@@ -968,6 +968,203 @@
         "min_cards": 1,
         "cards_none": "필라드리|자이로토닉|필라테스|요가|헬스|피트니스|PT"
       }
+    },
+    {
+      "id": "G-44",
+      "category": "코스",
+      "user_type": "일반 시민",
+      "question": "둔산동에서 데이트할 만한 곳 추천해줘",
+      "expect": "데이트라고 하면 동선을 보여 줌",
+      "checks": {
+        "tools_all": [
+          "plan_course"
+        ],
+        "course_min_stops": 2,
+        "shown_max_lines": 1
+      }
+    },
+    {
+      "id": "G-45",
+      "category": "코스",
+      "user_type": "일반 시민",
+      "question": "주말에 친구랑 둔산동에서 놀 건데 추천해줘",
+      "expect": "친구랑 놀 거라고 하면 동선을 보여 줌",
+      "checks": {
+        "tools_all": [
+          "plan_course"
+        ],
+        "course_min_stops": 2,
+        "shown_max_lines": 1
+      }
+    },
+    {
+      "id": "G-46",
+      "category": "코스",
+      "user_type": "일반 시민",
+      "question": "둔산동에서 밥 먹고 갈 만한 근처 카페",
+      "expect": "카페만 추천하고 동선 버튼. 동선 없음",
+      "checks": {
+        "no_course": true,
+        "min_cards": 1,
+        "next_any": "동선 짜 줘"
+      }
+    },
+    {
+      "id": "G-47",
+      "category": "코스",
+      "user_type": "일반 시민",
+      "question": "둔산동에서 점심부터 저녁까지 놀 거야",
+      "expect": "동선을 보여 줌",
+      "checks": {
+        "tools_all": [
+          "plan_course"
+        ],
+        "course_min_stops": 2,
+        "shown_max_lines": 1
+      }
+    },
+    {
+      "id": "G-48",
+      "category": "코스",
+      "user_type": "일반 시민",
+      "question": "둔산동에서 아이랑 나들이 갈 만한 곳",
+      "expect": "가게만 추천. 동선 없음",
+      "checks": {
+        "no_course": true,
+        "min_cards": 1
+      }
+    },
+    {
+      "id": "G-49",
+      "category": "코스",
+      "user_type": "일반 시민",
+      "question": "오늘 둔산동에서 뭐 하지?",
+      "expect": "가게만 추천. 동선 없음",
+      "checks": {
+        "no_course": true,
+        "min_cards": 1
+      }
+    },
+    {
+      "id": "G-50",
+      "category": "코스",
+      "user_type": "일반 시민",
+      "question": "둔산동에서 점심 먹고 카페 갈 건데 추천해줘",
+      "expect": "종류별 가게만 추천. 동선 없음",
+      "checks": {
+        "no_course": true,
+        "min_cards": 1
+      }
+    },
+    {
+      "id": "G-51",
+      "category": "코스",
+      "user_type": "일반 시민",
+      "question": "둔산동 밥집이랑 카페 추천해줘",
+      "expect": "종류별 가게만 추천. 동선 없음",
+      "checks": {
+        "no_course": true,
+        "min_cards": 1
+      }
+    },
+    {
+      "id": "G-52",
+      "category": "코스",
+      "user_type": "일반 시민",
+      "question": "둔산동 카페 추천해줘",
+      "expect": "카페만 추천. 동선 없음",
+      "checks": {
+        "no_course": true,
+        "min_cards": 1
+      }
+    },
+    {
+      "id": "G-53",
+      "category": "코스",
+      "user_type": "일반 시민",
+      "turns": [
+        "둔산동에서 점심 먹고 카페 갔다가 저녁 먹는 코스 짜줘"
+      ],
+      "question": "카페만 다른 데로 바꿔줘",
+      "expect": "카페 한 곳만 바뀐 동선. 나머지는 그대로",
+      "checks": {
+        "tools_all": [
+          "edit_course"
+        ],
+        "course_min_stops": 3,
+        "shown_max_lines": 1
+      }
+    },
+    {
+      "id": "G-54",
+      "category": "코스",
+      "user_type": "일반 시민",
+      "turns": [
+        "둔산동에서 점심 먹고 카페 갔다가 저녁 먹는 코스 짜줘"
+      ],
+      "question": "카페 빼고 다시 짜줘",
+      "expect": "카페를 뺀 동선",
+      "checks": {
+        "tools_all": [
+          "edit_course"
+        ],
+        "course_min_stops": 2,
+        "shown_max_lines": 1
+      }
+    },
+    {
+      "id": "G-55",
+      "category": "코스",
+      "user_type": "일반 시민",
+      "turns": [
+        "둔산동에서 점심 먹고 카페 갔다가 저녁 먹는 코스 짜줘"
+      ],
+      "question": "근처에 다른 카페도 있어?",
+      "expect": "코스는 그대로 두고 카페 후보 여러 곳. 고르는 버튼",
+      "checks": {
+        "tools_all": [
+          "suggest_course_options"
+        ],
+        "no_course": true,
+        "min_cards": 2,
+        "next_first": "바꿔 줘"
+      }
+    },
+    {
+      "id": "G-56",
+      "category": "코스",
+      "user_type": "일반 시민",
+      "turns": [
+        "둔산동에서 점심 먹고 카페 갔다가 저녁 먹는 코스 짜줘"
+      ],
+      "question": "저녁은 고깃집이 좋겠어",
+      "expect": "코스는 그대로 두고 고깃집 후보 여러 곳. 고르는 버튼",
+      "checks": {
+        "tools_all": [
+          "suggest_course_options"
+        ],
+        "no_course": true,
+        "min_cards": 2,
+        "next_first": "바꿔 줘"
+      }
+    },
+    {
+      "id": "G-57",
+      "category": "코스",
+      "user_type": "일반 시민",
+      "turns": [
+        "둔산동에서 밥 먹고 갈 만한 근처 카페"
+      ],
+      "question": "밥집부터 카페까지 동선 짜 줘",
+      "expect": "버튼을 누르면 식사 → 카페 동선",
+      "checks": {
+        "tools_all": [
+          "plan_course"
+        ],
+        "course_min_stops": 2,
+        "course_last_slot": "카페",
+        "shown_max_lines": 1
+      }
     }
   ]
 }

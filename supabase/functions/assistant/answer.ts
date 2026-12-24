@@ -8,6 +8,8 @@ import { z } from "zod";
 import { kstDate, type UserType } from "../_shared/cashback.ts";
 import { loadSpendingAnalysis, loadSpendingPreferences, type SpendingAnalysis, type SpendingPreferences } from "../_shared/spending.ts";
 import type { LatLng } from "../_shared/merchants.ts";
+import { loadCurrentCourse } from "../_shared/course.ts";
+import { MEAL_ROUTE_BUTTON, needsMealRouteButton, pickQuestions, wantsCourse } from "./course_intent.ts";
 import { SKILL_TEXT } from "./skill_text.ts";
 import { createTools, type CourseCard, type Evidence, type PlaceCard } from "./tools.ts";
 
@@ -84,7 +86,7 @@ export function dropObviousPayment(answer: string): string {
 }
 
 /** 지도·카드로 보여 주는 답(가게 추천·코스)을 만드는 도구 */
-const MAP_TOOLS = new Set(["plan_course", "recommend_alternative_merchants", "recommend_near_place", "recommend_for_me", "find_nearby_merchants"]);
+const MAP_TOOLS = new Set(["plan_course", "edit_course", "suggest_course_options", "recommend_alternative_merchants", "recommend_near_place", "recommend_for_me", "find_nearby_merchants"]);
 
 /** 답의 첫 줄(목록이 아닌 첫 문장 줄). 없으면 답 전체 */
 export function headlineOf(answer: string): string {
@@ -133,6 +135,12 @@ export function spendingLoaders(token: string, userType: UserType) {
   return { loadSpending, loadPreferences };
 }
 
+/** 앱이 다시 보내는 지금 코스: 출발점과 가게 번호만. 가게 정보는 DB 에서 다시 읽는다 */
+export interface CourseState {
+  start: { name: string; lat: number; lng: number };
+  stops: { slot: string; place_id: number }[];
+}
+
 export interface AnswerInput {
   anthropic: Anthropic;
   db: SupabaseClient;
@@ -145,6 +153,8 @@ export interface AnswerInput {
   /** 이 채팅창에서 이미 한 질문(이어질 질문에서 뺀다) */
   askedBefore: string[];
   loaders: ReturnType<typeof spendingLoaders>;
+  /** 앱 화면에 있는 마지막 코스(한 곳만 고칠 때 쓴다) */
+  currentCourse?: CourseState | null;
   model?: string;
   effort?: Effort;
 }
@@ -175,12 +185,18 @@ export async function answerQuestion(input: AnswerInput): Promise<AnswerResult> 
   const model = input.model ?? DEFAULT_MODEL;
   const effort = input.effort ?? DEFAULT_EFFORT;
 
+  const currentCourse = input.currentCourse ? await loadCurrentCourse(input.db, input.currentCourse) : null;
+  const text0 = (m?: Anthropic.Beta.BetaMessageParam) => (typeof m?.content === "string" ? m.content : "");
+  const courseAllowed = wantsCourse(input.message, input.history.length >= 2
+    ? { question: text0(input.history.at(-2)), answer: text0(input.history.at(-1)) } : null);
+
   // 이번 질문 (앱이 아는 정보를 앞에 붙인다. 스킬 지침은 바뀌지 않게 두어 캐시가 잘 걸리게 한다.)
   const appInfo = [
     `오늘(한국 시간): ${kstDate()}`,
     `사용자 위치: ${input.location ? "있음(앱이 도구에 넘김)" : "없음"}`,
     `사용자 유형: ${input.userType}`,
     input.regionGu ? `설정한 지역: 대전 ${input.regionGu}` : null,
+    currentCourse ? `지금 코스: ${currentCourse.stops.map((s, i) => `${i + 1}. ${s.slot} ${s.merchant.name}`).join(" → ")}` : null,
   ].filter(Boolean).join(" · ");
   const messages: Anthropic.Beta.BetaMessageParam[] = [
     ...input.history,
@@ -191,10 +207,13 @@ export async function answerQuestion(input: AnswerInput): Promise<AnswerResult> 
   const evidence: Evidence[] = [];
   const toolCalls: AnswerResult["toolCalls"] = [];
   let course: CourseCard | null = null;
+  let optionSlot: string | null = null;
   const tools = createTools({
     db: input.db, location: input.location, userType: input.userType, places, evidence,
     loadSpending: input.loaders.loadSpending, loadPreferences: input.loaders.loadPreferences,
     setCourse: (c) => { course = c; },
+    message: input.message, courseAllowed, currentCourse,
+    setCourseOptions: (slot) => { optionSlot = slot; },
   }).map((t) => {
     // 도구가 불린 순서를 기록만 하고 그대로 실행한다
     const run = t.run as (args: unknown, ...rest: unknown[]) => unknown;
@@ -299,6 +318,11 @@ export async function answerQuestion(input: AnswerInput): Promise<AnswerResult> 
   const shown = mapAnswer ? headlineOf(answer) : answer;
   // 가게·코스를 보여 줬는데 이어질 질문이 비었으면 기본 질문을 붙인다(빈 채로 두면 앱이 처음 화면의 추천 질문을 보여 줘 엉뚱해 보인다)
   if (formatOk && nextQuestions.length === 0 && placeCards.length > 0) nextQuestions = defaultNext(placeCards, Boolean(courseCard));
+  // 코스 한 곳의 후보를 보여 줬으면, 누르는 대로 그 가게로 바뀐 동선이 나오게 한다
+  if (formatOk && optionSlot && !courseCard && placeCards.length > 0) nextQuestions = pickQuestions(optionSlot, placeCards.map((p) => p.name));
+  else if (formatOk && !courseCard && placeCards.length > 0 && needsMealRouteButton(input.message)) {
+    nextQuestions = [...nextQuestions.filter((q) => !/동선|코스/.test(q)).slice(0, NEXT_MAX - 1), MEAL_ROUTE_BUTTON];
+  }
 
   return {
     answer: shown, fullAnswer: answer, nextQuestions, places: placeCards, course: courseCard, evidence, toolCalls,
