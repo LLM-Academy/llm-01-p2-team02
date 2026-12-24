@@ -537,6 +537,15 @@ export async function guOfDong(db: SupabaseClient, dong: string): Promise<{ gu: 
   return null;
 }
 
+const PLACE_COLUMNS = "id, name, address, gu, dong, category_key, category_label, sub_type, is_franchise, is_good_price, is_location_approx, lat, lng";
+
+/** 번호로 가맹점을 읽는다(지금 코스를 고칠 때). 순서는 보장하지 않는다 */
+export async function merchantsByIds(db: SupabaseClient, ids: number[]): Promise<Merchant[]> {
+  const { data, error } = await db.from("merchant_places").select(PLACE_COLUMNS).in("id", ids);
+  if (error) throw new Error(`가맹점 읽기 실패: ${error.message}`);
+  return (data ?? []).map(toMerchant);
+}
+
 /** 가게 이름으로 온통대전 가맹점 찾기. 띄어쓰기가 달라도 찾도록 한 번 더 시도한다. */
 export async function searchMerchantsByName(
   db: SupabaseClient,
@@ -549,7 +558,7 @@ export async function searchMerchantsByName(
     // merchant_places: 온통대전 가맹점(영업 중)만 담은 팀 뷰. 좌표(lat, lng)도 숫자로 준다
     let q = db
       .from("merchant_places")
-      .select("id, name, address, gu, dong, category_key, category_label, sub_type, is_franchise, is_good_price, is_location_approx, lat, lng")
+      .select(PLACE_COLUMNS)
       .ilike("name", pattern)
       .limit(limit * 2);
     if (opts.gu) q = q.eq("gu", opts.gu);

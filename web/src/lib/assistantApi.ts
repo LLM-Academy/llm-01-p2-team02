@@ -178,7 +178,7 @@ export async function fetchSuggestions(utype: string): Promise<Suggestion[] | nu
 }
 
 /** 질문을 서버로 보내 답을 받아요 */
-export async function askAssistant(message: string, opts: { utype: string; region: string; conv: string }): Promise<AskResult> {
+export async function askAssistant(message: string, opts: { utype: string; region: string; conv: string; /** 이 대화에서 마지막으로 보여 준 코스 */ course?: Course }): Promise<AskResult> {
   const sb = await getSupabase();
   if (!sb) return { err: BUSY };
   const near = NEAR.test(message), location = await findLocation(near);
@@ -190,6 +190,8 @@ export async function askAssistant(message: string, opts: { utype: string; regio
       region_gu: GU.includes(opts.region) ? opts.region : undefined,
       location: location ?? undefined,
       conversation_id: opts.conv, // 같은 채팅창의 대화만 기억해요
+      // "카페만 바꿔 줘"처럼 한 곳만 고칠 수 있게 지금 코스를 알려 줘요(가게 번호는 앱에서 "s123" 꼴)
+      course: opts.course && { start: opts.course.start, stops: opts.course.stops.map((s) => ({ slot: s.slot, place_id: Number(s.placeId.slice(1)) })) },
     },
   });
   if (error || !data?.answer) {

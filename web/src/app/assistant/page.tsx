@@ -111,7 +111,9 @@ function CourseView({ c, places }: { c: Course; places: Place[] }) {
     else spots.push({ id: p.id, lat: p.lat!, lng: p.lng!, label: `${s.slot} ${p.n}`, kind: "alt", no: s.order });
   });
   const pins: Pin[] = [
-    { id: "start", lat: c.start.lat, lng: c.start.lng, label: c.start.name, kind: "start" },
+    // 첫 가게에서 시작하는 코스면 출발 핀이 1번 핀을 가려서 빼요
+    ...(spots[0] && Math.abs(spots[0].lat - c.start.lat) < 1e-5 && Math.abs(spots[0].lng - c.start.lng) < 1e-5 ? []
+      : [{ id: "start", lat: c.start.lat, lng: c.start.lng, label: c.start.name, kind: "start" as const }]),
     ...spots,
   ];
   // 코스 길찾기: '내 위치 기준'으로 짠 코스면 내 위치에서 출발, 동네·장소를 말했으면 첫 장소에서 출발. 도착은 늘 마지막 장소
