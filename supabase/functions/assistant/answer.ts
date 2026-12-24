@@ -85,6 +85,22 @@ export function dropObviousPayment(answer: string): string {
     .trim()).filter(Boolean).join("\n");
 }
 
+/** 묻지 않은 영업시간·메뉴·가격 같은 정보가 "자료에 없어요"라고 덧붙인 문장을 뺀다.
+ *  사용자가 그것을 물었으면(예: "몇 시까지 해? 맛있어?") 그대로 둔다. */
+const UNASKED_TOPIC = /영업\s?시간|메뉴|가격|주차|맛|후기|평점|예약|전화/;
+const ASKED_TOPIC = /영업|몇\s?시|문\s?(열|닫)|메뉴|가격|얼마짜리|주차|맛|후기|평점|예약|전화/;
+const NO_DATA = /(자료|정보|데이터)[^.!?]*(없|모르)|확인하지 못|지도에서 확인|직접 확인/;
+/** 그 말 뒤에 홀로 남는 "지도에서 확인해 주세요." 같은 문장 */
+const CHECK_ELSEWHERE = /^(자세한 (건|내용은) )?(지도|가게|매장|카카오맵|네이버)[^.!?]{0,15}(확인|문의)해\s?주세요[.!]?$/;
+export function dropUnaskedInfo(answer: string, question: string): string {
+  if (ASKED_TOPIC.test(question)) return answer;
+  return answer.split("\n").map((line) => line
+    .split(/(?<=[.!?])\s+/)
+    .filter((sent) => !(UNASKED_TOPIC.test(sent) && NO_DATA.test(sent)) && !CHECK_ELSEWHERE.test(sent.trim()))
+    .join(" ")
+    .trim()).filter(Boolean).join("\n");
+}
+
 /** 지도·카드로 보여 주는 답(가게 추천·코스)을 만드는 도구 */
 const MAP_TOOLS = new Set(["plan_course", "edit_course", "suggest_course_options", "recommend_alternative_merchants", "recommend_near_place", "recommend_for_me", "find_nearby_merchants"]);
 
@@ -265,11 +281,14 @@ export async function answerQuestion(input: AnswerInput): Promise<AnswerResult> 
   }
   // 가끔 도구를 부르지 않고 "확인해 볼게요" 같은 예고만 답한다(2026-12-22 실제 서버에서 확인).
   // 그때는 도구를 먼저 쓰라는 말을 덧붙여 한 번만 다시 묻는다.
-  if (final && final.stop_reason !== "refusal" && toolCalls.length === 0 && isPromiseOnly(readAnswer(textOf(final), [])?.answer ?? "")) {
+  // 도구 없이 "고깃집 세 곳을 찾았어요"처럼 찾은 척만 하는 답도 같다(2026-12-24 골든셋 G-56: 지도·카드 없이 말만 나감).
+  const claimsFound = (a: string) => /찾았어요|찾아봤어요|추천해 드릴게요|바꾼 코스|뺀 코스/.test(a);
+  const firstAnswer = final ? readAnswer(textOf(final), [])?.answer ?? "" : "";
+  if (final && final.stop_reason !== "refusal" && toolCalls.length === 0 && (isPromiseOnly(firstAnswer) || claimsFound(firstAnswer))) {
     console.warn("예고만 한 답이라 한 번 더 묻습니다");
     final = (await ask([
       ...input.history,
-      { role: "user", content: `[앱 정보] ${appInfo}\n\n${input.message}\n\n(필요한 도구를 먼저 불러 그 결과로 답할 것. "확인해 볼게요" 같은 예고만 쓰지 말 것)` },
+      { role: "user", content: `[앱 정보] ${appInfo}\n\n${input.message}\n\n(필요한 도구를 먼저 불러 그 결과로 답할 것. "확인해 볼게요" 같은 예고나 도구 없이 "찾았어요"라고만 쓰지 말 것)` },
     ])) ?? final;
   }
   if (!final) throw new Error("Claude 응답이 없어요");
@@ -315,6 +334,7 @@ export async function answerQuestion(input: AnswerInput): Promise<AnswerResult> 
   const calcAnswer = toolCalls.some((t) => t.name === "estimate_cashback" || t.name === "search_merchants_by_name") &&
     !toolCalls.some((t) => t.name === "get_my_spending_summary");
   if (calcAnswer) answer = dropObviousPayment(answer) || answer;
+  answer = dropUnaskedInfo(answer, input.message) || answer;
   const shown = mapAnswer ? headlineOf(answer) : answer;
   // 가게·코스를 보여 줬는데 이어질 질문이 비었으면 기본 질문을 붙인다(빈 채로 두면 앱이 처음 화면의 추천 질문을 보여 줘 엉뚱해 보인다)
   if (formatOk && nextQuestions.length === 0 && placeCards.length > 0) nextQuestions = defaultNext(placeCards, Boolean(courseCard));
