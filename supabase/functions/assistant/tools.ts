@@ -254,13 +254,19 @@ export function createTools(ctx: ToolContext) {
           areaNote = `'${dong}'이라는 동의 가맹점을 찾지 못함`;
         }
       }
-      if (!gu) {
-        return json({ error: "AREA_UNKNOWN", message: areaNote ?? "구나 동을 알 수 없음. 사용자에게 동네를 물어볼 것." });
-      }
       // 찾은 장소 좌표(around)가 있으면 그 기준, 사용자가 다른 동네를 말했으면(near_me=false) 지금 위치를 쓰지 않는다
       const at = input.around_lat != null && input.around_lng != null
         ? { lat: input.around_lat, lng: input.around_lng }
         : input.near_me === false ? null : ctx.location;
+      // 구·동을 말하지 않았어도 위치가 있으면 가장 가까운 가맹점의 구·동을 쓴다
+      // (전에는 "위치를 확인하지 못했다"며 동네를 되물었다. 2026-12-24 실제 대화 "내 근처로 소고기 먹을래")
+      if (!gu && at) {
+        const near = await findNearbyMerchants(ctx.db, at, { maxDistanceM: 3000, limit: 1 }).catch(() => []);
+        if (near[0]?.gu && (GU_LIST as readonly string[]).includes(near[0].gu)) { gu = near[0].gu as Gu; dong = dong ?? near[0].dong ?? null; }
+      }
+      if (!gu) {
+        return json({ error: "AREA_UNKNOWN", message: areaNote ?? "구나 동을 알 수 없음. 사용자에게 동네를 물어볼 것." });
+      }
       const result = await recommendAlternatives(ctx.db, {
         category: input.category,
         gu,
@@ -288,7 +294,8 @@ export function createTools(ctx: ToolContext) {
     name: "search_merchants_by_name",
     description:
       "가게 이름(일부도 가능)으로 온통대전 가맹점을 찾는다. 가맹점인지 확인하거나, 대체 가맹점 추천 전에 업종·세부 종류·위치를 알아낼 때 쓴다. " +
-      "결과가 없으면 가맹점 목록에 없는 것이다(이름 표기가 다를 수도 있음).",
+      "결과가 없으면 가맹점 목록에 없는 것이다(이름 표기가 다를 수도 있음). " +
+      "'차돌집', '차돌구이 파는 곳', '삼겹살집', '한우집', '고깃집'처럼 음식·고기 종류를 말한 것은 가게 이름이 아니므로 이 도구를 쓰지 말고, 추천 도구의 kind 에 그 말(차돌, 삼겹살, 한우)을 넣는다.",
     inputSchema: z.object({
       name: z.string().min(1).max(40).describe("가게 이름"),
       gu: guEnum.optional().describe("구로 좁히기. 모르면 비움"),
@@ -461,7 +468,7 @@ export function createTools(ctx: ToolContext) {
       place: z.string().trim().min(2).max(40).describe("기준 장소 이름. 사용자가 말한 동네도 같이 (예: 둔산동 그린컴퓨터아트학원)"),
       category: categoryEnum.describe("업종 키 (예: restaurant, cafe)"),
       kind: z.string().max(30).optional().describe("찾는 종류를 사용자 말 그대로 (예: 칼국수, 커피). 도구가 세부 그룹을 스스로 찾는다"),
-      limit: z.number().int().min(1).max(5).optional().describe("추천 개수. 기본 3"),
+      limit: z.number().int().min(1).max(10).optional().describe("추천 개수. 기본 3. 사용자가 더 많이 원하면 10까지"),
     }),
     run: async (input) => {
       const limit = input.limit ?? 3;
