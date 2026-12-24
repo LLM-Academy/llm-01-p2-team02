@@ -8,6 +8,8 @@ import { z } from "zod";
 import { kstDate, type UserType } from "../_shared/cashback.ts";
 import { loadSpendingAnalysis, loadSpendingPreferences, type SpendingAnalysis, type SpendingPreferences } from "../_shared/spending.ts";
 import type { LatLng } from "../_shared/merchants.ts";
+import { loadCurrentCourse } from "../_shared/course.ts";
+import { MEAL_ROUTE_BUTTON, needsMealRouteButton, pickQuestions, wantsCourse } from "./course_intent.ts";
 import { SKILL_TEXT } from "./skill_text.ts";
 import { createTools, type CourseCard, type Evidence, type PlaceCard } from "./tools.ts";
 
@@ -83,8 +85,24 @@ export function dropObviousPayment(answer: string): string {
     .trim()).filter(Boolean).join("\n");
 }
 
+/** 묻지 않은 영업시간·메뉴·가격 같은 정보가 "자료에 없어요"라고 덧붙인 문장을 뺀다.
+ *  사용자가 그것을 물었으면(예: "몇 시까지 해? 맛있어?") 그대로 둔다. */
+const UNASKED_TOPIC = /영업\s?시간|메뉴|가격|주차|맛|후기|평점|예약|전화/;
+const ASKED_TOPIC = /영업|몇\s?시|문\s?(열|닫)|메뉴|가격|얼마짜리|주차|맛|후기|평점|예약|전화/;
+const NO_DATA = /(자료|정보|데이터)[^.!?]*(없|모르)|확인하지 못|지도에서 확인|직접 확인/;
+/** 그 말 뒤에 홀로 남는 "지도에서 확인해 주세요." 같은 문장 */
+const CHECK_ELSEWHERE = /^(자세한 (건|내용은) )?(지도|가게|매장|카카오맵|네이버)[^.!?]{0,15}(확인|문의)해\s?주세요[.!]?$/;
+export function dropUnaskedInfo(answer: string, question: string): string {
+  if (ASKED_TOPIC.test(question)) return answer;
+  return answer.split("\n").map((line) => line
+    .split(/(?<=[.!?])\s+/)
+    .filter((sent) => !(UNASKED_TOPIC.test(sent) && NO_DATA.test(sent)) && !CHECK_ELSEWHERE.test(sent.trim()))
+    .join(" ")
+    .trim()).filter(Boolean).join("\n");
+}
+
 /** 지도·카드로 보여 주는 답(가게 추천·코스)을 만드는 도구 */
-const MAP_TOOLS = new Set(["plan_course", "recommend_alternative_merchants", "recommend_near_place", "recommend_for_me", "find_nearby_merchants"]);
+const MAP_TOOLS = new Set(["plan_course", "edit_course", "suggest_course_options", "recommend_alternative_merchants", "recommend_near_place", "recommend_for_me", "find_nearby_merchants"]);
 
 /** 답의 첫 줄(목록이 아닌 첫 문장 줄). 없으면 답 전체 */
 export function headlineOf(answer: string): string {
@@ -133,6 +151,12 @@ export function spendingLoaders(token: string, userType: UserType) {
   return { loadSpending, loadPreferences };
 }
 
+/** 앱이 다시 보내는 지금 코스: 출발점과 가게 번호만. 가게 정보는 DB 에서 다시 읽는다 */
+export interface CourseState {
+  start: { name: string; lat: number; lng: number };
+  stops: { slot: string; place_id: number }[];
+}
+
 export interface AnswerInput {
   anthropic: Anthropic;
   db: SupabaseClient;
@@ -145,6 +169,8 @@ export interface AnswerInput {
   /** 이 채팅창에서 이미 한 질문(이어질 질문에서 뺀다) */
   askedBefore: string[];
   loaders: ReturnType<typeof spendingLoaders>;
+  /** 앱 화면에 있는 마지막 코스(한 곳만 고칠 때 쓴다) */
+  currentCourse?: CourseState | null;
   model?: string;
   effort?: Effort;
 }
@@ -175,12 +201,18 @@ export async function answerQuestion(input: AnswerInput): Promise<AnswerResult> 
   const model = input.model ?? DEFAULT_MODEL;
   const effort = input.effort ?? DEFAULT_EFFORT;
 
+  const currentCourse = input.currentCourse ? await loadCurrentCourse(input.db, input.currentCourse) : null;
+  const text0 = (m?: Anthropic.Beta.BetaMessageParam) => (typeof m?.content === "string" ? m.content : "");
+  const courseAllowed = wantsCourse(input.message, input.history.length >= 2
+    ? { question: text0(input.history.at(-2)), answer: text0(input.history.at(-1)) } : null);
+
   // 이번 질문 (앱이 아는 정보를 앞에 붙인다. 스킬 지침은 바뀌지 않게 두어 캐시가 잘 걸리게 한다.)
   const appInfo = [
     `오늘(한국 시간): ${kstDate()}`,
     `사용자 위치: ${input.location ? "있음(앱이 도구에 넘김)" : "없음"}`,
     `사용자 유형: ${input.userType}`,
     input.regionGu ? `설정한 지역: 대전 ${input.regionGu}` : null,
+    currentCourse ? `지금 코스: ${currentCourse.stops.map((s, i) => `${i + 1}. ${s.slot} ${s.merchant.name}`).join(" → ")}` : null,
   ].filter(Boolean).join(" · ");
   const messages: Anthropic.Beta.BetaMessageParam[] = [
     ...input.history,
@@ -191,10 +223,13 @@ export async function answerQuestion(input: AnswerInput): Promise<AnswerResult> 
   const evidence: Evidence[] = [];
   const toolCalls: AnswerResult["toolCalls"] = [];
   let course: CourseCard | null = null;
+  let optionSlot: string | null = null;
   const tools = createTools({
     db: input.db, location: input.location, userType: input.userType, places, evidence,
     loadSpending: input.loaders.loadSpending, loadPreferences: input.loaders.loadPreferences,
     setCourse: (c) => { course = c; },
+    message: input.message, courseAllowed, currentCourse,
+    setCourseOptions: (slot) => { optionSlot = slot; },
   }).map((t) => {
     // 도구가 불린 순서를 기록만 하고 그대로 실행한다
     const run = t.run as (args: unknown, ...rest: unknown[]) => unknown;
@@ -246,11 +281,14 @@ export async function answerQuestion(input: AnswerInput): Promise<AnswerResult> 
   }
   // 가끔 도구를 부르지 않고 "확인해 볼게요" 같은 예고만 답한다(2026-12-22 실제 서버에서 확인).
   // 그때는 도구를 먼저 쓰라는 말을 덧붙여 한 번만 다시 묻는다.
-  if (final && final.stop_reason !== "refusal" && toolCalls.length === 0 && isPromiseOnly(readAnswer(textOf(final), [])?.answer ?? "")) {
+  // 도구 없이 "고깃집 세 곳을 찾았어요"처럼 찾은 척만 하는 답도 같다(2026-12-24 골든셋 G-56: 지도·카드 없이 말만 나감).
+  const claimsFound = (a: string) => /찾았어요|찾아봤어요|추천해 드릴게요|바꾼 코스|뺀 코스/.test(a);
+  const firstAnswer = final ? readAnswer(textOf(final), [])?.answer ?? "" : "";
+  if (final && final.stop_reason !== "refusal" && toolCalls.length === 0 && (isPromiseOnly(firstAnswer) || claimsFound(firstAnswer))) {
     console.warn("예고만 한 답이라 한 번 더 묻습니다");
     final = (await ask([
       ...input.history,
-      { role: "user", content: `[앱 정보] ${appInfo}\n\n${input.message}\n\n(필요한 도구를 먼저 불러 그 결과로 답할 것. "확인해 볼게요" 같은 예고만 쓰지 말 것)` },
+      { role: "user", content: `[앱 정보] ${appInfo}\n\n${input.message}\n\n(필요한 도구를 먼저 불러 그 결과로 답할 것. "확인해 볼게요" 같은 예고나 도구 없이 "찾았어요"라고만 쓰지 말 것)` },
     ])) ?? final;
   }
   if (!final) throw new Error("Claude 응답이 없어요");
@@ -281,7 +319,7 @@ export async function answerQuestion(input: AnswerInput): Promise<AnswerResult> 
     .sort((a, b) => flat.indexOf(squash(a.name)) - flat.indexOf(squash(b.name)))
     // 이름이 같은(띄어쓰기·괄호만 다른) 가게가 같은 동에 두 건 있으면 카드는 하나만
     .filter((p, i, all) => all.findIndex((q) => squash(q.name) === squash(p.name) && q.dong === p.dong) === i)
-    .slice(0, 5);
+    .slice(0, 10); // "10곳 보여 줘"처럼 많이 원하면 10곳까지
   // 코스는 답에 이름이 다 안 나와도 코스 순서대로 카드를 보낸다
   const courseCard = course as CourseCard | null;
   const placeCards = courseCard
@@ -296,9 +334,15 @@ export async function answerQuestion(input: AnswerInput): Promise<AnswerResult> 
   const calcAnswer = toolCalls.some((t) => t.name === "estimate_cashback" || t.name === "search_merchants_by_name") &&
     !toolCalls.some((t) => t.name === "get_my_spending_summary");
   if (calcAnswer) answer = dropObviousPayment(answer) || answer;
+  answer = dropUnaskedInfo(answer, input.message) || answer;
   const shown = mapAnswer ? headlineOf(answer) : answer;
   // 가게·코스를 보여 줬는데 이어질 질문이 비었으면 기본 질문을 붙인다(빈 채로 두면 앱이 처음 화면의 추천 질문을 보여 줘 엉뚱해 보인다)
   if (formatOk && nextQuestions.length === 0 && placeCards.length > 0) nextQuestions = defaultNext(placeCards, Boolean(courseCard));
+  // 코스 한 곳의 후보를 보여 줬으면, 누르는 대로 그 가게로 바뀐 동선이 나오게 한다
+  if (formatOk && optionSlot && !courseCard && placeCards.length > 0) nextQuestions = pickQuestions(optionSlot, placeCards.map((p) => p.name));
+  else if (formatOk && !courseCard && placeCards.length > 0 && needsMealRouteButton(input.message)) {
+    nextQuestions = [...nextQuestions.filter((q) => !/동선|코스/.test(q)).slice(0, NEXT_MAX - 1), MEAL_ROUTE_BUTTON];
+  }
 
   return {
     answer: shown, fullAnswer: answer, nextQuestions, places: placeCards, course: courseCard, evidence, toolCalls,

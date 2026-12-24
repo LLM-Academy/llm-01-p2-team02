@@ -2,13 +2,13 @@
 //
 // POST /functions/v1/assistant
 //   헤더: Authorization: Bearer <로그인(익명 포함) 사용자의 access token>
-//   본문: { mode?: "chat" | "suggestions", message, location?: { lat, lng }, user_type?, region_gu? }
+//   본문: { mode?: "chat" | "suggestions", message, location?: { lat, lng }, user_type?, region_gu?, course?: 지금 화면의 코스 }
 //   소비 분석은 DB 함수 spending_analysis 결과를 그대로 쓴다(소비 분석 화면과 같은 숫자).
 //   실제 결제 내역이 없는 사용자는 원본 더미 데이터(hangyeol_transactions)를 그대로 분석한다(payment_rows).
 //   응답(chat): { answer, places: PlaceCard[], evidence: Evidence[], next_questions: string[] }
 //   응답(suggestions): { greeting, suggestions: { label, message }[] }
 //
-// 흐름: 사용자 확인 → 최근 7일 대화 불러오기 → Claude(스킬 지침 + 도구 9개)로 답 만들기(answer.ts) → 대화 저장
+// 흐름: 사용자 확인 → 최근 7일 대화 불러오기 → Claude(스킬 지침 + 도구 12개)로 답 만들기(answer.ts) → 대화 저장
 // 비밀값: ANTHROPIC_API_KEY (supabase secrets set), SUPABASE_URL·SUPABASE_SERVICE_ROLE_KEY (Supabase가 자동 제공)
 
 import Anthropic from "@anthropic-ai/sdk";
@@ -40,6 +40,11 @@ const RequestBody = z.object({
   region_gu: z.enum(GU_LIST).nullish(),
   // 채팅창 번호. 같은 채팅창의 대화만 기억한다. 없으면(예전 앱) 최근 7일 대화를 기억한다
   conversation_id: z.string().uuid().nullish(),
+  // 화면에 있는 마지막 코스. '카페만 바꿔 줘'처럼 한 곳만 고칠 때 쓴다. 저장하지 않는다
+  course: z.object({
+    start: z.object({ name: z.string().max(60), lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) }),
+    stops: z.array(z.object({ slot: z.string().max(20), place_id: z.number().int().positive() })).min(1).max(7),
+  }).nullish().catch(null),
 });
 
 function reply(status: number, body: unknown) {
@@ -137,7 +142,7 @@ Deno.serve(async (req) => {
     result = await answerQuestion({
       anthropic, db, userType, location, regionGu: body.region_gu ?? null, message, history,
       askedBefore: historyRows.filter((r) => r.role === "user").map((r) => r.content),
-      loaders,
+      loaders, currentCourse: body.course ?? null,
     });
   } catch (err) {
     if (err instanceof Anthropic.RateLimitError) {

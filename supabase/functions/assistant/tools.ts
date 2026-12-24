@@ -20,7 +20,10 @@ import {
 } from "../_shared/merchants.ts";
 import type { SpendingAnalysis, SpendingPreferences } from "../_shared/spending.ts";
 import { searchPlace } from "../_shared/places.ts";
-import { planCourse } from "../_shared/course.ts";
+import {
+  courseFromShops, courseStopOptions, editCourse, planCourse, type CourseError, type CoursePlan, type CurrentCourse,
+} from "../_shared/course.ts";
+import { mayEditCourse } from "./course_intent.ts";
 
 /** 앱 화면의 가게 카드에 쓰는 정보. */
 export interface PlaceCard {
@@ -72,6 +75,14 @@ export interface ToolContext {
   loadPreferences: () => Promise<SpendingPreferences | null>;
   /** 코스를 짰으면 앱에 보낼 코스를 넘긴다 */
   setCourse?: (course: CourseCard) => void;
+  /** 이번 질문. 코스를 고쳐도 되는지 볼 때 쓴다 */
+  message: string;
+  /** 동선을 원한 질문인지(course_intent.ts). 아니면 코스를 짜지 않는다 */
+  courseAllowed: boolean;
+  /** 지금 화면에 있는 코스. 없으면 null */
+  currentCourse: CurrentCourse | null;
+  /** 코스 한 곳의 후보를 보여 줬으면 그 자리 이름(점심·카페 등)을 넘긴다 */
+  setCourseOptions?: (slot: string) => void;
 }
 
 const categoryEnum = z.enum(CATEGORY_KEYS);
@@ -120,6 +131,7 @@ function forModel(ctx: ToolContext, rows: Merchant[]) {
 }
 
 const json = (v: unknown) => JSON.stringify(v);
+const NO_COURSE = { error: "NO_COURSE", message: "지금 코스가 없음. 추천 도구로 가게를 찾거나, 동선을 원하면 plan_course 를 쓸 것." };
 
 /** 두 좌표 사이 거리(m) */
 function metersBetween(a: LatLng, b: { lat: number; lng: number }): number {
@@ -242,13 +254,19 @@ export function createTools(ctx: ToolContext) {
           areaNote = `'${dong}'이라는 동의 가맹점을 찾지 못함`;
         }
       }
-      if (!gu) {
-        return json({ error: "AREA_UNKNOWN", message: areaNote ?? "구나 동을 알 수 없음. 사용자에게 동네를 물어볼 것." });
-      }
       // 찾은 장소 좌표(around)가 있으면 그 기준, 사용자가 다른 동네를 말했으면(near_me=false) 지금 위치를 쓰지 않는다
       const at = input.around_lat != null && input.around_lng != null
         ? { lat: input.around_lat, lng: input.around_lng }
         : input.near_me === false ? null : ctx.location;
+      // 구·동을 말하지 않았어도 위치가 있으면 가장 가까운 가맹점의 구·동을 쓴다
+      // (전에는 "위치를 확인하지 못했다"며 동네를 되물었다. 2026-12-24 실제 대화 "내 근처로 소고기 먹을래")
+      if (!gu && at) {
+        const near = await findNearbyMerchants(ctx.db, at, { maxDistanceM: 3000, limit: 1 }).catch(() => []);
+        if (near[0]?.gu && (GU_LIST as readonly string[]).includes(near[0].gu)) { gu = near[0].gu as Gu; dong = dong ?? near[0].dong ?? null; }
+      }
+      if (!gu) {
+        return json({ error: "AREA_UNKNOWN", message: areaNote ?? "구나 동을 알 수 없음. 사용자에게 동네를 물어볼 것." });
+      }
       const result = await recommendAlternatives(ctx.db, {
         category: input.category,
         gu,
@@ -276,7 +294,8 @@ export function createTools(ctx: ToolContext) {
     name: "search_merchants_by_name",
     description:
       "가게 이름(일부도 가능)으로 온통대전 가맹점을 찾는다. 가맹점인지 확인하거나, 대체 가맹점 추천 전에 업종·세부 종류·위치를 알아낼 때 쓴다. " +
-      "결과가 없으면 가맹점 목록에 없는 것이다(이름 표기가 다를 수도 있음).",
+      "결과가 없으면 가맹점 목록에 없는 것이다(이름 표기가 다를 수도 있음). " +
+      "'차돌집', '차돌구이 파는 곳', '삼겹살집', '한우집', '고깃집'처럼 음식·고기 종류를 말한 것은 가게 이름이 아니므로 이 도구를 쓰지 말고, 추천 도구의 kind 에 그 말(차돌, 삼겹살, 한우)을 넣는다.",
     inputSchema: z.object({
       name: z.string().min(1).max(40).describe("가게 이름"),
       gu: guEnum.optional().describe("구로 좁히기. 모르면 비움"),
@@ -449,7 +468,7 @@ export function createTools(ctx: ToolContext) {
       place: z.string().trim().min(2).max(40).describe("기준 장소 이름. 사용자가 말한 동네도 같이 (예: 둔산동 그린컴퓨터아트학원)"),
       category: categoryEnum.describe("업종 키 (예: restaurant, cafe)"),
       kind: z.string().max(30).optional().describe("찾는 종류를 사용자 말 그대로 (예: 칼국수, 커피). 도구가 세부 그룹을 스스로 찾는다"),
-      limit: z.number().int().min(1).max(5).optional().describe("추천 개수. 기본 3"),
+      limit: z.number().int().min(1).max(10).optional().describe("추천 개수. 기본 3. 사용자가 더 많이 원하면 10까지"),
     }),
     run: async (input) => {
       const limit = input.limit ?? 3;
@@ -637,14 +656,54 @@ export function createTools(ctx: ToolContext) {
     },
   });
 
+  /** 짠 코스를 앱에 넘기고 모델에게 요약을 준다(새로 짜기·가게 잇기·고치기 공통) */
+  const showCourse = (plan: CoursePlan | CourseError, tool = "코스 짜기") => {
+    if ("error" in plan) {
+      ctx.evidence.push({ tool, summary: plan.message });
+      return json(plan);
+    }
+    remember(ctx, plan.stops.map((s) => s.merchant));
+    ctx.setCourse?.({
+      start: { name: plan.start.name, lat: plan.start.lat, lng: plan.start.lng },
+      stops: plan.stops.map((s) => ({
+        order: s.order, slot: s.slot, place_id: s.merchant.id, distance_from_prev_m: s.distance_from_prev_m,
+        est_amount_krw: s.est_amount_krw, cashback_rate_percent: s.cashback_rate_percent, est_cashback_krw: s.est_cashback_krw,
+      })),
+      total_amount_krw: plan.total_amount_krw, total_cashback_krw: plan.total_cashback_krw, remaining_limit_krw: plan.remaining_limit_krw,
+    });
+    ctx.evidence.push({
+      tool,
+      summary: `${plan.start.name} 출발, ${plan.stops.map((s) => `${s.slot} ${s.merchant.name}`).join(" → ")} · 예상 ${plan.total_amount_krw.toLocaleString("ko-KR")}원, 캐시백 ${plan.total_cashback_krw.toLocaleString("ko-KR")}원` +
+        `${plan.stops_from === "history" ? " (결제 내역으로 순서를 정함)" : plan.stops_from === "user" ? " (말한 순서대로)" : ""}`,
+    });
+    return json({
+      start: plan.start.name,
+      stops_from: { history: "사용자의 결제 내역으로 순서와 종류를 정함", user: "사용자가 말한 순서대로", default: "결제 내역이 없어 기본 순서(점심→카페→저녁)" }[plan.stops_from],
+      stops: plan.stops.map((s) => ({
+        order: s.order, slot: s.slot, name: s.merchant.name, kind: s.merchant.sub_type ?? s.kind,
+        area: [s.merchant.gu, s.merchant.dong].filter(Boolean).join(" "),
+        distance_from_prev_m: s.distance_from_prev_m, est_amount_krw: s.est_amount_krw, amount_basis: s.amount_basis,
+        cashback_rate_percent: s.cashback_rate_percent, est_cashback_krw: s.est_cashback_krw, reasons: s.reasons,
+      })),
+      // 사용자가 직접 말한 장소를 못 찾았을 때만 알린다(결제 내역으로 정한 장소가 빠진 것은 말하지 않게)
+      skipped: plan.stops_from === "user" ? plan.skipped : [],
+      total_amount_krw: plan.total_amount_krw,
+      total_cashback_krw: plan.total_cashback_krw,
+      remaining_limit_krw: plan.remaining_limit_krw,
+      notes: plan.notes,
+    });
+  };
+
   const course = betaZodTool({
     name: "plan_course",
     description:
-      "데이트·나들이·하루 일정처럼 여러 장소를 순서대로 잇는 코스를 짜는 도구('점심부터 저녁까지 코스', '데이트 코스 추천'). " +
+      "사용자가 동선을 원할 때만 여러 장소를 순서대로 잇는 코스를 짜는 도구. 부르는 때: 코스·동선·루트를 말함, 데이트, '친구랑 놀 건데 추천해 줘', '점심부터 저녁까지 놀 거야'. " +
+      "부르지 않는 때(추천 도구로 가게만 추천): 한 종류만 찾음('둔산동 카페', '밥 먹고 갈 만한 근처 카페'), '아이랑 나들이 갈 만한 곳', '오늘 둔산동에서 뭐 하지', '점심 먹고 카페 갈 건데 추천해 줘', '밥집이랑 카페 추천해 줘', 그 밖에 애매한 질문. " +
       "다음 장소는 앞 장소에서 가까운 온통대전 가맹점으로 고르고, 장소마다 예상 금액·캐시백과 하루 합계, 이번 달 남은 한도를 계산해 준다. " +
       "코스 질문에는 이 도구 하나만 부른다. stops 를 비우면 사용자의 결제 내역(평소 점심 음식, 자주 가는 카페, 놀러 가는 곳, 저녁)으로 순서와 종류를 정한다. " +
       "사용자가 순서나 종류를 말했으면(예: '카페 갔다가 저녁') 그대로 stops 에 넣는다. " +
-      "start 에는 사용자가 말한 동네·장소(예: 둔산동, 대전역)를 넣고, 말하지 않았으면 비운다(지금 위치에서 시작).",
+      "start 에는 사용자가 말한 동네·장소(예: 둔산동, 대전역)를 넣고, 말하지 않았으면 비운다(지금 위치에서 시작). " +
+      "'이 가게들로 동선 짜 줘'면 앞에서 추천한 가게 이름을 shops 에 그대로 넣는다. 이미 짠 코스에서 한 곳만 고칠 때는 edit_course 를 쓴다.",
     inputSchema: z.object({
       start: z.string().trim().max(40).optional().describe("출발할 동네나 장소. 말하지 않았으면 비움"),
       stops: z.array(z.object({
@@ -652,48 +711,72 @@ export function createTools(ctx: ToolContext) {
         category: categoryEnum.describe("업종 키"),
         kind: z.string().max(30).optional().describe("찾는 종류를 사용자 말 그대로 (예: 파스타, 커피, 영화관)"),
       })).max(5).optional().describe("사용자가 순서나 종류를 말했을 때만. 아니면 비움"),
+      shops: z.array(z.string().max(60)).max(5).optional().describe("앞에서 추천한 가게들을 그대로 이을 때만 그 가게 이름들"),
     }),
     run: async (input) => {
+      if (!ctx.courseAllowed) {
+        return json({
+          error: "ROUTE_NOT_ASKED",
+          message: "사용자가 동선을 원한다고 하지 않음. 코스·동선이라는 말 없이 추천 도구(recommend_alternative_merchants, recommend_near_place 등)로 가게만 추천할 것.",
+        });
+      }
+      if (input.shops?.length) return showCourse(await courseFromShops(ctx.db, input.shops, ctx.location, ctx));
       const plan = await planCourse(ctx.db, {
         start: input.start ?? null, location: ctx.location, stops: input.stops ?? null, userType: ctx.userType,
         loadPreferences: ctx.loadPreferences, loadSpending: () => ctx.loadSpending(null),
       });
-      if ("error" in plan) {
-        ctx.evidence.push({ tool: "코스 짜기", summary: plan.message });
-        return json(plan);
-      }
-      remember(ctx, plan.stops.map((s) => s.merchant));
-      ctx.setCourse?.({
-        start: { name: plan.start.name, lat: plan.start.lat, lng: plan.start.lng },
-        stops: plan.stops.map((s) => ({
-          order: s.order, slot: s.slot, place_id: s.merchant.id, distance_from_prev_m: s.distance_from_prev_m,
-          est_amount_krw: s.est_amount_krw, cashback_rate_percent: s.cashback_rate_percent, est_cashback_krw: s.est_cashback_krw,
-        })),
-        total_amount_krw: plan.total_amount_krw, total_cashback_krw: plan.total_cashback_krw, remaining_limit_krw: plan.remaining_limit_krw,
-      });
-      ctx.evidence.push({
-        tool: "코스 짜기",
-        summary: `${plan.start.name} 출발, ${plan.stops.map((s) => `${s.slot} ${s.merchant.name}`).join(" → ")} · 예상 ${plan.total_amount_krw.toLocaleString("ko-KR")}원, 캐시백 ${plan.total_cashback_krw.toLocaleString("ko-KR")}원` +
-          `${plan.stops_from === "history" ? " (결제 내역으로 순서를 정함)" : plan.stops_from === "user" ? " (말한 순서대로)" : ""}`,
-      });
-      return json({
-        start: plan.start.name,
-        stops_from: { history: "사용자의 결제 내역으로 순서와 종류를 정함", user: "사용자가 말한 순서대로", default: "결제 내역이 없어 기본 순서(점심→카페→저녁)" }[plan.stops_from],
-        stops: plan.stops.map((s) => ({
-          order: s.order, slot: s.slot, name: s.merchant.name, kind: s.merchant.sub_type ?? s.kind,
-          area: [s.merchant.gu, s.merchant.dong].filter(Boolean).join(" "),
-          distance_from_prev_m: s.distance_from_prev_m, est_amount_krw: s.est_amount_krw, amount_basis: s.amount_basis,
-          cashback_rate_percent: s.cashback_rate_percent, est_cashback_krw: s.est_cashback_krw, reasons: s.reasons,
-        })),
-        // 사용자가 직접 말한 장소를 못 찾았을 때만 알린다(결제 내역으로 정한 장소가 빠진 것은 말하지 않게)
-        skipped: plan.stops_from === "user" ? plan.skipped : [],
-        total_amount_krw: plan.total_amount_krw,
-        total_cashback_krw: plan.total_cashback_krw,
-        remaining_limit_krw: plan.remaining_limit_krw,
-        notes: plan.notes,
-      });
+      return showCourse(plan);
     },
   });
 
-  return [findNearby, recommend, searchByName, cashback, spending, rules, forMe, findPlace, nearPlace, course];
+  const suggestStop = betaZodTool({
+    name: "suggest_course_options",
+    description:
+      "지금 코스의 한 곳을 대신할 후보 가게를 찾는다. 코스는 바꾸지 않는다. " +
+      "코스를 본 사용자가 '근처에 다른 카페도 있어?', '저녁은 고깃집이 좋겠어'처럼 다른 곳을 궁금해하거나 바라는 종류만 말하면 이 도구를 부른다. " +
+      "사용자가 후보 가운데 하나를 고르면 그때 edit_course 로 바꾼다.",
+    inputSchema: z.object({
+      order: z.number().int().min(1).max(7).describe("[앱 정보]의 지금 코스에서 바꿀 순서 번호"),
+      category: categoryEnum.optional().describe("다른 업종을 바랄 때만. 비우면 지금 가게와 같은 업종"),
+      kind: z.string().max(30).optional().describe("사용자가 말한 종류 그대로 (예: 고깃집, 디저트). 말하지 않았으면 비움"),
+    }),
+    run: async (input) => {
+      if (!ctx.currentCourse) return json(NO_COURSE);
+      const found = await courseStopOptions(ctx.db, ctx.currentCourse, input, ctx.loadPreferences);
+      if ("error" in found) {
+        ctx.evidence.push({ tool: "코스 후보 찾기", summary: found.message });
+        return json(found);
+      }
+      remember(ctx, found.merchants);
+      ctx.setCourseOptions?.(found.slot);
+      ctx.evidence.push({ tool: "코스 후보 찾기", summary: `${found.slot} 자리 근처 → ${found.merchants.length}곳 (지금 코스는 그대로)` });
+      return json({ slot: found.slot, distance_from: "지금 코스의 그 장소", merchants: recForModel(ctx, found.merchants) });
+    },
+  });
+
+  const editStop = betaZodTool({
+    name: "edit_course",
+    description:
+      "지금 코스에서 한 곳만 바꾸거나 뺀다. 나머지 가게와 순서는 그대로 둔다. " +
+      "'카페만 다른 데로 바꿔 줘'(replace, shop_name 비움), '저녁을 ○○로 바꿔 줘'(replace, shop_name=○○), '카페 빼고 다시 짜 줘'(remove). " +
+      "사용자가 바꾸라고 하지 않았거나 후보를 고르지 않았으면 부르지 말고 suggest_course_options 를 쓴다.",
+    inputSchema: z.object({
+      order: z.number().int().min(1).max(7).describe("[앱 정보]의 지금 코스에서 고칠 순서 번호"),
+      action: z.enum(["replace", "remove"]),
+      shop_name: z.string().max(60).optional().describe("사용자가 고른 가게 이름 그대로. 고르지 않았으면 비움"),
+      category: categoryEnum.optional().describe("다른 업종으로 바꿀 때만"),
+      kind: z.string().max(30).optional().describe("바라는 종류를 말했을 때만 (예: 노래방)"),
+    }),
+    run: async (input) => {
+      if (!ctx.currentCourse) return json(NO_COURSE);
+      if (!mayEditCourse(ctx.message, input.shop_name)) {
+        return json({ error: "NOT_CHOSEN", message: "사용자가 아직 고르지 않음. 코스를 바꾸지 말고 suggest_course_options 로 후보를 보여 줄 것." });
+      }
+      return showCourse(await editCourse(ctx.db, ctx.currentCourse, {
+        order: input.order, action: input.action, shopName: input.shop_name?.trim() || null, category: input.category, kind: input.kind,
+      }, ctx), "코스 고치기");
+    },
+  });
+
+  return [findNearby, recommend, searchByName, cashback, spending, rules, forMe, findPlace, nearPlace, course, suggestStop, editStop];
 }

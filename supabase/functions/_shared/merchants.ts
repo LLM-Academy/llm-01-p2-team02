@@ -147,6 +147,7 @@ const GROUP_WORDS: Record<string, string> = {
   피자: "western", 파스타: "western", 스테이크: "western", 브런치: "western",
   햄버거: "fastfood", 버거: "fastfood", 샌드위치: "fastfood",
   삼겹살: "bbq", 고깃집: "bbq", 갈비: "bbq", 곱창: "bbq", 막창: "bbq", 고기: "bbq",
+  차돌: "bbq", 한우: "bbq", 소고기: "bbq", 돼지: "bbq", 목살: "bbq", 대패: "bbq", 오겹살: "bbq", 갈매기살: "bbq", 등심: "bbq",
   회: "raw_fish", 횟집: "raw_fish", 해산물: "raw_fish", 조개: "raw_fish",
   국밥: "gukbap", 해장국: "gukbap", 설렁탕: "gukbap", 감자탕: "gukbap", 순대국: "gukbap",
   백반: "korean", 찌개: "korean", 한식: "korean", 김치찌개: "korean", 밥집: "korean",
@@ -244,7 +245,10 @@ const DISHES: Record<string, Record<string, string[]>> = {
   japanese: { 라멘: ["라멘"], 우동: ["우동"], 초밥: ["초밥", "스시"], 돈까스: ["돈까스", "돈가스", "카츠"], 덮밥: ["덮밥", "돈부리"] },
   chinese: { 짜장면: ["짜장", "자장", "짬뽕", "반점", "중화요리", "중국집"], 마라탕: ["마라"], 양꼬치: ["양꼬치"], 훠궈: ["훠궈"] },
   bbq: {
-    삼겹살: ["삼겹", "돼지", "생고기"], 곱창: ["곱창", "막창", "대창"], 갈비: ["갈비"], 소고기: ["한우", "소고기"], 오리: ["오리"],
+    삼겹살: ["삼겹", "오겹", "돼지", "돈육", "목살", "항정", "갈매기", "대패", "뒷고기", "쪽갈비", "등갈비", "흑돼지", "생고기"],
+    곱창: ["곱창", "막창", "대창"], 갈비: ["갈비"],
+    // 차돌을 소고기보다 앞에 둔다: "차돌"은 두 음식에 다 있어 먼저 나온 쪽으로 정해진다
+    차돌: ["차돌"], 소고기: ["한우", "소고기", "소갈비", "갈비살", "차돌", "등심", "안창", "우설", "정육식당"], 오리: ["오리"],
     장어: ["장어"], 닭갈비: ["닭갈비"],
   },
   gukbap: { 국밥: ["국밥"], 감자탕: ["감자탕", "뼈해장"], 설렁탕: ["설렁탕", "곰탕"], 해장국: ["해장국"], 순대국: ["순대"], 삼계탕: ["삼계탕"] },
@@ -257,10 +261,23 @@ const DISHES: Record<string, Record<string, string[]>> = {
 /** 카카오 분류(예: "음식점 > 한식 > 국수 > 칼국수")에서 음식을 알아볼 낱말. 없으면 음식 이름·가게 낱말을 쓴다. */
 const KAKAO_WORDS: Record<string, string[]> = {
   짜장면: ["중국요리", "중식"], 라멘: ["일본식라면", "라멘"], 돈까스: ["돈까스"], 파스타: ["이탈리안", "파스타"],
-  소고기: ["소고기", "한우"], 회: ["회", "횟집"], 순대국: ["순대", "순대국"], 설렁탕: ["설렁탕", "곰탕"],
+  소고기: ["소고기", "한우"], 차돌: ["소고기", "한우"], 삼겹살: ["삼겹살", "돼지고기", "돼지"], 회: ["회", "횟집"], 순대국: ["순대", "순대국"], 설렁탕: ["설렁탕", "곰탕"],
 };
 /** 음식 이름과 다르게 부르는 말 */
-const DISH_ALIAS: Record<string, string> = { 탕수육: "짜장면", 중국집: "짜장면", 스시: "초밥", 돈가스: "돈까스", 막창: "곱창", 한우: "소고기", 버거: "햄버거", 횟집: "회", 모듬회: "회" };
+const DISH_ALIAS: Record<string, string> = { 탕수육: "짜장면", 중국집: "짜장면", 스시: "초밥", 돈가스: "돈까스", 막창: "곱창", 한우: "소고기", 돼지고기: "삼겹살", 차돌박이: "차돌", 버거: "햄버거", 횟집: "회", 모듬회: "회" };
+
+/**
+ * 고깃집(bbq) 묶음에는 보쌈·족발·칼국수·쭈꾸미·닭갈비·생선구이처럼 돼지·소고기를 구워 먹는 곳이 아닌 가게도 섞여 있다.
+ * "고기 먹을래", "고깃집"이면 이런 가게는 빼고, 돼지·소고기 낱말이 이름에 든 가게를 먼저 보여 준다.
+ * 사용자가 그 음식을 직접 말했으면(예: 곱창, 닭갈비, 오리) 그 음식은 빼지 않는다.
+ */
+const NOT_GRILL_MEAT = /보쌈|족발|칼국|국수|면옥|냉면|쭈꾸미|주꾸미|낙지|닭|오리|생선|동태|해물|아구|염소|제육|김치찜|찜|장어|양꼬치|램|탕|국밥|순대|곱창|막창|대창|곱도리|양곱|꼼장어/;
+const GRILL_MEAT = /한우|소고기|소갈비|갈비살|차돌|등심|안창|우설|정육|삼겹|오겹|돼지|돈|목살|항정|갈매기|대패|뒷고기|쪽갈비|등갈비|포크|숯불|석쇠|화로|연탄|생고기|구이|갈비|육/;
+export function isGrillMeatShop(name: string, dish?: DishMatch | null): boolean {
+  if (dish && dish.words.some((w) => name.includes(w))) return true;
+  return !NOT_GRILL_MEAT.test(name);
+}
+export const looksGrillMeat = (name: string) => GRILL_MEAT.test(name) && !NOT_GRILL_MEAT.test(name);
 
 /** 사용자 말에서 음식(그룹 안의 한 가지)을 찾는다. 예: noodle + "칼국수 맛집" → 칼국수 */
 export interface DishMatch {
@@ -514,7 +531,12 @@ export async function recommendAlternatives(
   // 같은 음식 먼저, 폐업 의심은 맨 뒤로
   const rank = (m: Recommendation) => (closed.has(m.id) ? 10 : 0) + (m.match_level === "same_unsure" ? 1 : 0);
   const ordered = rows.map((m, i) => ({ m, i })).sort((a, b) => rank(a.m) - rank(b.m) || a.i - b.i).map((x) => x.m);
-  const kept = dropNonPlayPlaces(dedupeMerchants(ordered), resolved.group.category_key);
+  let kept = dropNonPlayPlaces(dedupeMerchants(ordered), resolved.group.category_key);
+  if (resolved.group.key === "bbq") {
+    // 곱창·막창은 직접 말했을 때만(돼지·소고기를 구워 먹는 집을 찾는 말과 다르다)
+    kept = kept.filter((m) => isGrillMeatShop(m.name, dish));
+    if (!dish) kept = kept.map((m, i) => ({ m, i })).sort((a, b) => Number(!looksGrillMeat(a.m.name)) - Number(!looksGrillMeat(b.m.name)) || a.i - b.i).map((x) => x.m);
+  }
   return { merchants: kept.slice(0, limit), group, dish: dish?.dish ?? null, fallback: null };
 }
 
@@ -537,6 +559,15 @@ export async function guOfDong(db: SupabaseClient, dong: string): Promise<{ gu: 
   return null;
 }
 
+const PLACE_COLUMNS = "id, name, address, gu, dong, category_key, category_label, sub_type, is_franchise, is_good_price, is_location_approx, lat, lng";
+
+/** 번호로 가맹점을 읽는다(지금 코스를 고칠 때). 순서는 보장하지 않는다 */
+export async function merchantsByIds(db: SupabaseClient, ids: number[]): Promise<Merchant[]> {
+  const { data, error } = await db.from("merchant_places").select(PLACE_COLUMNS).in("id", ids);
+  if (error) throw new Error(`가맹점 읽기 실패: ${error.message}`);
+  return (data ?? []).map(toMerchant);
+}
+
 /** 가게 이름으로 온통대전 가맹점 찾기. 띄어쓰기가 달라도 찾도록 한 번 더 시도한다. */
 export async function searchMerchantsByName(
   db: SupabaseClient,
@@ -549,7 +580,7 @@ export async function searchMerchantsByName(
     // merchant_places: 온통대전 가맹점(영업 중)만 담은 팀 뷰. 좌표(lat, lng)도 숫자로 준다
     let q = db
       .from("merchant_places")
-      .select("id, name, address, gu, dong, category_key, category_label, sub_type, is_franchise, is_good_price, is_location_approx, lat, lng")
+      .select(PLACE_COLUMNS)
       .ilike("name", pattern)
       .limit(limit * 2);
     if (opts.gu) q = q.eq("gu", opts.gu);

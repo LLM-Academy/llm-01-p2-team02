@@ -16,7 +16,7 @@ import { z } from "zod";
 import { createClient } from "@supabase/supabase-js";
 
 import { loadCashbackRules, type UserType } from "../../supabase/functions/_shared/cashback.ts";
-import { answerQuestion, spendingLoaders, type AnswerResult, type Effort } from "../../supabase/functions/assistant/answer.ts";
+import { answerQuestion, spendingLoaders, type AnswerResult, type CourseState, type Effort } from "../../supabase/functions/assistant/answer.ts";
 
 interface Checks {
   all?: string[];
@@ -39,6 +39,8 @@ interface Checks {
   next_first?: string; // 이어질 질문 첫 번째에 들어가야 하는 말(정규식). 예: 추천 뒤 "캐시백" 계산 유도
   /** 코스: 최소 장소 수, 장소끼리 최대 거리(m), 첫·마지막 시간대, 답에 하루 캐시백 합계가 있어야 하는지 */
   course_min_stops?: number;
+  next_any?: string; // 이어질 질문 가운데 하나에는 들어가야 하는 말(정규식)
+  no_course?: boolean; // 동선을 원하지 않은 질문: 코스가 나오면 실패
   course_max_gap_m?: number;
   course_first_slot?: string;
   course_last_slot?: string;
@@ -181,6 +183,8 @@ function grade(it: Item, r: AnswerResult): string[] {
     fails.push(`첫 가게가 평소 취향 아님: ${cards[0].name}(${cards[0].sub_type ?? "종류 없음"})`);
   }
   const co = r.course;
+  if (c.next_any && !r.nextQuestions.some((q) => new RegExp(c.next_any!).test(q))) fails.push(`이어질 질문에 '${c.next_any}' 없음`);
+  if (c.no_course && co) fails.push(`묻지 않은 동선이 나옴: ${co.stops.map((s) => s.slot).join(" → ")}`);
   if (c.course_min_stops != null) {
     if (!co) fails.push("코스가 없음");
     else {
@@ -253,16 +257,18 @@ async function solve(it: Item, token: string): Promise<Run> {
   const loaders = spendingLoaders(token, it.user_type);
   const history: Anthropic.Beta.BetaMessageParam[] = [];
   const asked: string[] = [];
+  let currentCourse: CourseState | null = null; // 앱처럼 마지막 코스를 다시 보낸다
   const total = { requests: 0, input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };
   const add = (u: AnswerResult["usage"]) => { for (const k of Object.keys(total) as (keyof typeof total)[]) total[k] += u[k]; };
   try {
     for (const q of it.turns ?? []) {
-      const prev = await answerQuestion({ anthropic, db, userType: it.user_type, location: it.location ?? null, message: q, history: [...history], askedBefore: [...asked], loaders, model: MODEL, effort: EFFORT });
+      const prev = await answerQuestion({ anthropic, db, userType: it.user_type, location: it.location ?? null, message: q, history: [...history], askedBefore: [...asked], loaders, currentCourse, model: MODEL, effort: EFFORT });
       add(prev.usage);
-      history.push({ role: "user", content: q }, { role: "assistant", content: prev.answer });
+      history.push({ role: "user", content: q }, { role: "assistant", content: prev.fullAnswer }); // 서버도 답 전체를 저장한다
+      if (prev.course) currentCourse = { start: prev.course.start, stops: prev.course.stops.map((s) => ({ slot: s.slot, place_id: s.place_id })) };
       asked.push(q);
     }
-    const r = await answerQuestion({ anthropic, db, userType: it.user_type, location: it.location ?? null, message: it.question, history, askedBefore: asked, loaders, model: MODEL, effort: EFFORT });
+    const r = await answerQuestion({ anthropic, db, userType: it.user_type, location: it.location ?? null, message: it.question, history, askedBefore: asked, loaders, currentCourse, model: MODEL, effort: EFFORT });
     add(r.usage);
     const fails = grade(it, r);
     let extra: Run["extra"]; let judgeCost = 0;

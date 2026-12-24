@@ -148,7 +148,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       });
     };
     // AI 비서 서버에 묻고, 안 되면 이유와 함께 앱 안 기본 안내로
-    askAssistant(q, { utype: sRef.current.utype, region: sRef.current.region, conv })
+    const course = [...sRef.current.chat].reverse().flatMap((m) => (m.r === "a" && m.ai?.course ? [m.ai.course] : []))[0];
+    askAssistant(q, { utype: sRef.current.utype, region: sRef.current.region, conv, course })
       .then(done, () => done({ err: "AI 비서에 연결하지 못했어요. 인터넷 연결을 확인해 주세요." }));
   }, [router, showToast]);
 
